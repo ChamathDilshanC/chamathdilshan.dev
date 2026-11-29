@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   WebGLErrorBoundary,
   WebGLFallback,
@@ -17,12 +17,12 @@ import {
   TextureLoader,
 } from "three";
 import {
-  Suspense,
   type MutableRefObject,
   type WheelEvent,
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 
 export interface Spiral3DSlide {
@@ -135,6 +135,37 @@ function imageAspect(texture: Texture) {
   return width / Math.max(height, 1);
 }
 
+function useProgressiveTextures(urls: string[]) {
+  const [textures, setTextures] = useState<Record<string, Texture>>({});
+  const urlsKey = urls.join("\u0000");
+
+  useEffect(() => {
+    let cancelled = false;
+    const loader = new TextureLoader();
+    const loadedTextures = new Map<string, Texture>();
+    const uniqueUrls = [...new Set(urls)];
+
+    uniqueUrls.forEach((url) => {
+      loader.load(url, (texture) => {
+        if (cancelled) {
+          texture.dispose();
+          return;
+        }
+
+        loadedTextures.set(url, texture);
+        setTextures((current) => ({ ...current, [url]: texture }));
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      loadedTextures.forEach((texture) => texture.dispose());
+    };
+  }, [urls, urlsKey]);
+
+  return textures;
+}
+
 interface SpiralSceneProps {
   items: Spiral3DSlide[];
   targetProgressRef: MutableRefObject<number>;
@@ -174,10 +205,12 @@ function SpiralScene({
       ),
     [items],
   );
-  const textures = useLoader(
-    TextureLoader,
-    sceneItems.map((item) => item.src),
+  const textureUrls = useMemo(
+    () => sceneItems.map((item) => item.src),
+    [sceneItems],
   );
+  const texturesByUrl = useProgressiveTextures(textureUrls);
+  const textures = textureUrls.map((url) => texturesByUrl[url]);
   const { gl, viewport } = useThree();
   const progress = useRef(0);
   const meshes = useRef<(Mesh | null)[]>([]);
@@ -185,18 +218,23 @@ function SpiralScene({
 
   const uniforms = useMemo(
     () =>
-      textures.map((texture) => ({
-        uTexture: { value: texture },
-        uImageAspect: { value: imageAspect(texture) },
-        uPlaneAspect: { value: cardAspectRatio },
-        uBlur: { value: 0 },
-        uBend: { value: 0 },
-      })),
+      textures.map((texture) =>
+        texture
+          ? {
+              uTexture: { value: texture },
+              uImageAspect: { value: imageAspect(texture) },
+              uPlaneAspect: { value: cardAspectRatio },
+              uBlur: { value: 0 },
+              uBend: { value: 0 },
+            }
+          : null,
+      ),
     [cardAspectRatio, textures],
   );
 
   useEffect(() => {
     textures.forEach((texture) => {
+      if (!texture) return;
       texture.colorSpace = SRGBColorSpace;
       texture.minFilter = LinearMipmapLinearFilter;
       texture.magFilter = LinearFilter;
@@ -254,29 +292,33 @@ function SpiralScene({
 
   return (
     <>
-      {sceneItems.map((item, index) => (
-        <mesh
-          key={`${item.src}-${index}`}
-          ref={(node) => {
-            meshes.current[index] = node;
-          }}
-          frustumCulled={false}
-        >
-          <planeGeometry args={[1, 1, 48, 2]} />
-          <shaderMaterial
+      {sceneItems.map((item, index) => {
+        if (!textures[index] || !uniforms[index]) return null;
+
+        return (
+          <mesh
+            key={`${item.src}-${index}`}
             ref={(node) => {
-              materials.current[index] = node;
+              meshes.current[index] = node;
             }}
-            uniforms={uniforms[index]}
-            vertexShader={vertexShader}
-            fragmentShader={fragmentShader}
-            side={DoubleSide}
-            transparent
-            depthTest
-            depthWrite
-          />
-        </mesh>
-      ))}
+            frustumCulled={false}
+          >
+            <planeGeometry args={[1, 1, 48, 2]} />
+            <shaderMaterial
+              ref={(node) => {
+                materials.current[index] = node;
+              }}
+              uniforms={uniforms[index]}
+              vertexShader={vertexShader}
+              fragmentShader={fragmentShader}
+              side={DoubleSide}
+              transparent
+              depthTest
+              depthWrite
+            />
+          </mesh>
+        );
+      })}
     </>
   );
 }
@@ -382,23 +424,21 @@ export function Spiral3DSlider({
             }}
             onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
           >
-            <Suspense fallback={null}>
-              <SpiralScene
-                items={items}
-                targetProgressRef={targetProgressRef}
-                radius={radius}
-                verticalGap={verticalGap}
-                cardWidth={cardWidth}
-                cardAspectRatio={cardAspectRatio}
-                autoRotate={autoRotate}
-                autoSpeed={autoSpeed}
-                smoothing={smoothing}
-                blurStrength={blurStrength}
-                bend={bend}
-                reducedMotion={reducedMotion}
-                lastInteraction={lastInteraction}
-              />
-            </Suspense>
+            <SpiralScene
+              items={items}
+              targetProgressRef={targetProgressRef}
+              radius={radius}
+              verticalGap={verticalGap}
+              cardWidth={cardWidth}
+              cardAspectRatio={cardAspectRatio}
+              autoRotate={autoRotate}
+              autoSpeed={autoSpeed}
+              smoothing={smoothing}
+              blurStrength={blurStrength}
+              bend={bend}
+              reducedMotion={reducedMotion}
+              lastInteraction={lastInteraction}
+            />
           </Canvas>
         </div>
       </WebGLErrorBoundary>
