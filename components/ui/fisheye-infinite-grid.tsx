@@ -99,7 +99,7 @@ function ProjectImage({ item, active }: { item: FisheyeGridItem; active: boolean
   );
 }
 /**
- * Componentry-inspired bounded fisheye surface. The grid keeps a fixed 5x5
+ * Componentry-inspired bounded fisheye surface. The grid keeps a fixed 11x11
  * DOM footprint, while pointer position and momentum are painted directly to
  * the tiles so dragging does not cause a React render on every frame.
  */
@@ -171,6 +171,8 @@ export function FisheyeInfiniteGrid({
     );
     const centreX = metrics.width / 2;
     const centreY = metrics.height / 2;
+    const centreColumn = Math.floor(GRID_COLUMNS / 2);
+    const centreRow = Math.floor(GRID_ROWS / 2);
     const maxScale = 1 + clamp(lensStrength, 0, 0.5);
     let hasVisibleMotion = false;
 
@@ -178,8 +180,8 @@ export function FisheyeInfiniteGrid({
       if (!tile) return;
       const row = Math.floor(index / GRID_COLUMNS);
       const column = index % GRID_COLUMNS;
-      const x = centreX + (column - 2) * cellWidth + positionRef.current.x;
-      const y = centreY + (row - 2) * cellHeight + positionRef.current.y;
+      const x = centreX + (column - centreColumn) * cellWidth + positionRef.current.x;
+      const y = centreY + (row - centreRow) * cellHeight + positionRef.current.y;
       const distance = Math.hypot(
         (x - centreX) / cellWidth,
         (y - centreY) / cellHeight,
@@ -231,8 +233,10 @@ export function FisheyeInfiniteGrid({
   const focusTile = useCallback(
     (row: number, column: number, index: number) => {
       const metrics = metricsRef.current;
-      positionRef.current.x = -(column - 2) * (metrics.tileWidth + metrics.gap);
-      positionRef.current.y = -(row - 2) * (metrics.tileHeight + metrics.gap);
+      const centreColumn = Math.floor(GRID_COLUMNS / 2);
+      const centreRow = Math.floor(GRID_ROWS / 2);
+      positionRef.current.x = -(column - centreColumn) * (metrics.tileWidth + metrics.gap);
+      positionRef.current.y = -(row - centreRow) * (metrics.tileHeight + metrics.gap);
       velocityRef.current = { x: 0, y: 0 };
       lastFocusedRef.current = index;
       onItemFocus(index);

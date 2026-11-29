@@ -33,8 +33,8 @@ describe("selected work gallery data", () => {
     expect(wrapIndex(8, 4)).toBe(0);
     expect(wrapOffset(5, 4)).toBe(1);
     expect(wrapOffset(-5, 4)).toBe(-1);
-    expect(gridItemIndex(2, 2, 5, 5, 4)).toBe(0);
-    expect(gridItemIndex(1, 2, 5, 5, 4)).toBe(3);
+    expect(gridItemIndex(5, 5, 11, 11, 4)).toBe(0);
+    expect(gridItemIndex(4, 5, 11, 11, 4)).toBe(1);
   });
 
   it("changes focus when the lens crosses a grid cell", () => {
