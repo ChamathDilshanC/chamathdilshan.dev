@@ -1,28 +1,9 @@
-import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
-import { ArrowLink } from "@/components/ui/arrow-link";
-import { Media } from "@/components/ui/media";
 import { SectionTitle } from "@/components/ui/section-title";
-import { Spiral3DSlider } from "@/components/ui/spiral-3d-slider";
+import Link from "next/link";
+import { SelectedWorkGallery } from "@/components/sections/selected-work-gallery";
+import { featuredProjects } from "@/lib/selected-work-gallery";
 import type { HomeWork, Project } from "@/lib/types/content";
-
-function SeeAllPill({ count, image }: { count: number; image: string }) {
-  return (
-    <Link
-      href="/projects"
-      className="touch-press group flex h-min w-min cursor-pointer items-center justify-start gap-4 overflow-clip rounded-[5px] bg-neutral-50 py-0.75 pr-4 pl-0.75"
-    >
-      <span className="relative flex h-16 w-16 flex-none overflow-hidden rounded-[2.5px] bg-black-token">
-        <span className="absolute inset-0 transition-[scale,opacity] duration-400 ease-[cubic-bezier(0.64,0.03,0.21,1)] group-hover:scale-110 group-hover:opacity-90">
-          <Media src={image} sizes="64px" />
-        </span>
-      </span>
-      <span className="whitespace-pre type-body-1 text-black-token">
-        See all ({String(count).padStart(2, "0")})
-      </span>
-    </Link>
-  );
-}
 
 export function SelectedWork({
   work,
@@ -31,47 +12,44 @@ export function SelectedWork({
   work: HomeWork;
   projects: Project[];
 }) {
-  const featured = projects.filter((project) => project.featured);
+  const featured = featuredProjects(projects);
   if (featured.length === 0) return null;
 
-  const sliderItems = featured.map((project) => ({
-    src: project.thumbnail.url,
-    alt: `${project.title} — ${project.category}`,
-  }));
-
   return (
-    <section className="relative z-1 flex min-h-[100svh] w-full flex-none flex-col items-center justify-start gap-10 bg-white-token px-6 pt-6 pb-20 m:gap-15 m:pb-24 l:gap-16">
-      <div className="w-full max-w-360">
+    <section className="relative z-1 flex min-h-[100svh] w-full flex-none flex-col bg-white-token px-6 pt-6 pb-20 m:pb-24">
+      <div className="mx-auto flex w-full max-w-360 flex-1 flex-col">
         <SectionTitle title={work.title} aside={work.aside} />
+        <Reveal duration={0.8} className="flex flex-1 flex-col pt-12 m:pt-16 l:pt-20">
+          <div className="flex items-end justify-between gap-8 border-b border-black-a16 pb-7 m:pb-9">
+            <div className="max-w-190">
+              <p className="type-caption mb-3 uppercase tracking-[0.16em] text-black-a56">
+                A selected collection
+              </p>
+              <h2 className="type-heading-2 max-w-150 text-balance text-black-token">
+                Work shaped around a clear point of view.
+              </h2>
+            </div>
+            <p className="hidden max-w-65 text-right type-body-2 text-black-a56 l:block">
+              Drag through the work, focus a project, then open its full case study.
+            </p>
+          </div>
+
+          <SelectedWorkGallery projects={featured} />
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-6 border-t border-black-a16 pt-6 m:mt-12 m:flex-row m:items-center">
+            <p className="type-body-2 text-black-a56">
+              {featured.length.toString().padStart(2, "0")} projects in the collection
+            </p>
+            <Link
+              href="/projects"
+              className="group inline-flex items-center gap-3 type-body-1 text-black-token underline decoration-black-a24 underline-offset-8 transition-colors hover:decoration-black-token"
+            >
+              View All Projects
+              <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+            </Link>
+          </div>
+        </Reveal>
       </div>
-      <Reveal
-        duration={0.8}
-        className="flex w-full max-w-360 flex-1 flex-col gap-10 m:gap-12.5 l:flex-row l:items-stretch l:justify-between l:gap-0"
-      >
-        <div className="flex w-full max-w-62.5 flex-col gap-4 l:sticky l:top-0 l:flex-1 l:justify-center l:py-12">
-          <h2 className="type-heading-4">{work.title}</h2>
-          <div className="h-px w-full bg-black-a16" />
-          <ArrowLink href={work.cta.href} variant="dark">
-            {work.cta.label}
-          </ArrowLink>
-        </div>
-        <div className="flex w-full max-w-223 flex-1 flex-col gap-7.5 l:px-8 xl:px-11.5">
-          <Spiral3DSlider
-            items={sliderItems}
-            ariaLabel="Selected work projects"
-            className="h-[clamp(30rem,72svh,52rem)] min-h-0 rounded-[5px] bg-transparent"
-            radius={300}
-            verticalGap={88}
-            cardWidth={340}
-            cardAspectRatio={10 / 7}
-            blurStrength={0.7}
-            autoSpeed={0.06}
-          />
-        </div>
-        <div className="flex w-full max-w-62.5 l:sticky l:top-0 l:flex-1 l:items-center l:justify-center l:py-12">
-          <SeeAllPill count={projects.length} image={work.seeAllThumb} />
-        </div>
-      </Reveal>
     </section>
   );
 }
