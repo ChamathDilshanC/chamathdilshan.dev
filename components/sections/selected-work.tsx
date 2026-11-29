@@ -3,8 +3,8 @@ import { Reveal } from "@/components/motion/reveal";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Media } from "@/components/ui/media";
 import { SectionTitle } from "@/components/ui/section-title";
+import { Spiral3DSlider } from "@/components/ui/spiral-3d-slider";
 import type { HomeWork, Project } from "@/lib/types/content";
-import { WorkStack } from "./work-stack";
 
 function SeeAllPill({ count, image }: { count: number; image: string }) {
   return (
@@ -17,14 +17,28 @@ function SeeAllPill({ count, image }: { count: number; image: string }) {
           <Media src={image} sizes="64px" />
         </span>
       </span>
-      <span className="whitespace-pre type-body-1 text-black-token">See all ({String(count).padStart(2, "0")})</span>
+      <span className="whitespace-pre type-body-1 text-black-token">
+        See all ({String(count).padStart(2, "0")})
+      </span>
     </Link>
   );
 }
 
-export function SelectedWork({ work, projects }: { work: HomeWork; projects: Project[] }) {
+export function SelectedWork({
+  work,
+  projects,
+}: {
+  work: HomeWork;
+  projects: Project[];
+}) {
   const featured = projects.filter((project) => project.featured);
   if (featured.length === 0) return null;
+
+  const sliderItems = featured.map((project) => ({
+    src: project.thumbnail.url,
+    alt: `${project.title} — ${project.category}`,
+  }));
+
   return (
     <section className="relative z-1 flex w-full flex-none flex-col items-center justify-start gap-15 bg-white-token px-6 pt-6 pb-20 m:gap-20 m:pb-30">
       <div className="w-full max-w-360">
@@ -41,7 +55,41 @@ export function SelectedWork({ work, projects }: { work: HomeWork; projects: Pro
             {work.cta.label}
           </ArrowLink>
         </div>
-        <WorkStack projects={featured} />
+        <div className="flex w-full max-w-223 flex-1 flex-col gap-7.5 l:px-11.5">
+          <Spiral3DSlider
+            items={sliderItems}
+            ariaLabel="Selected work projects"
+            className="min-h-[30rem] rounded-[5px] bg-black-token m:min-h-[38rem] l:min-h-[42rem]"
+            radius={235}
+            verticalGap={64}
+            cardWidth={255}
+            autoSpeed={0.1}
+          />
+          <div
+            className="grid grid-cols-2 gap-x-4 gap-y-6 l:grid-cols-4"
+            aria-label="Selected project links"
+          >
+            {featured.map((project, index) => (
+              <Link
+                key={project.slug}
+                href={`/projects/${project.slug}`}
+                className="group border-t border-black-a16 pt-3 type-body-3 text-black-token transition-opacity hover:opacity-60"
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span>
+                    <span className="block">{project.title}</span>
+                    <span className="mt-1 block text-black-a60">
+                      {project.category}
+                    </span>
+                  </span>
+                  <span className="text-black-a60">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
         <div className="flex w-full max-w-62.5 l:sticky l:top-0 l:flex-1 l:justify-center l:py-50">
           <SeeAllPill count={projects.length} image={work.seeAllThumb} />
         </div>
