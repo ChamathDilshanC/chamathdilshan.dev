@@ -1,12 +1,73 @@
 import { Curtain } from "@/components/motion/curtain";
 import { LineReveal } from "@/components/motion/line-reveal";
 import { Reveal } from "@/components/motion/reveal";
-import { ScrollScale } from "@/components/motion/scroll-scale";
+import { CircuitBoard } from "@/components/ui/circuit-board";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Media } from "@/components/ui/media";
 import { SectionTitle } from "@/components/ui/section-title";
+import {
+  Activity,
+  Box,
+  CircleDot,
+  Cloud,
+  Database,
+  GitBranch,
+  HardDrive,
+  Layers3,
+  LayoutTemplate,
+  Monitor,
+  Send,
+  Server,
+  Workflow,
+} from "lucide-react";
+import {
+  ENGINEERING_CIRCUITS,
+  type CircuitIcon,
+} from "@/lib/engineering-circuits";
 import type { HomeServices, ServiceItem } from "@/lib/types/content";
 import { STATEMENT } from "@/lib/typography";
+
+const CIRCUIT_ICONS: Record<CircuitIcon, React.ReactNode> = {
+  monitor: <Monitor aria-hidden="true" />,
+  layers: <Layers3 aria-hidden="true" />,
+  layout: <LayoutTemplate aria-hidden="true" />,
+  send: <Send aria-hidden="true" />,
+  globe: <Cloud aria-hidden="true" />,
+  request: <CircleDot aria-hidden="true" />,
+  server: <Server aria-hidden="true" />,
+  database: <Database aria-hidden="true" />,
+  cache: <HardDrive aria-hidden="true" />,
+  github: <GitBranch aria-hidden="true" />,
+  pipeline: <Workflow aria-hidden="true" />,
+  container: <Box aria-hidden="true" />,
+  cloud: <Cloud aria-hidden="true" />,
+  activity: <Activity aria-hidden="true" />,
+};
+
+function EngineeringCircuit({ service }: { service: ServiceItem }) {
+  const key = service.title.toLowerCase() as keyof typeof ENGINEERING_CIRCUITS;
+  const circuit = ENGINEERING_CIRCUITS[key] ?? ENGINEERING_CIRCUITS.frontend;
+  const nodes = circuit.nodes.map(({ iconName, ...node }) => ({
+    ...node,
+    icon: CIRCUIT_ICONS[iconName],
+  }));
+
+  return (
+    <CircuitBoard
+      ariaLabel={circuit.ariaLabel}
+      className="engineering-circuit w-full max-w-130 flex-none l:w-101.5"
+      nodes={nodes}
+      connections={circuit.connections}
+      sequence={circuit.sequence}
+      pulseColor={circuit.accent}
+      traceColor="rgba(191, 204, 219, 0.28)"
+      nodeColor={circuit.accent}
+      gridColor="rgba(191, 204, 219, 0.11)"
+      pulseSpeed={2.3}
+      traceWidth={1.55}
+    />
+  );
+}
 
 function ServiceRow({ service }: { service: ServiceItem }) {
   return (
@@ -18,14 +79,18 @@ function ServiceRow({ service }: { service: ServiceItem }) {
           </p>
         </div>
         <div className="flex w-full flex-col items-start justify-center gap-10 l:w-px l:max-w-237 l:flex-1 l:flex-row l:gap-16.5">
-          <ScrollScale className="h-71.25 w-full flex-none rounded-[5px] l:w-101.5">
-            <Media src={service.image} sizes="(min-width: 1200px) 406px, 100vw" />
-          </ScrollScale>
+          <EngineeringCircuit service={service} />
           <div className="flex w-full flex-col items-start justify-center gap-7.5 l:w-px l:flex-1 l:gap-29 l:py-2.75">
-            <h3 className="w-full type-heading-4 text-white-token">{service.title}</h3>
+            <h3 className="w-full type-heading-4 text-white-token">
+              {service.title}
+            </h3>
             <div className="flex w-full flex-col items-start justify-center gap-2.5">
-              <p className="w-full type-body-1 text-white-token">{service.heading}</p>
-              <p className="w-full type-body-1 text-white-a50">{service.body}</p>
+              <p className="w-full type-body-1 text-white-token">
+                {service.heading}
+              </p>
+              <p className="w-full type-body-1 text-white-a50">
+                {service.body}
+              </p>
             </div>
           </div>
         </div>
@@ -41,7 +106,11 @@ export function Services({ services }: { services: HomeServices }) {
       <Curtain className="bg-neutral-900" />
 
       <div className="relative flex w-full max-w-360 flex-none flex-col items-center justify-center gap-25.25 m:gap-30 l:gap-57.75">
-        <SectionTitle title={services.title} aside={services.aside} tone="light" />
+        <SectionTitle
+          title={services.title}
+          aside={services.aside}
+          tone="light"
+        />
         <div className="relative flex w-full flex-col items-start justify-center gap-10 m:gap-17.5">
           <LineReveal
             text={services.statement}
@@ -54,14 +123,21 @@ export function Services({ services }: { services: HomeServices }) {
             </ArrowLink>
           </div>
           <div className="absolute -top-17.25 left-0 z-1 aspect-[0.7672/1] w-17.75 overflow-hidden rounded-[5px] m:-top-23.75 m:w-23.5 l:-top-43.75 l:aspect-auto l:h-58 l:w-44.5">
-            <Media src={services.poster} alt={services.posterAlt} sizes="178px" />
+            <Media
+              src={services.poster}
+              alt={services.posterAlt}
+              sizes="178px"
+            />
           </div>
         </div>
       </div>
 
       <div className="relative flex w-full max-w-360 flex-none flex-col items-center justify-center gap-17.5 overflow-clip l:pl-23.5">
         {services.items.map((service, i) => (
-          <Reveal key={`${i}-${service.number}`} className="relative z-3 w-full">
+          <Reveal
+            key={`${i}-${service.number}`}
+            className="relative z-3 w-full"
+          >
             <ServiceRow service={service} />
           </Reveal>
         ))}
