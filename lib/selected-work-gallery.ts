@@ -12,8 +12,10 @@ export type SelectedWorkItem = {
   tech: string[];
 };
 
-export const GRID_COLUMNS = 5;
-export const GRID_ROWS = 5;
+// The footprint is intentionally larger than the viewport. That keeps the
+// center filled while a multi-project collection wraps across its full cycle.
+export const GRID_COLUMNS = 11;
+export const GRID_ROWS = 11;
 
 export function featuredProjects(projects: Project[]) {
   return projects.filter((project) => project.featured);
