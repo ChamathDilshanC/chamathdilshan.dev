@@ -47,7 +47,7 @@ export function WebGLFallback({
   return (
     <div
       className={cn(
-        "flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-950 via-slate-900 to-zinc-900 px-4 text-center text-sm text-white/75",
+        "flex h-full w-full items-center justify-center bg-transparent px-4 text-center text-sm text-black/60",
         className,
       )}
       role="status"

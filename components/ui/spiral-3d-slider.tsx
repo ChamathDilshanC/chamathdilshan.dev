@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import {
   DoubleSide,
   LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   ShaderMaterial,
   SRGBColorSpace,
@@ -198,8 +199,9 @@ function SpiralScene({
   useEffect(() => {
     textures.forEach((texture) => {
       texture.colorSpace = SRGBColorSpace;
-      texture.minFilter = LinearFilter;
+      texture.minFilter = LinearMipmapLinearFilter;
       texture.magFilter = LinearFilter;
+      texture.generateMipmaps = true;
       texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       texture.needsUpdate = true;
     });
@@ -221,10 +223,10 @@ function SpiralScene({
     progress.current += (targetProgressRef.current - progress.current) * ease;
 
     const factor = Math.max(viewport.factor, 1);
-    const planeWidth = Math.min(cardWidth / factor, viewport.width * 0.225);
+    const planeWidth = Math.min(cardWidth / factor, viewport.width * 0.32);
     const planeHeight = planeWidth / cardAspectRatio;
-    const spiralRadius = Math.min(radius / factor, viewport.width * 0.245);
-    const gap = Math.min(verticalGap / factor, viewport.height * 0.082);
+    const spiralRadius = Math.min(radius / factor, viewport.width * 0.32);
+    const gap = Math.min(verticalGap / factor, viewport.height * 0.1);
     const count = sceneItems.length;
 
     meshes.current.forEach((mesh, index) => {
@@ -290,7 +292,7 @@ export function Spiral3DSlider({
   autoSpeed = 0.13,
   scrollSensitivity = 0.0024,
   smoothing = 0.065,
-  blurStrength = 1.65,
+  blurStrength = 0.72,
   bend = 0.17,
   fov = 44,
   ariaLabel = "Spiral image gallery",
@@ -358,23 +360,27 @@ export function Spiral3DSlider({
       role="region"
       aria-label={ariaLabel}
       className={cn(
-        "relative min-h-[42rem] w-full overflow-hidden bg-white transition-colors duration-300 dark:bg-black",
+        "relative h-full min-h-0 w-full overflow-hidden bg-transparent",
         className,
       )}
       onWheel={handleWheel}
     >
       <WebGLErrorBoundary
-        fallback={<WebGLFallback className="absolute inset-0 h-full w-full" />}
+        fallback={
+          <WebGLFallback className="absolute inset-0 h-full w-full bg-transparent text-black/60" />
+        }
       >
         <div className="absolute inset-0">
           <Canvas
-            dpr={[1, 1.75]}
+            className="!block !h-full !w-full"
+            dpr={[1, 2]}
             camera={{ position: [0, 0, 10], fov, near: 0.1, far: 100 }}
             gl={{
               alpha: true,
               antialias: true,
               powerPreference: "high-performance",
             }}
+            onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
           >
             <Suspense fallback={null}>
               <SpiralScene
