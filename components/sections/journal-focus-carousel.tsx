@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { MediaAsset } from "@/components/ui/media-asset";
 import { carouselOffset, wrapCarouselIndex } from "@/lib/journal-carousel";
@@ -20,6 +27,7 @@ type FocusCardStyle = CSSProperties & {
 };
 
 const SWIPE_THRESHOLD = 38;
+const AUTO_ADVANCE_MS = 5_000;
 
 function playTap(audioContextRef: { current: AudioContext | null }) {
   const AudioContextConstructor = window.AudioContext;
@@ -59,18 +67,32 @@ export function JournalFocusCarousel({ posts }: Props) {
   const pointerStart = useRef<number | null>(null);
   const didSwipe = useRef(false);
   const audioContext = useRef<AudioContext | null>(null);
+  const autoAdvancePaused = useRef(false);
   const activePost = posts[activeIndex] ?? posts[0];
 
   const focus = useCallback(
-    (nextIndex: number) => {
+    (nextIndex: number, withSound = true) => {
       if (posts.length < 2) return;
       const wrapped = wrapCarouselIndex(nextIndex, posts.length);
       if (wrapped === activeIndex) return;
       setActiveIndex(wrapped);
-      if (soundEnabled) playTap(audioContext);
+      if (withSound && soundEnabled) playTap(audioContext);
     },
     [activeIndex, posts.length, soundEnabled],
   );
+
+  useEffect(() => {
+    if (posts.length < 2) return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (!motionQuery.matches && !autoAdvancePaused.current) {
+        focus(activeIndex + 1, false);
+      }
+    }, AUTO_ADVANCE_MS);
+
+    return () => window.clearInterval(timer);
+  }, [activeIndex, focus, posts.length]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     pointerStart.current = event.clientX;
@@ -96,6 +118,20 @@ export function JournalFocusCarousel({ posts }: Props) {
       role="region"
       aria-roledescription="carousel"
       aria-label="Latest journal articles"
+      onMouseEnter={() => {
+        autoAdvancePaused.current = true;
+      }}
+      onMouseLeave={() => {
+        autoAdvancePaused.current = false;
+      }}
+      onFocus={() => {
+        autoAdvancePaused.current = true;
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          autoAdvancePaused.current = false;
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft") {
           event.preventDefault();
@@ -131,7 +167,7 @@ export function JournalFocusCarousel({ posts }: Props) {
           const active = distance === 0;
           const style: FocusCardStyle = {
             "--focus-offset": offset,
-            "--focus-scale": active ? 1.9 : 1,
+            "--focus-scale": active ? 2.05 : 1,
             "--focus-blur": active ? "0px" : distance === 1 ? "0.6px" : `${Math.min(5, distance * 1.8)}px`,
             "--focus-opacity": active ? 1 : Math.max(0.36, 0.88 - distance * 0.16),
             zIndex: posts.length - distance,
@@ -142,7 +178,7 @@ export function JournalFocusCarousel({ posts }: Props) {
               key={post.slug}
               type="button"
               style={style}
-              className="group absolute top-1/2 left-1/2 aspect-[3/4] w-23 -translate-y-1/2 translate-x-[calc(-50%+var(--focus-offset)*9.25rem)] scale-[var(--focus-scale)] overflow-hidden rounded-[3px] bg-black-token opacity-[var(--focus-opacity)] shadow-[0_12px_36px_rgba(0,0,0,0.08)] transition-[transform,filter,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [filter:grayscale(1)_blur(var(--focus-blur))] focus-visible:outline-black m:w-35 m:translate-x-[calc(-50%+var(--focus-offset)*14rem)] l:w-39 l:translate-x-[calc(-50%+var(--focus-offset)*15rem)] data-[active=true]:[filter:none]"
+              className="group absolute top-1/2 left-1/2 aspect-[3/4] w-24 -translate-y-1/2 translate-x-[calc(-50%+var(--focus-offset)*9.5rem)] scale-[var(--focus-scale)] overflow-hidden rounded-[3px] bg-black-token opacity-[var(--focus-opacity)] shadow-[0_12px_36px_rgba(0,0,0,0.08)] transition-[transform,filter,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [filter:grayscale(1)_blur(var(--focus-blur))] focus-visible:outline-black m:w-36 m:translate-x-[calc(-50%+var(--focus-offset)*14.25rem)] l:w-41 l:translate-x-[calc(-50%+var(--focus-offset)*15.5rem)] data-[active=true]:[filter:none]"
               data-active={active}
               aria-label={active ? `${post.title}, selected article` : `Show ${post.title}`}
               aria-current={active ? "true" : undefined}
@@ -161,7 +197,7 @@ export function JournalFocusCarousel({ posts }: Props) {
             >
               <MediaAsset
                 item={post.cover}
-                sizes="(min-width: 1200px) 296px, (min-width: 810px) 266px, 175px"
+                sizes="(min-width: 1200px) 336px, (min-width: 810px) 288px, 192px"
                 preload={index === 0}
                 className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]"
               />
@@ -171,18 +207,18 @@ export function JournalFocusCarousel({ posts }: Props) {
       </div>
 
       <div className="mx-auto -mt-1 grid w-[min(88vw,17.5rem)] grid-cols-[1fr_auto_1fr] items-start gap-3 m:-mt-2 m:w-[min(64vw,33rem)]">
-        <span className="min-w-0 truncate pt-1 text-left font-geist text-[11px] font-medium text-black-a60 m:text-xs">
-          {activePost.category}
-        </span>
-        <span className="text-[8px] leading-none text-black-token" aria-hidden="true">
-          ▲
-        </span>
         <Link
           href={`/blog/${activePost.slug}`}
-          className="min-w-0 truncate pt-1 text-right font-geist text-[11px] font-medium text-black-token underline-offset-4 hover:underline focus-visible:outline-black m:text-xs"
+          className="min-w-0 truncate pt-1 text-left font-geist text-[11px] font-medium text-black-token underline-offset-4 hover:underline focus-visible:outline-black m:text-xs"
         >
           {activePost.title}
         </Link>
+        <span className="text-[8px] leading-none text-black-token" aria-hidden="true">
+          ▲
+        </span>
+        <span className="min-w-0 truncate pt-1 text-right font-geist text-[11px] font-medium text-black-a60 m:text-xs">
+          {activePost.category}
+        </span>
       </div>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">
