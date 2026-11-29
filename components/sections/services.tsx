@@ -55,7 +55,7 @@ function EngineeringCircuit({ service }: { service: ServiceItem }) {
   return (
     <CircuitBoard
       ariaLabel={circuit.ariaLabel}
-      className="engineering-circuit w-full max-w-130 flex-none l:w-101.5"
+      className="engineering-circuit w-full max-w-130 flex-none l:w-[30rem]"
       nodes={nodes}
       connections={circuit.connections}
       sequence={circuit.sequence}
