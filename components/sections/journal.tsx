@@ -1,4 +1,3 @@
-import { ArrowLink } from "@/components/ui/arrow-link";
 import { SectionTitle } from "@/components/ui/section-title";
 import { JournalFocusCarousel } from "@/components/sections/journal-focus-carousel";
 import type { HomeJournal, Post } from "@/lib/types/content";
@@ -11,12 +10,7 @@ export function Journal({ journal, posts }: { journal: HomeJournal; posts: Post[
       <div className="w-full max-w-360">
         <SectionTitle title={journal.title} aside={journal.aside} />
       </div>
-      <JournalFocusCarousel posts={posts} />
-      <div className="flex w-full max-w-360 justify-center">
-        <ArrowLink href={journal.cta.href} variant="dark">
-          {journal.cta.label}
-        </ArrowLink>
-      </div>
+      <JournalFocusCarousel posts={posts} cta={journal.cta} />
     </section>
   );
 }
