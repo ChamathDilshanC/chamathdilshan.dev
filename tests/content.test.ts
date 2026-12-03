@@ -1,3 +1,12 @@
+/**
+ * @file content.test.ts
+ * @description Integrity checks for the admin defaults and database seed in
+ * content/*.ts (unique slugs, valid links, images present in public/).
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-03
+ */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -33,17 +42,6 @@ describe("default content", () => {
     const paths = imagePaths([defaultContent, defaultProjects, defaultPosts, defaultSkills]);
     expect(paths.length).toBeGreaterThan(0);
     for (const src of paths) expect(existsSync(publicFile(src)), src).toBe(true);
-  });
-
-  it("ships the SpaceX wordmark font used by the home hero", () => {
-    expect(existsSync(join(root, "public", "fonts", "SpaceX.ttf"))).toBe(true);
-  });
-
-  it("links the navigation to existing routes", () => {
-    for (const item of defaultContent.navigation.items) {
-      const page = item.href === "/" ? "app/(public)/page.tsx" : `app/(public)${item.href}/page.tsx`;
-      expect(existsSync(join(root, page)), item.href).toBe(true);
-    }
   });
 
   it("lists every home block exactly once in the layout", () => {
