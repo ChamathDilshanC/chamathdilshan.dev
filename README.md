@@ -13,11 +13,13 @@ It deploys on its own, with the repo root as the app root.
 
 ```bash
 npm install
-cp .env.example .env.local     # fill in NEXT_PUBLIC_API_URL etc.
+cp .env.example .env.local     # NEXT_PUBLIC_API_URL etc. (needed by the admin UI)
 npm run dev                    # http://localhost:3000
 ```
 
-The backend must be running (default `http://localhost:8000`).
+The **public site** reads typed local content (Phase 01) and runs without the
+backend. The **admin UI** (`/ChamathDilshanC`) still needs the backend
+(default `http://localhost:8000`).
 
 ---
 
@@ -25,103 +27,73 @@ The backend must be running (default `http://localhost:8000`).
 
 ```text
 app/
-├── (public)/          public pages: home, projects, about, blog, contact (static)
-│   └── layout.tsx     smooth scroll, FAQ and footer shared by every page
+├── (public)/          home, work, work/[slug], about, thoughts, thoughts/[slug],
+│                      contact, privacy-policy, terms-of-use (per-request render)
 ├── ChamathDilshanC/   admin UI — force-dynamic, no-store, noindex
 ├── api/revalidate/    on-demand cache invalidation endpoint (secret-protected)
-├── layout.tsx         root layout, fonts (Geist + Inter), metadata
-├── globals.css        design tokens, type scale, keyframes
-├── sitemap.ts
+├── not-found.tsx      editorial 404
+├── layout.tsx         root layout, fonts (Inter + IBM Plex Mono), metadata
+├── globals.css        design tokens (Tailwind v4 @theme)
+├── sitemap.ts         environment-aware (empty on previews)
 └── robots.ts
-
-content/       default content: build fallback + database seed
 components/
-├── layout/    header, mobile menu, heroes, FAQ, footer, wordmark
-├── sections/  home page sections and shared page sections
-├── motion/    smooth scroll, reveals, parallax, ticker, text effects
-├── cards/     project and article cards
-└── ui/        arrow link, section title, image, lists
-lib/           api client, cache tags, easing curves, helpers
-hooks/         client-side hooks
+├── layout/   header (blend mode + mobile menu), footer, public chrome
+├── home/     one file per home section
+├── work/ thoughts/ about/ contact/ legal/ media/
+├── motion/   scroll engine primitives: reveals, parallax, in-view, marquee
+└── ui/       icons, roll text, highlight link, fit text
+content/
+├── contracts/     typed content model
+├── fixtures/      snapshot of the public API + editorial copy
+├── mappers/       API → contract mapping
+└── repositories/  PortfolioContentRepository (local now, API in Phase 02)
+lib/          seo, text, format, contact, media, api client (admin), cache tags
+styles/editorial.css   motion keyframes, textures, effect classes
+tests/        Vitest suites; tests/e2e Playwright specs
+docs/frontend/        design, architecture, QA and integration documents
 ```
-
-## UI components and pagination
-
-TypeScript and Tailwind CSS v4 are already installed. Reusable UI components live
-in `components/ui`, styles and site tokens in `app/globals.css`, and imports use
-the `@/` alias. `components.json` configures these paths for the shadcn CLI, with
-the existing `cn` helper in `lib/utils.ts`. Add future shadcn components with:
-
-```bash
-npx shadcn@latest add button
-```
-
-The Projects and Journal listings show six items per page. Pagination appears
-only for more than six items and stores its current page in `?page=2` so refresh,
-shared links and browser history keep the selection. Existing homepage grids
-and related articles keep their original layout. Invalid page values fall back
-to page one; out-of-range values show the last available page.
-
-`components/ui/reshaped-pagination.tsx` re-exports the real `reshaped/bundle`
-component and precompiled CSS. `components/ui/demo.tsx` contains the supplied
-standalone example. The listing uses a scoped slate provider and the site's
-Geist font, with local overrides in
-`components/sections/paginated-card-grid.module.css`.
-
-## About Toolbox
-
-The dark Toolbox section uses Shadcn Space's `marquee-02`, installed with:
-
-```bash
-pnpm dlx shadcn@latest add @shadcn-space/marquee-02
-```
-
-Manage this independent list under **Sections → About · Toolbox**. Each tool
-has a name, role and optional **Logo** using the same theSVG search as Skills.
-Add, remove or reorder items there; removing every item hides the section.
-The marquee supports pause/resume, pauses on hover and respects reduced motion.
-
-Old placeholder photo tiles become brand logos when read; saved custom logo
-URLs are preserved. Deploy the frontend and backend updates together. No
-database migration is required.
 
 ---
 
-## Design and content
+## Design
 
-The public site follows an editorial agency layout: Geist type, a black and
-white palette with an orange glow, and slow inertial scrolling.
+The public site is an independent recreation of the layout and motion of the
+"Vertical" editorial template (https://vertical.framer.media/), adapted to this
+portfolio's own content. No template code or media is used. Start with
+`docs/frontend/IMPLEMENTATION_PLAN.md`, which indexes every design document.
 
-- **Copy, images, projects, articles, work experience and skills** are edited in the admin
-  panel at `/ChamathDilshanC` and read from the API (`lib/content.ts`).
-  `content/*.ts` holds the defaults: the build-time fallback when the API is
-  unreachable and the database seed (`npm run export:seed`). Setup:
-  `docs/ADMIN_CMS.md` in the main repo.
-- **Images** uploaded in the admin live on Cloudinary. The default content uses
-  placeholders in `public/images/placeholders/`; `npm test` fails if a default
-  points at a missing file.
-- **Breakpoints** are `m:` (810px, tablet) and `l:` (1200px, desktop).
-- **Type** uses the `type-heading-*` and `type-body-*` classes in
-  `app/globals.css`, matching the design's scale.
-- **Motion** uses Lenis for scrolling (`components/motion/smooth-scroll.tsx`,
-  intensity 20 = 2 s ease per wheel step) and Motion for scroll-linked
-  effects. Everything respects `prefers-reduced-motion`.
-- **Contact form** opens the visitor's mail app until a backend endpoint
-  exists; see `components/sections/contact-form.tsx`.
+- **Tokens:** `app/globals.css`, documented in `docs/frontend/DESIGN_SYSTEM.md`.
+- **Breakpoints:** `m:` 810 px, `l:` 1200 px, `xl:` 1600 px.
+- **Motion:** CSS keyframes plus one small scroll engine
+  (`lib/hooks/use-scroll-progress.ts`). Everything respects
+  `prefers-reduced-motion`. See `docs/frontend/MOTION_SYSTEM.md`.
+- **Contact:** validates the form, then opens the visitor's email app
+  (`mailto:`). Nothing is sent from the site.
 
----
+## Content
 
-## Caching
+Pages read content only through `getRepository()`
+(`content/repositories/index.ts`). In Phase 01 that is the local fixture
+repository:
 
-All server reads go through `lib/api.ts` so revalidate windows and cache tags
-stay consistent. Tag vocabulary lives in `lib/cache-tags.ts` and must match the
-backend's Redis tags.
+```bash
+npm run snapshot:content   # refresh content/fixtures/*.json from the public API (GET only)
+```
 
-- Public pages: `force-static` + ISR, tagged fetches
-- Admin pages: `force-dynamic` + `force-no-store`
-- Backend calls `POST /api/revalidate` after every mutation
+Edit content in the admin CMS as before, then re-run the snapshot.
+`content/*.ts` still holds the admin defaults and the database seed
+(`npm run export:seed`). Phase 02 (`docs/frontend/BACKEND_INTEGRATION_PLAN.md`)
+switches the public site to read the API directly.
 
-Full policy: `docs/CACHING.md` in the main repo.
+## Rendering, caching and SEO
+
+- Public pages render per request so the nonce-based CSP in `proxy.ts`
+  applies to every script. The CSP is not relaxed.
+- Admin pages: `force-dynamic` + `force-no-store`. Admin server reads go
+  through `lib/api.ts`; tags in `lib/cache-tags.ts` match the backend's.
+- Only production deployments are indexable. Previews serve `Disallow: /`
+  and an empty sitemap. The old `/projects…` and `/blog…` URLs redirect
+  (308) to `/work…` and `/thoughts…`.
 
 ---
 
@@ -143,12 +115,20 @@ npm run gen:api        # writes lib/api-types.ts (gitignored)
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest (unit and integration) |
+| `npm run test:e2e` | Playwright e2e, axe and reduced motion (run `npm run build` first) |
+| `npm run snapshot:content` | Refresh public content fixtures from the API |
+| `npm run export:seed` | Export `content/*.ts` defaults as the database seed |
 | `npm run gen:api` | Regenerate API types from OpenAPI |
-| `npm test` | Vitest |
+
+Visual regression is opt-in:
+`VISUAL=1 npm run test:e2e -- visual.spec.ts` (create baselines once with
+`--update-snapshots`).
 
 ---
 
 ## Commit policy
 
 Author and committer must be `ChamathDilshanC`. No AI attribution trailers.
-See `GITPUSH.md` in the main repo.
+Source files carry the JSDoc header described in `AGENTS.md`. See `GITPUSH.md`
+in the main repo.
