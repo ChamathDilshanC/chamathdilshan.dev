@@ -1,0 +1,50 @@
+/**
+ * @file experience-list.tsx
+ * @description Experience as index rows: company and location on the left,
+ * each role with its type and date range on the right. Data comes from the
+ * owner's experience records unchanged.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-03
+ * @lastModified 2026-12-03
+ */
+import type { ExperienceEntry } from "@/content/contracts";
+import { ArrowUpRight } from "@/components/ui/icons";
+import { formatMonthYear } from "@/lib/format";
+
+export function ExperienceList({ entries }: { entries: ExperienceEntry[] }) {
+  return (
+    <ol className="border-t border-white/20">
+      {entries.map((entry) => (
+        <li key={entry.company} className="grid gap-6 border-b border-white/20 py-10 m:grid-cols-[minmax(0,45%)_1fr]">
+          <div>
+            <h3 className="text-heading-2 font-bold uppercase">
+              {entry.companyUrl ? (
+                <a href={entry.companyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-2 hover:text-lime">
+                  {entry.company}
+                  <ArrowUpRight className="mt-[0.2em] size-[0.4em]" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              ) : (
+                entry.company
+              )}
+            </h3>
+            <p className="mt-2 font-plex text-label text-ash uppercase">{entry.location}</p>
+          </div>
+          <ul className="space-y-6 border-l-8 border-graphite pl-6">
+            {entry.roles.map((role) => (
+              <li key={`${role.title}-${role.start}`}>
+                <p className="text-[1.5rem] leading-none font-bold tracking-[-0.05em] uppercase">{role.title}</p>
+                <p className="mt-2 font-plex text-label text-fog/80 uppercase">
+                  {role.employmentType} —{" "}
+                  <time dateTime={role.start}>{formatMonthYear(role.start)}</time> to{" "}
+                  {role.end ? <time dateTime={role.end}>{formatMonthYear(role.end)}</time> : "Present"}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  );
+}
