@@ -1,0 +1,40 @@
+[
+  {
+    "company": "Fiver",
+    "companyUrl": "https://www.fiverr.com/",
+    "location": "Remote",
+    "roles": [
+      {
+        "title": "Web Developer",
+        "employmentType": "Freelance",
+        "start": "2025-03",
+        "end": null
+      },
+      {
+        "title": "Grapic Designer",
+        "employmentType": "Freelance",
+        "start": "2024-07",
+        "end": null
+      }
+    ]
+  },
+  {
+    "company": "APPLANTICS (PVT) LTD",
+    "companyUrl": "https://applantics.com/",
+    "location": "Kurunagala - Hybrid",
+    "roles": [
+      {
+        "title": "Associate Software Enginner",
+        "employmentType": "Full-time",
+        "start": "2026-08",
+        "end": "2026-09"
+      },
+      {
+        "title": "Software Enginner Intern",
+        "employmentType": "Full-time",
+        "start": "2026-01",
+        "end": "2026-07"
+      }
+    ]
+  }
+]

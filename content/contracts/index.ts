@@ -1,0 +1,319 @@
+/**
+ * @file index.ts
+ * @description Typed content contracts for the public editorial site.
+ *
+ * These are presentation-oriented models: components depend only on these
+ * shapes, never on the API's wire format. Phase 01 fills them from local
+ * fixtures; Phase 02 maps the FastAPI responses into the same shapes (see
+ * content/mappers/from-api.ts and docs/frontend/CONTENT_MODEL.md).
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-03
+ * @lastModified 2026-12-03
+ */
+
+/* --------------------------------------------------------------------------
+ * Shared primitives
+ * ------------------------------------------------------------------------ */
+
+/** An image or video. `src` is a Cloudinary URL or a path under /public. */
+export interface MediaAsset {
+  kind: "image" | "video";
+  src: string;
+  /** Empty string marks the asset as decorative. */
+  alt: string;
+  /** Still frame for videos; derived from Cloudinary when absent. */
+  poster?: string | null;
+}
+
+export interface LinkItem {
+  label: string;
+  href: string;
+}
+
+export interface SocialLink extends LinkItem {
+  /** Drives the icon. */
+  network: "github" | "linkedin" | "email" | "website";
+}
+
+export interface SeoFields {
+  title?: string;
+  description?: string;
+  keywords?: string[];
+}
+
+/* --------------------------------------------------------------------------
+ * Profile & navigation
+ * ------------------------------------------------------------------------ */
+
+export interface Profile {
+  /** Full name, e.g. "Chamath Dilshan". */
+  name: string;
+  /** Lower-case logo wordmark, e.g. "chamath". */
+  wordmark: string;
+  /** Upper-case giant wordmark split into the hero's three diagonal rows. */
+  heroLetters: [string, string, string];
+  role: string;
+  /** Short monogram for index labels, e.g. "CD". */
+  monogram: string;
+  location: string;
+  availability: string;
+  email: string;
+  summary: string;
+  socials: SocialLink[];
+  portraits: {
+    /** Dark hero portrait (right two thirds of the first screen). */
+    hero: MediaAsset;
+    /** Square/portrait image beside the "I'M" block. */
+    about: MediaAsset;
+    /** Image in the lime quote block. */
+    quote: MediaAsset;
+    /** Full-bleed background of the contact page. */
+    contact: MediaAsset;
+    /** Small avatar for article bylines. */
+    avatar: MediaAsset;
+  };
+}
+
+export interface NavigationItem extends LinkItem {
+  key: "home" | "work" | "about" | "thoughts" | "contact";
+}
+
+export interface Navigation {
+  primary: NavigationItem[];
+  secondary: LinkItem[];
+}
+
+/* --------------------------------------------------------------------------
+ * Projects
+ * ------------------------------------------------------------------------ */
+
+export interface ProjectSection {
+  title: string;
+  body: string;
+}
+
+export interface TechGroup {
+  group: string;
+  items: string[];
+}
+
+export interface Project {
+  slug: string;
+  title: string;
+  /** e.g. "Desktop Application". */
+  category: string;
+  year: string;
+  /** One sentence for heroes and rows. */
+  summary: string;
+  /** Longer introduction (detail page character reveal). */
+  introduction: string;
+  /** Who uses it and why it exists. */
+  purpose: string | null;
+  audience: string | null;
+  /** The problem (Challenge block). */
+  challenge: string | null;
+  /** The approach (Solution block). */
+  approach: string | null;
+  architecture: ProjectSection[];
+  features: string[];
+  techStack: TechGroup[];
+  /** Flat technology list, most relevant first. */
+  tech: string[];
+  cover: MediaAsset;
+  gallery: MediaAsset[];
+  links: {
+    live: string | null;
+    repository: string | null;
+    video: string | null;
+  };
+  featured: boolean;
+  seo: SeoFields;
+}
+
+/* --------------------------------------------------------------------------
+ * Articles (Thoughts)
+ * ------------------------------------------------------------------------ */
+
+export interface ArticleSection {
+  title: string;
+  paragraphs: string[];
+  images: MediaAsset[];
+  videos: MediaAsset[];
+}
+
+export interface Author {
+  name: string;
+  avatar: MediaAsset;
+}
+
+export interface Article {
+  slug: string;
+  title: string;
+  category: string;
+  /** ISO date (YYYY-MM-DD). */
+  publishedAt: string;
+  excerpt: string;
+  cover: MediaAsset;
+  readingMinutes: number;
+  author: Author;
+  sections: ArticleSection[];
+}
+
+/** An article as stored (fixtures) or served (API): the byline is added by the repository. */
+export type ArticleRecord = Omit<Article, "author">;
+
+/* --------------------------------------------------------------------------
+ * Experience & skills
+ * ------------------------------------------------------------------------ */
+
+export interface ExperienceRole {
+  title: string;
+  employmentType: string;
+  /** "YYYY-MM". */
+  start: string;
+  /** "YYYY-MM", or null while current. */
+  end: string | null;
+}
+
+export interface ExperienceEntry {
+  company: string;
+  companyUrl: string | null;
+  location: string;
+  roles: ExperienceRole[];
+}
+
+export interface Skill {
+  name: string;
+  category: string;
+}
+
+/* --------------------------------------------------------------------------
+ * Editorial page copy (the parts of the home/about pages an editor controls)
+ * ------------------------------------------------------------------------ */
+
+export interface LabeledText {
+  label: string;
+  text: string;
+}
+
+export interface Discipline {
+  /** Roman-numeral index label, e.g. "I". */
+  index: string;
+  title: string;
+  /** Plain description. Words wrapped in [[double brackets]] are highlighted in lime. */
+  description: string;
+}
+
+export interface HomeContent {
+  hero: {
+    slogan: [string, string, string];
+    phases: Array<{ number: string; label: string }>;
+    indexLabel: string;
+    year: string;
+    disciplines: string[];
+  };
+  statement: {
+    image: MediaAsset;
+    lead: string;
+    continuation: string;
+    callout: string;
+    body: string;
+  };
+  gallery: {
+    /** Project slugs shown as floating frames, in order. */
+    projectSlugs: string[];
+  };
+  principles: {
+    image: MediaAsset;
+    eyebrow: [string, string];
+    tag: string;
+    title: [string, string, string];
+    panelTitle: [string, string, string];
+    cards: LabeledText[];
+    panelImage: MediaAsset;
+    panelStatement: string;
+  };
+  settle: {
+    image: MediaAsset;
+    tag: string;
+    title: [string, string];
+    subline: [string, string];
+    source: string;
+    modules: LabeledText[];
+  };
+  selectedWork: {
+    title: [string, string];
+    label: [string, string];
+    statement: [string, string];
+    body: string;
+    projectSlugs: string[];
+  };
+  archive: {
+    word: string;
+    statement: [string, string];
+    storageLabel: string;
+    storageAside: string;
+  };
+  disciplines: Discipline[];
+  unknown: {
+    image: MediaAsset;
+    keywords: string[];
+    imageStatement: [string, string, string];
+    titleTop: string;
+    titleBottom: string;
+    intro: string;
+    mono: string;
+    secondImage: MediaAsset;
+    closingStatement: [string, string];
+    closingMono: [string, string];
+    closingImageStatement: [string, string];
+  };
+  emblem: {
+    ring: string;
+    left: { body: string; emphasis: string };
+    right: { body: string; emphasis: string };
+    word: string;
+    caption: string;
+  };
+  pillars: Array<{ title: string; body: string }>;
+  quote: {
+    text: string;
+    attribution: string;
+  };
+  spotlight: {
+    projectSlug: string;
+    label: [string, string];
+    heading: [string, string];
+    code: string;
+  };
+  about: {
+    greeting: string;
+    tagline: string;
+    statement: string;
+    maxim: { text: string; attribution: string };
+    practice: { lead: string; dim: string; note: string };
+    services: string[];
+  };
+}
+
+export interface AboutPageContent {
+  intro: string;
+  principles: LabeledText[];
+  process: Array<{ number: string; title: string; body: string; included: string[] }>;
+  toolbox: Array<{ name: string; role: string }>;
+}
+
+export interface LegalSection {
+  title: string;
+  paragraphs: string[];
+  bullets?: string[];
+}
+
+export interface LegalDocument {
+  slug: "privacy-policy" | "terms-of-use";
+  title: string;
+  intro: string;
+  updatedAt: string;
+  sections: LegalSection[];
+}

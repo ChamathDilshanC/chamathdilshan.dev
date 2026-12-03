@@ -1,9 +1,14 @@
 /**
- * Cloudinary delivery helpers.
+ * @file media.ts
+ * @description Cloudinary delivery helpers.
  *
  * Uploaded images are resized, compressed and converted (AVIF/WebP) by
  * Cloudinary itself through URL transformations, so next/image only asks for
  * the width it needs instead of re-optimising the file.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-03
  */
 
 import type { ImageLoaderProps } from "next/image";
@@ -25,6 +30,16 @@ function transform(src: string, kind: "image" | "video", params: string): string
 export function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
   if (!src.includes("/image/upload/")) return src;
   return transform(src, "image", `f_auto,q_${quality ?? "auto"},c_limit,w_${width}`);
+}
+
+/**
+ * next/image loader for a Cloudinary video's still frame: the public site uses
+ * these as image covers (articles are published with short video covers), so
+ * the poster is requested at exactly the width the layout needs.
+ */
+export function videoPosterLoader({ src, width }: ImageLoaderProps): string {
+  const poster = videoPoster(src);
+  return poster ? poster.replace("w_1600", `w_${width}`) : src;
 }
 
 /** Cloudinary videos: automatic quality and codec for the visitor's browser. */

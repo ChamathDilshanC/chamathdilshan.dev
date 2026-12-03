@@ -1,0 +1,132 @@
+/**
+ * @file pages.ts
+ * @description Copy for the About page and the legal documents. The process
+ * steps and toolbox are taken verbatim from the live site's about sections.
+ *
+ * The legal documents describe what this frontend actually does (static
+ * pages, self-hosted fonts, Cloudinary media, mailto contact, no analytics
+ * or tracking cookies). They must be reviewed by the owner before launch.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-03
+ * @lastModified 2026-12-03
+ */
+import type { AboutPageContent, LegalDocument } from "../contracts";
+
+export const aboutPage: AboutPageContent = {
+  intro:
+    "An independent engineer building web products for clients worldwide — fast, accessible web apps, APIs and cloud platforms for ambitious teams that plan for tomorrow.",
+  principles: [
+    { label: "01 — Listen", text: "Every build starts with listening. Users, constraints and goals come before a single line of code." },
+    { label: "02 — Ship small", text: "Working slices every week on a live URL, instead of one big reveal at the end." },
+    { label: "03 — Stay close", text: "After launch I monitor, tune and extend what we shipped as the team grows." },
+  ],
+  process: [
+    {
+      number: "001",
+      title: "Discover",
+      body: "I start by listening. Calls, a look at your users and a review of what already exists show what makes the product different and what it needs first.",
+      included: ["Discovery call & workshop", "User and competitor review", "Technical audit of what exists"],
+    },
+    {
+      number: "002",
+      title: "Build",
+      body: "I design the data, the API and the interface together, shipping small working slices you can click through every week instead of one big reveal.",
+      included: ["Weekly demos on a live URL", "Typed APIs with tests", "Accessible, responsive UI"],
+    },
+    {
+      number: "003",
+      title: "Launch",
+      body: "I harden, measure and hand over, with docs, monitoring and a deploy pipeline, so your team can keep shipping long after launch day.",
+      included: ["CI/CD and monitoring", "Docs and handover session", "30 days of launch support"],
+    },
+  ],
+  toolbox: [
+    { name: "VS Code", role: "Editor" },
+    { name: "Figma", role: "Design" },
+    { name: "Docker", role: "Containers" },
+    { name: "GitHub Actions", role: "CI/CD" },
+    { name: "Supabase", role: "Data & Auth" },
+  ],
+};
+
+const UPDATED = "2026-12-03";
+
+export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
+  "privacy-policy": {
+    slug: "privacy-policy",
+    title: "Privacy policy",
+    intro:
+      "This site respects your privacy. This page explains what happens to information when you visit chamathdilshan.com, and what does not happen.",
+    updatedAt: UPDATED,
+    sections: [
+      {
+        title: "Important information",
+        paragraphs: ["This policy explains:"],
+        bullets: ["What data is processed", "How it is used", "How it is kept secure", "Your rights regarding your data"],
+      },
+      {
+        title: "What is processed",
+        paragraphs: [
+          "The site does not use analytics, advertising or tracking cookies, and does not ask you to create an account.",
+          "Like any website, the hosting provider receives standard request data (IP address, browser and requested page) to deliver pages and protect the service. Images and videos are delivered by Cloudinary's content delivery network, which receives the same request data for the files it serves.",
+        ],
+      },
+      {
+        title: "Contacting me",
+        paragraphs: [
+          "The contact form does not send anything to a server. It opens your own email app with your message filled in; nothing is transmitted until you send that email yourself. Messages you email are used only to reply to you and are not shared or sold.",
+        ],
+      },
+      {
+        title: "Your rights",
+        paragraphs: [
+          "You can ask what personal information I hold about you, ask for it to be corrected or deleted, or withdraw consent at any time by emailing chamathdilshan.dev@gmail.com.",
+        ],
+      },
+      {
+        title: "Changes",
+        paragraphs: ["If this policy changes, the updated version will be published on this page with a new date."],
+      },
+    ],
+  },
+  "terms-of-use": {
+    slug: "terms-of-use",
+    title: "Terms of use",
+    intro:
+      "These terms apply to everyone who visits chamathdilshan.com. By using the site you agree to them; if you do not agree, please do not use the site.",
+    updatedAt: UPDATED,
+    sections: [
+      {
+        title: "Content and ownership",
+        paragraphs: [
+          "Unless stated otherwise, the writing, project descriptions, photography and design on this site belong to Chamath Dilshan. You may share links and short quotations with attribution.",
+          "Open-source projects linked from this site are governed by the licences in their own repositories.",
+        ],
+      },
+      {
+        title: "Acceptable use",
+        paragraphs: ["Please do not:"],
+        bullets: [
+          "Copy or republish substantial parts of the site without permission",
+          "Attempt to disrupt, probe or overload the site or its infrastructure",
+          "Use the site for anything unlawful",
+        ],
+      },
+      {
+        title: "No warranty",
+        paragraphs: [
+          "Articles and code samples are shared for learning. They are provided as they are, without warranty, and should be reviewed before use in your own projects.",
+        ],
+      },
+      {
+        title: "External links",
+        paragraphs: ["Links to third-party sites are provided for convenience; I am not responsible for their content or policies."],
+      },
+      {
+        title: "Contact",
+        paragraphs: ["Questions about these terms can be sent to chamathdilshan.dev@gmail.com."],
+      },
+    ],
+  },
+};
