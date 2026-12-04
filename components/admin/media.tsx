@@ -411,6 +411,7 @@ export function MediaPicker({
         )}
         {folders.length > 0 && (
           <Select
+            label="Folder"
             value={folderFilter}
             onChange={setFolderFilter}
             options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value }))]}

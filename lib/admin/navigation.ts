@@ -107,6 +107,6 @@ export function breadcrumbs(pathname: string): Crumb[] {
   if (pathname === entry.href) return [{ label: entry.label }];
   const rest = pathname.slice(entry.href.length + 1).split("/");
   const last = decodeURIComponent(rest.at(-1) ?? "");
-  const label = /^\d+$/.test(last) ? "Edit" : humanize(last);
+  const label = /^\d+$/.test(last) ? "Edit" : last.replace(/^v2\./, "").split(".").map(humanize).join(" · ");
   return [{ label: entry.label, href: entry.href }, { label }];
 }

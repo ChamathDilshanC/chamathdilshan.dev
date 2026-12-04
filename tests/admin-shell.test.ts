@@ -28,6 +28,7 @@ describe("admin navigation", () => {
   it("builds breadcrumbs", () => {
     expect(breadcrumbs(`${ADMIN}/blog`)).toEqual([{ label: "Thoughts & articles" }]);
     expect(breadcrumbs(`${ADMIN}/blog/12`)).toEqual([{ label: "Thoughts & articles", href: `${ADMIN}/blog` }, { label: "Edit" }]);
+    expect(breadcrumbs(`${ADMIN}/sections/v2.home.quote`).at(-1)).toEqual({ label: "Home · Quote" });
   });
 
   it("matches all typed words", () => {

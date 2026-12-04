@@ -138,9 +138,12 @@ export function Select({
   className,
   id,
   invalid,
+  label,
 }: {
   value: string;
   onChange: (value: string) => void;
+  /** Accessible name when no visible label points at the control. */
+  label?: string;
   options: Array<{ value: string; label: string }>;
   className?: string;
   id?: string;
@@ -150,6 +153,7 @@ export function Select({
     <select
       id={id}
       value={value}
+      aria-label={label}
       aria-invalid={invalid || undefined}
       onChange={(e) => onChange(e.target.value)}
       className={cn(control, "h-9.5 cursor-pointer pr-8", className)}

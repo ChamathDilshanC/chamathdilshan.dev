@@ -51,9 +51,9 @@ function Library() {
       <Dropzone onUploaded={() => void mutate()} />
       <div className="flex flex-wrap items-center gap-2">
         <Input type="search" aria-label="Search the library" placeholder="Search name or alt text" className="max-w-70" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <Select value={kind} onChange={(v) => setKind(v as typeof kind)} options={[{ value: "all", label: "Images and videos" }, { value: "image", label: "Images" }, { value: "video", label: "Videos" }]} className="max-w-48" />
-        {folders.length > 0 && <Select value={folder} onChange={setFolder} options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value }))]} className="max-w-70" />}
-        <Select value={sort} onChange={(v) => setSort(v as SortKey)} options={SORT_OPTIONS} className="max-w-44" />
+        <Select label="File type" value={kind} onChange={(v) => setKind(v as typeof kind)} options={[{ value: "all", label: "Images and videos" }, { value: "image", label: "Images" }, { value: "video", label: "Videos" }]} className="max-w-48" />
+        {folders.length > 0 && <Select label="Folder" value={folder} onChange={setFolder} options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value }))]} className="max-w-70" />}
+        <Select label="Sort order" value={sort} onChange={(v) => setSort(v as SortKey)} options={SORT_OPTIONS} className="max-w-44" />
         <div className="ml-auto flex gap-1">
           <IconButton label="Grid view" aria-pressed={view === "grid"} className={cn(view === "grid" && "bg-black-a10")} onClick={() => setView("grid")}>
             <IconLayoutGrid className="size-4" />

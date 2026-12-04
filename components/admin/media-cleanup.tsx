@@ -98,14 +98,15 @@ export function MediaCleanup() {
       <div className="flex flex-wrap items-center gap-2">
         <Input type="search" aria-label="Search the inventory" placeholder="Search name, page or use" className="max-w-70" value={filter.query} onChange={(e) => change({ query: e.target.value })} />
         <Select
+          label="Status"
           value={filter.status}
           onChange={(status) => change({ status: status as AssetFilter["status"] })}
           options={[{ value: "all", label: "Any status" }, ...Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })), { value: "unregistered", label: "Not in the library" }]}
           className="max-w-50"
         />
-        <Select value={filter.folder} onChange={(folder) => change({ folder })} options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value || "root" }))]} className="max-w-70" />
-        <Select value={filter.kind} onChange={(kind) => change({ kind: kind as AssetFilter["kind"] })} options={[{ value: "all", label: "Any type" }, { value: "image", label: "Images" }, { value: "video", label: "Videos" }, { value: "raw", label: "Other files" }]} className="max-w-40" />
-        <Select value={sort} onChange={(value) => setSort(value as SortKey)} options={SORT_OPTIONS} className="max-w-44" />
+        <Select label="Folder" value={filter.folder} onChange={(folder) => change({ folder })} options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value || "root" }))]} className="max-w-70" />
+        <Select label="File type" value={filter.kind} onChange={(kind) => change({ kind: kind as AssetFilter["kind"] })} options={[{ value: "all", label: "Any type" }, { value: "image", label: "Images" }, { value: "video", label: "Videos" }, { value: "raw", label: "Other files" }]} className="max-w-40" />
+        <Select label="Sort order" value={sort} onChange={(value) => setSort(value as SortKey)} options={SORT_OPTIONS} className="max-w-44" />
         <label className="flex cursor-pointer items-center gap-2 text-[12.5px]">
           <input type="checkbox" checked={duplicatesOnly} onChange={(e) => setDuplicatesOnly(e.target.checked)} />
           Likely duplicates ({duplicates.length} group{duplicates.length === 1 ? "" : "s"})
