@@ -27,6 +27,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import useSWR, { SWRConfig } from "swr";
+import { confirmLeave } from "@/lib/admin/unsaved";
 import { AdminApiError, adminFetch, fetcher, type Me } from "@/lib/admin/api";
 import { ADMIN, activeEntry, breadcrumbs, NAV_GROUPS } from "@/lib/admin/navigation";
 import { useAdminTheme, type Theme } from "@/lib/admin/theme";
@@ -230,6 +231,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
 
   const signOut = useMemo(
     () => async () => {
+      if (!confirmLeave()) return;
       try {
         await adminFetch("/api/auth/logout", { method: "POST" });
       } catch {

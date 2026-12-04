@@ -1,49 +1,65 @@
+/**
+ * @file page.tsx
+ * @description Skill list: add, order, show or hide, and open a skill to edit
+ * it through drafts.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
+ */
 "use client";
 
 import { IconArrowDown, IconArrowUp, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 import { SchemaForm } from "@/components/admin/schema-form";
-import { Button, ConfirmDialog, Dialog, EmptyState, ErrorBanner, IconButton, PageHeader, Spinner, Switch } from "@/components/admin/ui";
-import { AdminApiError, adminFetch, errorMessage, type FieldErrors, type JsonSchemaRoot, type SkillOut } from "@/lib/admin/api";
+import { ADMIN } from "@/components/admin/shell";
+import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorBanner, IconButton, PageHeader, Spinner, Switch } from "@/components/admin/ui";
+import { AdminApiError, adminFetch, errorMessage, type ContentDraftSummary, type FieldErrors, type JsonSchemaRoot, type SkillOut } from "@/lib/admin/api";
+import { CONTENT_DRAFTS, contentPath, draftIds } from "@/lib/admin/content";
 import { defaultFor } from "@/lib/admin/schema";
 import { thumbnail } from "@/lib/media";
 import { toast } from "@/lib/toast";
-
-type Draft = { id: number | null; value: Record<string, unknown> };
 
 const input = ({ name, category, icon, featured, visible }: SkillOut) => ({ name, category, icon, featured, visible });
 
 export default function SkillsPage() {
   const { data, error, isLoading, mutate } = useSWR<SkillOut[]>("/api/admin/skills");
   const { data: schema } = useSWR<JsonSchemaRoot>("/api/admin/schemas/skill", { revalidateOnFocus: false });
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const drafts = useSWR<ContentDraftSummary[]>(CONTENT_DRAFTS);
+  const pending = draftIds(drafts.data, "skill");
+  const [adding, setAdding] = useState<Record<string, unknown> | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
   const [deleting, setDeleting] = useState<SkillOut | null>(null);
   const [removing, setRemoving] = useState(false);
 
-  const open = (skill?: SkillOut) => {
+  const open = () => {
     if (!schema) return;
     setErrors({});
-    setDraft(skill ? { id: skill.id, value: input(skill) } : { id: null, value: defaultFor(schema, schema) as Record<string, unknown> });
+    setAdding(defaultFor(schema, schema) as Record<string, unknown>);
   };
 
-  const save = async () => {
-    if (!draft) return;
-    setSaving(true);
+  /** Adds a skill, either on the site at once or hidden with its settings saved as a draft. */
+  const add = async (mode: "draft" | "publish") => {
+    if (!adding) return;
+    setSaving(mode);
     try {
-      if (draft.id) await adminFetch(`/api/admin/skills/${draft.id}`, { method: "PUT", body: draft.value });
-      else await adminFetch("/api/admin/skills", { method: "POST", body: draft.value });
-      await mutate();
-      toast.success(draft.id ? "Skill updated" : "Skill added");
-      setDraft(null);
+      if (mode === "publish") await adminFetch("/api/admin/skills", { method: "POST", body: adding });
+      else {
+        const created = await adminFetch<SkillOut>("/api/admin/skills", { method: "POST", body: { ...adding, featured: false, visible: false } });
+        await adminFetch(`${contentPath("skill", created.id)}/draft`, { method: "PUT", body: adding });
+      }
+      await Promise.all([mutate(), drafts.mutate()]);
+      toast.success(mode === "publish" ? "Skill added" : "Skill saved as a draft");
+      setAdding(null);
     } catch (err) {
       if (err instanceof AdminApiError) setErrors(err.fieldErrors);
       toast.error("Not saved", { description: errorMessage(err) });
     } finally {
-      setSaving(false);
+      setSaving(null);
     }
   };
 
@@ -94,7 +110,7 @@ export default function SkillsPage() {
   };
 
   const addButton = (
-    <Button variant="primary" icon={<IconPlus className="size-4" />} onClick={() => open()} disabled={!schema}>
+    <Button variant="primary" icon={<IconPlus className="size-4" />} onClick={open} disabled={!schema}>
       Add skill
     </Button>
   );
@@ -136,6 +152,7 @@ export default function SkillsPage() {
                         )}
                       </span>
                       <span className="font-medium">{skill.name}</span>
+                      {pending.has(skill.id) && <Badge tone="warning">Draft waiting</Badge>}
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-black-a60">{skill.category || "—"}</td>
@@ -153,9 +170,14 @@ export default function SkillsPage() {
                       <IconButton label="Move down" disabled={i === data.length - 1} onClick={() => reorder(i, 1)}>
                         <IconArrowDown className="size-4" />
                       </IconButton>
-                      <IconButton label={`Edit ${skill.name}`} onClick={() => open(skill)}>
+                      <Link
+                        href={`${ADMIN}/skills/${skill.id}`}
+                        aria-label={`Edit ${skill.name}`}
+                        title={`Edit ${skill.name}`}
+                        className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
+                      >
                         <IconPencil className="size-4" />
-                      </IconButton>
+                      </Link>
                       <IconButton label={`Delete ${skill.name}`} onClick={() => setDeleting(skill)}>
                         <IconTrash className="size-4" />
                       </IconButton>
@@ -169,27 +191,22 @@ export default function SkillsPage() {
       )}
 
       <Dialog
-        open={draft !== null}
-        onClose={() => setDraft(null)}
-        title={draft?.id ? "Edit skill" : "Add skill"}
+        open={adding !== null}
+        onClose={() => setAdding(null)}
+        title="Add skill"
         footer={
           <>
-            <Button onClick={() => setDraft(null)}>Cancel</Button>
-            <Button variant="primary" loading={saving} onClick={save}>
-              {draft?.id ? "Save" : "Add skill"}
+            <Button onClick={() => setAdding(null)}>Cancel</Button>
+            <Button loading={saving === "draft"} disabled={saving !== null} onClick={() => void add("draft")}>
+              Save as draft
+            </Button>
+            <Button variant="primary" loading={saving === "publish"} disabled={saving !== null} onClick={() => void add("publish")}>
+              Add and publish
             </Button>
           </>
         }
       >
-        {draft && schema && (
-          <SchemaForm
-            schema={schema}
-            value={draft.value}
-            onChange={(value) => setDraft({ ...draft, value })}
-            errors={errors}
-            uploadFolder={`skills/${draft.id ?? "draft"}`}
-          />
-        )}
+        {adding && schema && <SchemaForm schema={schema} value={adding} onChange={setAdding} errors={errors} uploadFolder="skills/draft" />}
       </Dialog>
 
       <ConfirmDialog

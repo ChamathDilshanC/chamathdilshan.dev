@@ -6,8 +6,7 @@
  * after an admin save (lib/cache-tags.ts). If the API is unreachable or
  * answers with an error, each read falls back to the bundled fixtures, so
  * pages stay renderable; the failure is logged. While a signed-in owner is
- * previewing, sections, projects and articles come from the draft endpoints
- * and nothing is cached.
+ * previewing, content comes from the draft endpoints and nothing is cached.
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
@@ -194,7 +193,11 @@ export class ApiPortfolioRepository implements PortfolioContentRepository {
     return this.once("experience", () =>
       this.read(
         "experience",
-        async () => (await this.get<ApiExperience[]>("/api/experience", { tags: [TAG.experience], revalidate: TTL.content })).map(mapExperience),
+        async () =>
+          (
+            (await this.draft<ApiExperience[]>("/api/preview/experience")) ??
+            (await this.get<ApiExperience[]>("/api/experience", { tags: [TAG.experience], revalidate: TTL.content }))
+          ).map(mapExperience),
         () => this.fallback.getExperience(),
       ),
     );
@@ -204,7 +207,11 @@ export class ApiPortfolioRepository implements PortfolioContentRepository {
     return this.once("skills", () =>
       this.read(
         "skills",
-        async () => mapSkills(await this.get<ApiSkill[]>("/api/skills", { tags: [TAG.skills], revalidate: TTL.content })),
+        async () =>
+          mapSkills(
+            (await this.draft<ApiSkill[]>("/api/preview/skills")) ??
+              (await this.get<ApiSkill[]>("/api/skills", { tags: [TAG.skills], revalidate: TTL.content })),
+          ),
         () => this.fallback.getSkills(),
       ),
     );

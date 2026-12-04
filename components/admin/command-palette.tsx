@@ -17,6 +17,7 @@ import useSWR from "swr";
 import type { PostOut, ProjectOut, SectionSummary } from "@/lib/admin/api";
 import { ADMIN, ADMIN_NAV } from "@/lib/admin/navigation";
 import { matches } from "@/lib/admin/search";
+import { confirmLeave } from "@/lib/admin/unsaved";
 import { cn } from "@/lib/utils";
 
 export type Command = { id: string; label: string; hint: string; keywords?: string; run: () => void };
@@ -61,7 +62,9 @@ function Palette({ onClose, actions }: { onClose: () => void; actions: Command[]
   const posts = useSWR<PostOut[]>("/api/admin/posts");
 
   const commands = useMemo<Command[]>(() => {
-    const go = (href: string) => () => router.push(href);
+    const go = (href: string) => () => {
+      if (confirmLeave()) router.push(href);
+    };
     return [
       ...ADMIN_NAV.map((entry) => ({ id: entry.href, label: entry.label, hint: "Go to", keywords: entry.keywords, run: go(entry.href) })),
       { id: "new-project", label: "New project", hint: "Action", run: go(`${ADMIN}/projects/new`) },

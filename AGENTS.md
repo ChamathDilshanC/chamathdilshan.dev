@@ -49,6 +49,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Content
 
+- Edits to sections, projects, articles, experience and skills go through drafts
+  (`components/admin/draft-editor.tsx`). Do not add an editor that overwrites published content
+  as the owner types or saves.
 - Pages read content only through `getRepository()` (`content/repositories`). Never import
   fixtures or call the API from a component.
 - Do not invent qualifications, employers, projects, metrics or achievements. Report data

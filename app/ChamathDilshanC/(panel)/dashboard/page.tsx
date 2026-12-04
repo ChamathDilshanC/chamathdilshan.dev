@@ -63,7 +63,7 @@ export default function OverviewPage() {
           <Stat label="Articles" value={data.posts} detail={`${data.postsPublished} published`} href={`${ADMIN}/blog`} />
           <Stat label="Experience" value={data.experience} detail={`${data.skills} skills`} href={`${ADMIN}/experience`} />
           <Stat label="Media files" value={data.media} detail={formatBytes(data.mediaBytes)} href={`${ADMIN}/media`} />
-          <Stat label="Unpublished drafts" value={data.drafts} detail="Section changes waiting" href={`${ADMIN}/sections`} />
+          <Stat label="Unpublished drafts" value={data.drafts} detail="Edits waiting to be published" href={`${ADMIN}/sections`} />
         </div>
       ) : null}
 

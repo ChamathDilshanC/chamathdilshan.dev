@@ -92,6 +92,23 @@ export type SectionDetail = SectionSummary & {
   draftUpdatedAt: string | null;
 };
 
+/** One collection item with its published content and any waiting draft. */
+export type ContentState = {
+  kind: ContentKind;
+  id: number;
+  /** Null for skills, which have no published switch. */
+  published: boolean | null;
+  updatedAt: string;
+  live: Record<string, unknown>;
+  draft: Record<string, unknown> | null;
+  draftUpdatedAt: string | null;
+  draftActor: string;
+};
+
+export type ContentKind = "project" | "post" | "experience" | "skill";
+
+export type ContentDraftSummary = { kind: ContentKind; id: number; updatedAt: string };
+
 export type Revision = { id: number; createdAt: string; actor: string; data: Record<string, unknown> };
 
 export type MediaOut = {

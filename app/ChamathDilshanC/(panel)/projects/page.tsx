@@ -1,6 +1,7 @@
 /**
  * @file page.tsx
  * @description Project list: order, publish, feature, duplicate and archive.
+ * Edits waiting to be published are marked.
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
@@ -14,6 +15,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { toInput } from "@/components/admin/entity-editor";
 import { MediaThumb } from "@/components/admin/media";
+import { useVisibility } from "@/components/admin/visibility";
 import { ADMIN } from "@/components/admin/shell";
 import { Badge, ButtonLink, EmptyState, ErrorBanner, IconButton, PageHeader, Spinner, Switch, timeAgo } from "@/components/admin/ui";
 import { adminFetch, errorMessage, type ProjectOut } from "@/lib/admin/api";
@@ -23,6 +25,7 @@ export default function ProjectsPage() {
   const { data, error, isLoading, mutate } = useSWR<ProjectOut[]>("/api/admin/projects");
   const [busy, setBusy] = useState<number | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const visibility = useVisibility("project", () => mutate());
   const visible = (data ?? []).filter((p) => Boolean(p.archived) === showArchived);
   const archivedCount = (data ?? []).filter((p) => p.archived).length;
 
@@ -77,7 +80,7 @@ export default function ProjectsPage() {
     <>
       <PageHeader
         title="Projects"
-        description="Case studies on /work. Drafts stay private until Published is enabled. Featured ones also stack up in Selected Work on the home page, in this order."
+        description="Case studies on /work. New projects and edits stay private until you publish them. Featured ones also stack up in Selected Work on the home page, in this order; featuring, ordering and archiving apply at once."
         actions={
           <div className="flex flex-wrap gap-2"><ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>Import from GitHub</ButtonLink><ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<IconPlus className="size-4" />}>New project</ButtonLink></div>
         }
@@ -111,6 +114,7 @@ export default function ProjectsPage() {
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-[14.5px] font-medium tracking-[-0.2px]">{project.title}</span>
                     {project.hero?.kind === "video" && <Badge>Video hero</Badge>}
+                    {visibility.drafts.has(project.id) && <Badge tone="warning">Draft waiting</Badge>}
                   </span>
                   <span className="truncate text-[12.5px] text-black-a60">
                     {[project.category, project.year].filter(Boolean).join(" · ") || "No category"} · edited {timeAgo(project.updatedAt)}
@@ -122,8 +126,8 @@ export default function ProjectsPage() {
                   <>
                     <Switch
                       checked={project.published}
-                      onChange={(published) => void update(project, { published })}
-                      label={busy === project.id ? "Saving…" : project.published ? "Published" : "Draft"}
+                      onChange={(published) => visibility.set(project.id, project.title, published)}
+                      label={busy === project.id || visibility.busy === project.id ? "Saving…" : project.published ? "Published" : "Not published"}
                     />
                     <Switch checked={project.featured} onChange={(featured) => void update(project, { featured })} label="Featured" />
                   </>
@@ -167,6 +171,7 @@ export default function ProjectsPage() {
           ))}
         </ol>
       )}
+      {visibility.dialog}
     </>
   );
 }

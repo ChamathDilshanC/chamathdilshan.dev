@@ -18,16 +18,30 @@ converts the `v2.*` sections to the typed contracts and back.
 ## Preview
 
 The admin asks the API for a short-lived pass and posts it to `/api/preview`, which enables
-Next.js draft mode with an HttpOnly cookie. While previewing, sections, projects and articles
-come from the preview endpoints, uncached. Device previews are sized windows, so the CSP and
-frame rules are unchanged. Projects and articles preview the last saved version.
+Next.js draft mode with an HttpOnly cookie. While previewing, sections, projects, articles,
+experience and skills come from the preview endpoints, uncached. Device previews are sized
+windows, so the CSP and frame rules are unchanged.
+
+## Drafts and publishing
+
+Sections, projects, articles, experience entries and skills share one editor
+(`components/admin/draft-editor.tsx`): save a draft, preview it, publish, discard, unpublish
+(not sections or skills) and restore an earlier version into the draft. The published version
+stays on the site until a publish. New projects, articles and companies start hidden.
+
+Applied at once, without a draft: list order, the featured, archive and skill visibility
+switches in lists (the change is also merged into a waiting draft), media alt text, and
+deletion. Turning a hidden item visible from a list asks first if it has unpublished edits.
+
+Leaving with unsaved edits warns on reload, tab close, admin links, search commands and sign
+out. The browser's Back button inside the admin is not intercepted.
 
 ## Admin map (`/ChamathDilshanC`)
 
 | Group | Screens |
 |---|---|
 | Overview | Overview, Analytics |
-| Content | Pages, Sections (drafts, history, preview), Projects (duplicate, archive), GitHub AI Studio, Thoughts |
+| Content | Pages, Sections, Projects (duplicate, archive), GitHub AI Studio, Thoughts |
 | Profile | Experience, Skills, Education and recognition (in the About section) |
 | Design | Media library and storage cleanup, Branding, SEO, Navigation |
 | System | Site settings, Integrations, Activity logs, Security |

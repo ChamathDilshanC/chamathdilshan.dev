@@ -1,11 +1,21 @@
+/**
+ * @file form-editor.tsx
+ * @description A schema-driven form that saves directly: new records and
+ * settings that have no draft state.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
+ */
 "use client";
 
-import { IconDeviceFloppy, IconExternalLink, IconTrash } from "@tabler/icons-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { IconDeviceFloppy } from "@tabler/icons-react";
+import { useState, type ReactNode } from "react";
 import { AdminApiError, errorMessage, type FieldErrors, type JsonSchemaRoot } from "@/lib/admin/api";
+import { useUnsavedGuard } from "@/lib/admin/unsaved";
 import { toast } from "@/lib/toast";
 import { SchemaForm, type FieldGroup } from "./schema-form";
-import { Button, ButtonLink, Card, ConfirmDialog, ErrorBanner, PageHeader } from "./ui";
+import { Button, ErrorBanner, PageHeader } from "./ui";
 
 type Props = {
   title: ReactNode;
@@ -14,49 +24,27 @@ type Props = {
   schema: JsonSchemaRoot;
   initial: Record<string, unknown>;
   groups?: FieldGroup[];
-  /** Wrap an ungrouped form in a card with this title. */
-  cardTitle?: string;
   saveLabel?: string;
-  viewHref?: string | null;
+  /** Shown under "Saved". */
+  savedMessage?: string;
   onSave: (value: Record<string, unknown>) => Promise<void>;
-  onDelete?: () => Promise<void>;
-  deleteLabel?: string;
   aside?: ReactNode;
   uploadFolder?: string;
 };
 
-/** A schema-driven form with save / delete, field errors and an unsaved-changes guard. */
-export function FormEditor({
-  title,
-  description,
-  back,
-  schema,
-  initial,
-  groups,
-  cardTitle,
-  saveLabel = "Save changes",
-  viewHref,
-  onSave,
-  onDelete,
-  deleteLabel = "Delete",
-  aside,
-  uploadFolder,
-}: Props) {
+/**
+ * A schema-driven form that saves directly, with field errors and an
+ * unsaved-changes guard. Existing content is edited with `DraftEditor` instead.
+ */
+export function FormEditor({ title, description, back, schema, initial, groups, saveLabel = "Save changes", savedMessage, onSave, aside, uploadFolder }: Props) {
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const dirty = JSON.stringify(value) !== JSON.stringify(saved);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedGuard(dirty);
 
   const save = async () => {
     setSaving(true);
@@ -65,7 +53,7 @@ export function FormEditor({
       await onSave(value);
       setSaved(value);
       setErrors({});
-      toast.success("Saved", { description: "The live site updates on the next visit." });
+      toast.success("Saved", { description: savedMessage });
     } catch (err) {
       if (err instanceof AdminApiError) setErrors(err.fieldErrors);
       setProblem(errorMessage(err));
@@ -74,21 +62,6 @@ export function FormEditor({
       setSaving(false);
     }
   };
-
-  const remove = async () => {
-    if (!onDelete) return;
-    setDeleting(true);
-    try {
-      setSaved(value); // do not warn about unsaved changes while navigating away
-      await onDelete();
-    } catch (err) {
-      toast.error("Not deleted", { description: errorMessage(err) });
-      setDeleting(false);
-      setConfirming(false);
-    }
-  };
-
-  const form = <SchemaForm schema={schema} value={value} onChange={setValue} errors={errors} groups={groups} uploadFolder={uploadFolder} />;
 
   return (
     <form
@@ -103,26 +76,14 @@ export function FormEditor({
         title={title}
         description={description}
         actions={
-          <>
-            {viewHref && (
-              <ButtonLink href={viewHref} external icon={<IconExternalLink className="size-4" />}>
-                View
-              </ButtonLink>
-            )}
-            {onDelete && (
-              <Button variant="danger" icon={<IconTrash className="size-4" />} onClick={() => setConfirming(true)}>
-                {deleteLabel}
-              </Button>
-            )}
-            <Button type="submit" variant="primary" loading={saving} icon={<IconDeviceFloppy className="size-4" />}>
-              {saveLabel}
-            </Button>
-          </>
+          <Button type="submit" variant="primary" loading={saving} icon={<IconDeviceFloppy className="size-4" />}>
+            {saveLabel}
+          </Button>
         }
       />
       {aside}
       {problem && <ErrorBanner>{problem}</ErrorBanner>}
-      {groups ? form : <Card title={cardTitle}>{form}</Card>}
+      <SchemaForm schema={schema} value={value} onChange={setValue} errors={errors} groups={groups} uploadFolder={uploadFolder} />
 
       {dirty && (
         <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-4 l:pl-64">
@@ -139,15 +100,6 @@ export function FormEditor({
           </div>
         </div>
       )}
-
-      <ConfirmDialog
-        open={confirming}
-        title={`${deleteLabel}?`}
-        description="This cannot be undone. Files on Cloudinary are kept in the media library."
-        busy={deleting}
-        onConfirm={remove}
-        onClose={() => setConfirming(false)}
-      />
     </form>
   );
 }

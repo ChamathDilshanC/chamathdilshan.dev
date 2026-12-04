@@ -1,3 +1,11 @@
+/**
+ * @file page.tsx
+ * @description Article list with publication state and waiting drafts.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
+ */
 "use client";
 
 import { IconExternalLink, IconPencil, IconPlus, IconUpload } from "@tabler/icons-react";
@@ -6,11 +14,13 @@ import useSWR from "swr";
 import { MediaThumb } from "@/components/admin/media";
 import { ADMIN } from "@/components/admin/shell";
 import { Badge, ButtonLink, EmptyState, ErrorBanner, PageHeader, Spinner } from "@/components/admin/ui";
-import { errorMessage, type PostOut } from "@/lib/admin/api";
+import { errorMessage, type ContentDraftSummary, type PostOut } from "@/lib/admin/api";
+import { CONTENT_DRAFTS, draftIds } from "@/lib/admin/content";
 import { formatPostDate } from "@/content/posts";
 
 export default function JournalAdminPage() {
   const { data, error, isLoading } = useSWR<PostOut[]>("/api/admin/posts");
+  const waiting = draftIds(useSWR<ContentDraftSummary[]>(CONTENT_DRAFTS).data, "post");
 
   const newButton = (
     <ButtonLink href={`${ADMIN}/blog/new`} variant="primary" icon={<IconPlus className="size-4" />}>
@@ -49,7 +59,8 @@ export default function JournalAdminPage() {
                   </span>
                 </span>
               </Link>
-              <Badge tone={post.published ? "success" : "neutral"}>{post.published ? "Published" : "Draft"}</Badge>
+              {waiting.has(post.id) && <Badge tone="warning">Draft waiting</Badge>}
+              <Badge tone={post.published ? "success" : "neutral"}>{post.published ? "Published" : "Not published"}</Badge>
               <div className="flex">
                 {post.published && (
                   <a

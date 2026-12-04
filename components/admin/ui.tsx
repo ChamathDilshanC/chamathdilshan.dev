@@ -1,14 +1,26 @@
+/**
+ * @file ui.tsx
+ * @description The admin's shared controls: buttons, fields, cards, badges,
+ * dialogs and formatting helpers.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
+ */
 "use client";
 
 import { IconLoader2, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import {
+  cloneElement,
   forwardRef,
+  isValidElement,
   useEffect,
   useId,
   useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
+  type ReactElement,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from "react";
@@ -221,15 +233,19 @@ export function Field({
   children: ReactNode;
   aside?: ReactNode;
 }) {
+  const auto = useId();
+  // A lone text control gets the label without every caller inventing an id.
+  const lone = !htmlFor && isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === Textarea) && !children.props.id;
+  const target = lone ? auto : htmlFor;
   return (
     <div className="flex w-full min-w-0 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-[12.5px] font-medium tracking-[-0.1px] text-black-token">
+        <label htmlFor={target} className="text-[12.5px] font-medium tracking-[-0.1px] text-black-token">
           {label}
         </label>
         {aside}
       </div>
-      {children}
+      {lone ? cloneElement(children as ReactElement<{ id?: string }>, { id: auto }) : children}
       {error ? (
         <p role="alert" className="text-[12px] text-red-600">
           {error}
@@ -363,6 +379,7 @@ export function Dialog({
   size?: "sm" | "md" | "lg" | "xl";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -374,6 +391,8 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      aria-labelledby={open ? `${id}-title` : undefined}
+      aria-describedby={open && description ? `${id}-description` : undefined}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault();
@@ -391,8 +410,8 @@ export function Dialog({
         <div className="flex max-h-[calc(100svh-32px)] flex-col">
           <header className="flex items-start justify-between gap-4 border-b border-black-a10 px-5 py-4">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <h2 className="font-geist text-[16px] font-semibold tracking-[-0.3px]">{title}</h2>
-              {description && <p className="text-[12.5px] text-black-a60">{description}</p>}
+              <h2 id={`${id}-title`} className="font-geist text-[16px] font-semibold tracking-[-0.3px]">{title}</h2>
+              {description && <p id={`${id}-description`} className="text-[12.5px] text-black-a60">{description}</p>}
             </div>
             <IconButton label="Close" onClick={onClose}>
               <IconX className="size-4" />
@@ -411,6 +430,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Delete",
+  tone = "danger",
   busy,
   onConfirm,
   onClose,
@@ -419,6 +439,8 @@ export function ConfirmDialog({
   title: string;
   description: ReactNode;
   confirmLabel?: string;
+  /** "primary" for actions that lose nothing. */
+  tone?: "danger" | "primary";
   busy?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -432,7 +454,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" className="bg-red-600 hover:bg-red-700" loading={busy} onClick={onConfirm}>
+          <Button variant="primary" className={tone === "danger" ? "bg-red-600 hover:bg-red-700" : undefined} loading={busy} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>
