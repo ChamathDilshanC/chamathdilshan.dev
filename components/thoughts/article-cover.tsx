@@ -3,11 +3,13 @@
  * @description Full-width article cover. Articles are published with short
  * looping video covers: the video plays muted and inline, with a visible
  * pause/play control (WCAG 2.2.2), and stays paused on its poster frame when
- * the visitor prefers reduced motion. Image covers render as images.
+ * the visitor prefers reduced motion or has Save-Data on. Playback starts
+ * after the page has loaded, so the video never delays the first paint. Image
+ * covers render as images.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 "use client";
 
@@ -23,12 +25,38 @@ export function ArticleCover({ asset, label }: { asset: MediaAsset; label: strin
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || prefersReducedMotion()) return;
-    // Autoplay can be refused by the browser; the control stays accurate.
-    video.play().then(
-      () => setPlaying(true),
-      () => setPlaying(false),
-    );
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!video || prefersReducedMotion() || connection?.saveData) return;
+    let idle = 0;
+    let timer = 0;
+    let observer: IntersectionObserver | null = null;
+    // The poster is the first paint. The video (often over a megabyte) starts
+    // only after the page has loaded and gone idle, and only while the cover is
+    // in view, so it never competes with the page's own first load.
+    const start = () => {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer?.disconnect();
+        // Autoplay can be refused by the browser; the control stays accurate.
+        video.play().then(
+          () => setPlaying(true),
+          () => setPlaying(false),
+        );
+      });
+      observer.observe(video);
+    };
+    const whenIdle = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(start, { timeout: 2000 });
+      else timer = window.setTimeout(start, 200);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    return () => {
+      window.removeEventListener("load", whenIdle);
+      if (idle) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
   }, []);
 
   if (asset.kind !== "video") {
@@ -56,7 +84,7 @@ export function ArticleCover({ asset, label }: { asset: MediaAsset; label: strin
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         aria-label={label}
       />
       <button
