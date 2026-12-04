@@ -7,7 +7,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
@@ -15,6 +15,7 @@ import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import Youtube from "@tiptap/extension-youtube";
+import { NodeSelection, TextSelection, type Transaction } from "@tiptap/pm/state";
 import { EditorContent, Extension, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { common, createLowlight } from "lowlight";
@@ -62,6 +63,18 @@ const SHORTCUTS: Array<[string, string]> = [
   ["Line break", "Shift+Enter"],
   ["Markdown as you type", "## heading, - list, 1. list, > quote, ``` code, **bold**"],
 ];
+
+/**
+ * Puts the cursor in a paragraph after a block that was just inserted. Left
+ * selected, the block would be replaced by whatever came next.
+ */
+function moveBelow(tr: Transaction): boolean {
+  if (!(tr.selection instanceof NodeSelection)) return true;
+  const after = tr.selection.to;
+  if (!tr.doc.resolve(after).nodeAfter?.isTextblock) tr.insert(after, tr.doc.type.schema.nodes.paragraph!.create());
+  tr.setSelection(TextSelection.create(tr.doc, after + 1));
+  return true;
+}
 
 type Dialogs = "link" | "youtube" | "image" | "video" | null;
 
@@ -141,7 +154,7 @@ export default function RichTextEditor({ value, onChange, label, uploadFolder }:
       type: kind,
       attrs: { src: item.url, alt: item.alt, width: item.width, height: item.height, ...(kind === "video" ? { poster: item.poster } : {}) },
     }));
-    editor.chain().focus().insertContent(nodes).run();
+    editor.chain().focus().insertContent(nodes).command(({ tr }) => moveBelow(tr)).run();
     setDialog(null);
   };
 
@@ -191,7 +204,7 @@ export default function RichTextEditor({ value, onChange, label, uploadFolder }:
         valid={(address) => youtubeId(address) !== null}
         onClose={() => setDialog(null)}
         onSubmit={(address) => {
-          editor.chain().focus().setYoutubeVideo({ src: `https://www.youtube.com/watch?v=${youtubeId(address)}` }).run();
+          editor.chain().focus().setYoutubeVideo({ src: `https://www.youtube.com/watch?v=${youtubeId(address)}` }).command(({ tr }) => moveBelow(tr)).run();
           setDialog(null);
         }}
       />
