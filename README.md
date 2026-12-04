@@ -122,7 +122,6 @@ npm run gen:api        # writes lib/api-types.ts (gitignored)
 | `npm test` | Vitest (unit and integration) |
 | `npm run test:e2e` | Playwright e2e, axe and reduced motion (run `npm run build` first) |
 | `npm run snapshot:content` | Refresh public content fixtures from the API |
-| `npm run export:seed` | Export `content/*.ts` defaults as the database seed |
 | `npm run gen:api` | Regenerate API types from OpenAPI |
 
 Visual regression is opt-in:

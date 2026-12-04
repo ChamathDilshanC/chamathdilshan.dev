@@ -9,7 +9,7 @@
 |---|---|---|
 | Lint | `npm run lint` | clean |
 | Types | `npm run typecheck` | clean |
-| Unit and component (Vitest 5) | `npm test` | **24 files, 171 tests passed** |
+| Unit and component (Vitest 5) | `npm test` | **23 files, 166 tests passed** |
 | Production build | `npm run build` | passes, no warnings; public routes `ƒ` (per request, for the CSP nonce) |
 | E2E, a11y, reduced motion (Playwright) | `npm run test:e2e` (after a build) | **58 passed, 0 skipped, 0 failed** |
 | Visual regression | `VISUAL=1 npm run test:e2e -- visual.spec.ts` | **20 passed** |
@@ -33,9 +33,16 @@ Playwright runs two projects: **desktop** (1440 × 900) and **mobile** (Pixel 7 
 | `content-drafts.test.ts` | 7 | Draft, publish and restore state in the editor |
 | `admin-inventory.test.ts` | 5 | Inventory filters, including the site and protected filters |
 | `media-specs.test.ts` | 5 | Media requirement registry against the fields |
-| `content.test.ts`, `thesvg.test.ts` | 5 each | Seed defaults, admin icon picker |
+| `thesvg.test.ts` | 5 | Admin icon picker |
 | `admin-operations`, `admin-schema`, `admin-sections`, `admin-shell`, `cache-tags`, `editorial-extras`, `experience` | 4 each | Admin operations, forms, sections, shell, cache tags, editorial extras, experience |
 | `admin-navigation`, `analytics`, `chart`, `security-headers` | 3 each | Navigation, client analytics rules (DNT, GPC, webdriver, owner), the chart, security headers |
+
+### Removed with the code it tested (release, 2026-12-05)
+
+`content.test.ts` (5 tests) checked the old site's seed defaults (`content/projects.ts`, `site.ts`,
+`skills.ts` and the article list in `posts.ts`), including that their images exist in `public/`.
+Those defaults, their exporter and the images were removed because the images' rights are
+unconfirmed (`RELEASE_AUDIT.md §6`). Nothing on the new site used them.
 
 ## 3. Playwright (`tests/e2e/`)
 

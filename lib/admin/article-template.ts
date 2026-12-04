@@ -11,18 +11,18 @@ export const ARTICLE_HTML_SAMPLE = `<!doctype html>
 <body>
   <article>
     <h1>Building a reliable application</h1>
-    <img data-cover src="/images/placeholders/journal-1.jpg" alt="Article cover">
+    <img data-cover src="https://example.com/cover.jpg" alt="Article cover">
     <section>
       <h2>Start with a clear goal</h2>
       <p>Write the opening paragraph here.</p>
       <p>Explain the idea with a practical example.</p>
-      <img src="/images/placeholders/detail-1.jpg" alt="A supporting illustration">
+      <img src="https://example.com/illustration.jpg" alt="A supporting illustration">
     </section>
     <section>
       <h2>Show the result</h2>
       <p>Explain what the reader should notice in the video.</p>
       <!-- Optional: uncomment after replacing src with a real HTTPS video URL.
-      <video src="https://example.com/demo.mp4" poster="/images/placeholders/detail-2.jpg" aria-label="Application demonstration" controls></video>
+      <video src="https://example.com/demo.mp4" poster="https://example.com/poster.jpg" aria-label="Application demonstration" controls></video>
       -->
     </section>
   </article>

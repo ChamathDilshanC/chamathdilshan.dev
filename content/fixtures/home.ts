@@ -9,7 +9,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import type { HomeContent } from "../contracts";
 import { media } from "./media";
@@ -82,7 +82,7 @@ export const home: HomeContent = {
         text: "Every build starts with listening: users, constraints and goals before a single line of code.",
       },
     ],
-    panelImage: media.streaks,
+    panelImage: media.portraitStudio,
     panelStatement:
       "After launch I stay close — monitoring, tuning and extending what we shipped as the team grows.",
   },

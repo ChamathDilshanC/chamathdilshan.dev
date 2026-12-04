@@ -96,3 +96,25 @@ owner uploads, or removed, without changing the design.
 
 Until these are resolved, do not treat the public history as cleared for
 redistribution.
+
+## 6. Resolution for the release (2026-12-05)
+
+The owner approved the production release on the condition that assets with unresolved
+rights are not published, and without rewriting history. So the release branch no longer
+ships them:
+
+- `public/images/placeholders/` (30 files) and `public/images/journal/` (30 files) are removed
+  from the tree, so the deployed site does not serve them. The new site referenced only one of
+  them: the home principles panel in the default content.
+- That panel now defaults to the owner's own studio portrait on Cloudinary
+  (`sections/home-services/ys254nmblhqryfb7wbom-21.png`, 1152×2048, cropped to 4:5). It is
+  in both the fixtures and the API's `v2.json` seed, and the owner can replace it in the CMS.
+- The old site's seed defaults that pointed at these files (`content/projects.ts`, `site.ts`,
+  `skills.ts`, the article list in `posts.ts`), their exporter (`npm run export:seed`) and
+  their test are removed. The API's classic seed (`app/seed/content.json`) is unchanged; the
+  new site never draws it.
+- The import sample (`lib/admin/article-template.ts`) uses `https://example.com/...` addresses.
+- `SpaceX.ttf` is not in the tree and is not deployed.
+
+**Still open (needs a separate approval):** these files, and `SpaceX.ttf`, remain in the
+public Git history of `main`. Removing them from history needs a rewrite and a force push.

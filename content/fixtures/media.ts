@@ -1,12 +1,12 @@
 /**
  * @file media.ts
  * @description Owned media used by the editorial fixtures. Cloudinary assets
- * are the owner's uploads from the live site; `/images/...` files are the
- * project-owned abstract renders already committed under public/.
+ * are the owner's uploads from the live site. Nothing here ships from public/,
+ * so the fallback shows only media whose rights are the owner's.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import type { MediaAsset } from "../contracts";
 
@@ -52,10 +52,9 @@ export const media = {
     `${CLOUDINARY}/v1793962316/chamathdilshan.dev/sections/home-services/vpf0sgklfmks9glxabzs-24.jpg`,
     "Glass server blocks floating in a cloud",
   ),
-  /* Project-owned abstract renders (public/images/placeholders). */
-  foldLight: image("/images/placeholders/work-1.jpg", ""),
-  streaks: image("/images/placeholders/service-2.jpg", ""),
-  paleForm: image("/images/placeholders/detail-2.jpg", ""),
-  darkForm: image("/images/placeholders/detail-3.jpg", ""),
-  horizon: image("/images/placeholders/projects-hero.jpg", ""),
+  /** Studio portrait on a violet backdrop, 9:16; the home principles panel crops it to 4:5. */
+  portraitStudio: image(
+    `${CLOUDINARY}/v1793960992/chamathdilshan.dev/sections/home-services/ys254nmblhqryfb7wbom-21.png`,
+    "",
+  ),
 } satisfies Record<string, MediaAsset>;
