@@ -164,6 +164,8 @@ export interface Article {
   /** ISO date (YYYY-MM-DD). */
   publishedAt: string;
   excerpt: string;
+  /** Used to suggest related articles. */
+  tags?: string[];
   cover: MediaAsset;
   readingMinutes: number;
   author: Author;

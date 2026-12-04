@@ -131,6 +131,7 @@ export type ProjectOut = {
   youtubeUrl: string | null;
   published: boolean;
   featured: boolean;
+  archived?: boolean;
   sortOrder: number;
   updatedAt: string;
   template?: string;

@@ -53,7 +53,7 @@ export default function JournalAdminPage() {
               <div className="flex">
                 {post.published && (
                   <a
-                    href={`/blog/${post.slug}`}
+                    href={`/thoughts/${post.slug}`}
                     target="_blank"
                     rel="noreferrer"
                     aria-label="View on site"

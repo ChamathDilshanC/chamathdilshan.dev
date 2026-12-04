@@ -1,3 +1,11 @@
+/**
+ * @file entity-editor.tsx
+ * @description Create and edit projects, articles and companies from the API schemas.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
+ */
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -8,6 +16,7 @@ import { adminFetch, errorMessage, type JsonSchemaRoot } from "@/lib/admin/api";
 import { defaultFor, withDefaults } from "@/lib/admin/schema";
 import { toast } from "@/lib/toast";
 import { FormEditor } from "./form-editor";
+import { PreviewButtons } from "./preview-buttons";
 import type { FieldGroup } from "./schema-form";
 import { ADMIN } from "./shell";
 import { Badge, ButtonLink, ErrorBanner, PageHeader, Spinner } from "./ui";
@@ -38,7 +47,7 @@ const CONFIG: Record<Kind, Config> = {
     list: `${ADMIN}/projects`,
     listLabel: "Projects",
     noun: "project",
-    site: "/projects",
+    site: "/work",
     groups: [
       { title: "Basics", fields: ["title", "slug", "category", "year", "summary"] },
       {
@@ -49,7 +58,7 @@ const CONFIG: Record<Kind, Config> = {
       { title: "Story", fields: ["intro", "discover", "explore", "results"] },
       { title: "Details", fields: ["tech", "liveUrl", "repoUrl", "youtubeUrl"] },
       { title: "Studio presentation", description: "AI-generated content stays editable here. Evidence is retained with the project.", fields: ["template", "templateConfig", "studioContent", "seo", "repositories"] },
-      { title: "Visibility", fields: ["published", "featured"] },
+      { title: "Visibility", fields: ["published", "featured", "archived"] },
     ],
   },
   post: {
@@ -57,12 +66,12 @@ const CONFIG: Record<Kind, Config> = {
     list: `${ADMIN}/blog`,
     listLabel: "Journal",
     noun: "article",
-    site: "/blog",
+    site: "/thoughts",
     groups: [
-      { title: "Basics", fields: ["title", "slug", "category", "date", "excerpt", "cover"] },
+      { title: "Basics", fields: ["title", "slug", "category", "date", "excerpt", "tags", "cover"] },
       {
         title: "Body",
-        description: "Each part has a heading, paragraphs, up to two images and up to two videos.",
+        description: "Each part has a heading, paragraphs, up to two images and up to two videos. Paragraphs accept **bold**, *italic*, `code` and [links](https://…).",
         fields: ["sections"],
       },
       { title: "Visibility", fields: ["published"] },
@@ -136,6 +145,8 @@ export function EntityEditor({ kind, id, imported, aside }: { kind: Kind; id: nu
   const name = record.data?.[cfg.titleKey ?? "title"];
   const [shown, hidden] = cfg.badge ?? ["Published", "Draft"];
   const page = slug ? `${cfg.site}/${slug}` : cfg.intro && record.data ? cfg.site : null;
+  // Projects and articles can be seen before they are published.
+  const preview = kind !== "experience" && slug && record.data?.archived !== true ? page : null;
 
   return (
     <FormEditor
@@ -160,11 +171,19 @@ export function EntityEditor({ kind, id, imported, aside }: { kind: Kind; id: nu
       schema={root}
       initial={initial}
       aside={
-        kind === "project" ? (
+        kind === "project" || preview ? (
           <div className="flex flex-wrap items-center gap-3 rounded-[8px] bg-neutral-100 p-3 text-[13px]">
-            <ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>
-              {id ? "Open GitHub AI Project Studio" : "Import from GitHub instead"}
-            </ButtonLink>
+            {kind === "project" && (
+              <ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>
+                {id ? "Open GitHub AI Project Studio" : "Import from GitHub instead"}
+              </ButtonLink>
+            )}
+            {preview && (
+              <span className="flex flex-wrap items-center gap-2">
+                <PreviewButtons path={preview} />
+                <span className="text-black-a60">Shows the last saved version.</span>
+              </span>
+            )}
             {aside}
           </div>
         ) : aside

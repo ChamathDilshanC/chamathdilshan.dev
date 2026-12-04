@@ -7,11 +7,12 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Article } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { ArticleCover } from "@/components/thoughts/article-cover";
+import { inlineMarkdown } from "@/components/thoughts/inline-markdown";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,11 @@ export function ArticleHeader({ article }: { article: Article }) {
         <p className="mt-6 text-small font-semibold">
           <span className="text-smoke">Reading time</span> {article.readingMinutes} minute{article.readingMinutes === 1 ? "" : "s"}
         </p>
+        {article.tags?.length ? (
+          <p className="mt-1 text-small font-semibold">
+            <span className="text-smoke">Tags</span> {article.tags.join(", ")}
+          </p>
+        ) : null}
       </div>
     </header>
   );
@@ -56,7 +62,7 @@ export function ArticleContent({ article }: { article: Article }) {
           </h2>
           <div className="mt-6 space-y-10 text-heading-3 font-bold uppercase">
             {opening.paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+              <p key={index}>{inlineMarkdown(paragraph)}</p>
             ))}
           </div>
         </section>
@@ -72,7 +78,7 @@ export function ArticleContent({ article }: { article: Article }) {
               </h2>
               <div className="mt-6 max-w-[38rem] space-y-5 text-body leading-[1.4] font-medium tracking-[-0.02em] text-graphite">
                 {section.paragraphs.map((paragraph, paragraphIndex) => (
-                  <p key={paragraphIndex}>{paragraph}</p>
+                  <p key={paragraphIndex}>{inlineMarkdown(paragraph)}</p>
                 ))}
               </div>
             </div>

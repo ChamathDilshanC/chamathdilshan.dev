@@ -10,7 +10,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type {
   ArticleRecord,
@@ -70,6 +70,7 @@ export interface ApiPost {
   category: string;
   date: string;
   excerpt: string;
+  tags?: string[];
   cover: ApiMedia;
   sections: Array<{ title: string; paragraphs: string[]; images: ApiMedia[]; videos?: ApiMedia[] }>;
 }
@@ -231,6 +232,7 @@ export function mapArticle(source: ApiPost): ArticleRecord {
     category: source.category,
     publishedAt: source.date.slice(0, 10),
     excerpt: plainText(source.excerpt),
+    tags: source.tags ?? [],
     cover: media(source.cover, `${source.title} — cover`),
     readingMinutes: readingMinutes(words),
     sections,

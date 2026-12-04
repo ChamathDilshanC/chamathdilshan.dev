@@ -6,7 +6,8 @@
  * after an admin save (lib/cache-tags.ts). If the API is unreachable or
  * answers with an error, each read falls back to the bundled fixtures, so
  * pages stay renderable; the failure is logged. While a signed-in owner is
- * previewing, sections come from the draft endpoint and nothing is cached.
+ * previewing, sections, projects and articles come from the draft endpoints
+ * and nothing is cached.
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
@@ -72,15 +73,16 @@ export class ApiPortfolioRepository implements PortfolioContentRepository {
     }
   }
 
-  private async sections(): Promise<Sections> {
+  /** The draft version of a resource while previewing, otherwise null. */
+  private async draft<T>(path: string): Promise<T | null> {
     const token = await this.previewToken();
-    if (token) {
-      const preview = await this.get<{ sections: Sections }>("/api/preview/content", {
-        cache: "no-store",
-        headers: { [PREVIEW_HEADER]: token },
-      });
-      return preview.sections;
-    }
+    if (!token) return null;
+    return this.get<T>(path, { cache: "no-store", headers: { [PREVIEW_HEADER]: token } });
+  }
+
+  private async sections(): Promise<Sections> {
+    const preview = await this.draft<{ sections: Sections }>("/api/preview/content");
+    if (preview) return preview.sections;
     const published = await this.get<{ sections: Sections }>("/api/content", {
       tags: [TAG.content],
       revalidate: TTL.list,
@@ -131,7 +133,9 @@ export class ApiPortfolioRepository implements PortfolioContentRepository {
       this.read(
         "projects",
         async () => {
-          const rows = await this.get<ApiProject[]>("/api/projects", { tags: [TAG.projects], revalidate: TTL.list });
+          const rows =
+            (await this.draft<ApiProject[]>("/api/preview/projects")) ??
+            (await this.get<ApiProject[]>("/api/projects", { tags: [TAG.projects], revalidate: TTL.list }));
           return sortProjects(rows.map(mapProject));
         },
         () => this.fallback.getProjects(),
@@ -156,7 +160,12 @@ export class ApiPortfolioRepository implements PortfolioContentRepository {
     return this.once("articles", async () => {
       const records = await this.read<ArticleRecord[]>(
         "articles",
-        async () => (await this.get<ApiPost[]>("/api/posts", { tags: [TAG.blog], revalidate: TTL.blogList })).map(mapArticle),
+        async () => {
+          const rows =
+            (await this.draft<ApiPost[]>("/api/preview/posts")) ??
+            (await this.get<ApiPost[]>("/api/posts", { tags: [TAG.blog], revalidate: TTL.blogList }));
+          return rows.map(mapArticle);
+        },
         async () =>
           (await this.fallback.getArticles()).map(({ author: _author, ...record }) => {
             void _author;

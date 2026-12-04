@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -13,6 +13,7 @@ import { ArticleContent, ArticleHeader } from "@/components/thoughts/article-bod
 import { ArticleNeighbours, MoreThoughts } from "@/components/thoughts/article-neighbours";
 import { getRepository } from "@/content/repositories";
 import { videoPoster } from "@/lib/media";
+import { relatedArticles } from "@/lib/related";
 import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
 
 interface ArticlePageProps {
@@ -44,7 +45,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const article = await repository.getArticleBySlug(slug);
   if (!article) notFound();
   const [adjacent, all] = await Promise.all([repository.getAdjacentArticles(slug), repository.getArticles()]);
-  const more = all.filter((item) => item.slug !== slug).slice(0, 3);
+  const more = relatedArticles(article, all);
 
   return (
     <>
@@ -60,6 +61,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           mainEntityOfPage: absoluteUrl(`/thoughts/${article.slug}`),
           author: { "@type": "Person", name: article.author.name, url: absoluteUrl("/about") },
           articleSection: article.category,
+          ...(article.tags?.length ? { keywords: article.tags.join(", ") } : {}),
         }}
       />
       <article className="bg-white text-ink">

@@ -1,6 +1,14 @@
+/**
+ * @file page.tsx
+ * @description Project list: order, publish, feature, duplicate and archive.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
+ */
 "use client";
 
-import { IconArrowDown, IconArrowUp, IconExternalLink, IconPencil, IconPlus, IconSparkles } from "@tabler/icons-react";
+import { IconArchive, IconArchiveOff, IconArrowDown, IconArrowUp, IconCopy, IconExternalLink, IconPencil, IconPlus, IconSparkles } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
@@ -14,13 +22,16 @@ import { toast } from "@/lib/toast";
 export default function ProjectsPage() {
   const { data, error, isLoading, mutate } = useSWR<ProjectOut[]>("/api/admin/projects");
   const [busy, setBusy] = useState<number | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
+  const visible = (data ?? []).filter((p) => Boolean(p.archived) === showArchived);
+  const archivedCount = (data ?? []).filter((p) => p.archived).length;
 
   const reorder = async (index: number, by: number) => {
-    if (!data) return;
-    const next = [...data];
-    const [item] = next.splice(index, 1);
-    if (!item) return;
-    next.splice(index + by, 0, item);
+    const item = visible[index];
+    const other = visible[index + by];
+    if (!data || !item || !other) return;
+    // Swap within the full list, so hidden projects keep their places.
+    const next = data.map((p) => (p.id === item.id ? other : p.id === other.id ? item : p));
     try {
       await mutate(
         adminFetch<ProjectOut[]>("/api/admin/projects/reorder", { method: "POST", body: { ids: next.map((p) => p.id) } }),
@@ -46,11 +57,27 @@ export default function ProjectsPage() {
     }
   };
 
+  const duplicate = async (project: ProjectOut) => {
+    setBusy(project.id);
+    try {
+      const copy = await adminFetch<ProjectOut>("/api/admin/projects", {
+        method: "POST",
+        body: { ...toInput(project), title: `${project.title} (copy)`.slice(0, 120), slug: null, published: false, featured: false, archived: false },
+      });
+      await mutate();
+      toast.success("Duplicated as a draft", { description: copy.title });
+    } catch (err) {
+      toast.error("Not duplicated", { description: errorMessage(err) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <>
       <PageHeader
         title="Projects"
-        description="Case studies on /projects. Drafts stay private until Published is enabled. Featured ones also stack up in Selected Work on the home page, in this order."
+        description="Case studies on /work. Drafts stay private until Published is enabled. Featured ones also stack up in Selected Work on the home page, in this order."
         actions={
           <div className="flex flex-wrap gap-2"><ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>Import from GitHub</ButtonLink><ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<IconPlus className="size-4" />}>New project</ButtonLink></div>
         }
@@ -66,9 +93,13 @@ export default function ProjectsPage() {
           }
         />
       )}
-      {data && data.length > 0 && (
+      {data && archivedCount > 0 && (
+        <Switch checked={showArchived} onChange={setShowArchived} label={`Show archived (${archivedCount})`} />
+      )}
+      {data && data.length > 0 && visible.length === 0 && <EmptyState title={showArchived ? "Nothing archived" : "Every project is archived"} />}
+      {visible.length > 0 && (
         <ol className="overflow-hidden rounded-[8px] bg-white-token ring-1 ring-black-a10">
-          {data.map((project, i) => (
+          {visible.map((project, i) => (
             <li key={project.id} className="flex flex-col gap-4 border-b border-black-a10 p-4 last:border-0 m:flex-row m:items-center">
               <Link href={`${ADMIN}/projects/${project.id}`} className="flex min-w-0 flex-1 items-center gap-4">
                 <MediaThumb
@@ -87,22 +118,26 @@ export default function ProjectsPage() {
                 </span>
               </Link>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Switch
-                  checked={project.published}
-                  onChange={(published) => void update(project, { published })}
-                  label={busy === project.id ? "Saving…" : project.published ? "Published" : "Draft"}
-                />
-                <Switch checked={project.featured} onChange={(featured) => void update(project, { featured })} label="Featured" />
+                {!project.archived && (
+                  <>
+                    <Switch
+                      checked={project.published}
+                      onChange={(published) => void update(project, { published })}
+                      label={busy === project.id ? "Saving…" : project.published ? "Published" : "Draft"}
+                    />
+                    <Switch checked={project.featured} onChange={(featured) => void update(project, { featured })} label="Featured" />
+                  </>
+                )}
                 <div className="flex items-center">
                   <IconButton label="Move up" disabled={i === 0} onClick={() => reorder(i, -1)}>
                     <IconArrowUp className="size-4" />
                   </IconButton>
-                  <IconButton label="Move down" disabled={i === data.length - 1} onClick={() => reorder(i, 1)}>
+                  <IconButton label="Move down" disabled={i === visible.length - 1} onClick={() => reorder(i, 1)}>
                     <IconArrowDown className="size-4" />
                   </IconButton>
                   {project.published && (
                     <a
-                      href={`/projects/${project.slug}`}
+                      href={`/work/${project.slug}`}
                       target="_blank"
                       rel="noreferrer"
                       aria-label="View on site"
@@ -112,6 +147,12 @@ export default function ProjectsPage() {
                       <IconExternalLink className="size-4" />
                     </a>
                   )}
+                  <IconButton label="Duplicate" disabled={busy === project.id} onClick={() => void duplicate(project)}>
+                    <IconCopy className="size-4" />
+                  </IconButton>
+                  <IconButton label={project.archived ? "Restore from archive" : "Archive"} disabled={busy === project.id} onClick={() => void update(project, { archived: !project.archived, ...(project.archived ? {} : { published: false }) })}>
+                    {project.archived ? <IconArchiveOff className="size-4" /> : <IconArchive className="size-4" />}
+                  </IconButton>
                   <Link
                     href={`${ADMIN}/projects/${project.id}`}
                     aria-label="Edit"
