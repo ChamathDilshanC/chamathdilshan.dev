@@ -95,7 +95,9 @@ Only these run in the browser:
 - `site-header.tsx`: menu state, focus trap, scroll lock, `inert` page.
 - `back-to-top.tsx`.
 - `selected-work.tsx`: hover or focus swaps the large image.
-- `contact-form.tsx`: validation and the `mailto:` hand-off.
+- `contact-form.tsx`: validation and delivery through the backend.
+- `chat-panel.tsx`, `chat-launcher.tsx`: the streamed assistant conversation.
+- `protected-documents.tsx`, `testimonial-carousel.tsx`: dialog and quote stepping.
 - `article-cover.tsx`: video pause and play.
 - `media-image.tsx`: the `next/image` loader function.
 - Motion primitives: `scroll-progress`, `parallax`, `in-view`.

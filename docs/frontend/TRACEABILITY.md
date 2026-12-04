@@ -47,7 +47,10 @@
 | Thoughts index | `thoughts/page.tsx`, `article-feature-row.tsx` | Done | VQ, E2E |
 | Article | `thoughts/[slug]/page.tsx`, `article-body.tsx`, `article-cover.tsx`, `article-neighbours.tsx` | Done (+ pause control for the cover video) | VQ, E2E, AX |
 | About | `about/page.tsx`, `experience-list.tsx` | Adapted: a dedicated About page built from the home about block, process and experience | VQ, AX |
-| Contact | `contact/page.tsx`, `contact-form.tsx` | Adapted: "Submit" → "Write email" (an honest `mailto:` hand-off) | E2E, U |
+| Contact | `contact/page.tsx`, `contact-form.tsx` | Adapted: adds last name and topic; sent through the backend | E2E, U |
+| Testimonials (not in the reference; restored from the live site) | `home/testimonials-section.tsx`, `testimonial-carousel.tsx` | Added; hidden until the owner adds quotes | U |
+| AI assistant (not in the reference; restored from the live site) | `chat/chat-launcher.tsx`, `chat/chat-panel.tsx` | Added; visibility set in the CMS | U, E2E |
+| Protected documents (not in the reference; restored from the live site) | `about/protected-documents.tsx` | Added; view-only dialog | U, E2E |
 | 404 | `app/not-found.tsx` | Done ("Expected 200 / Got 404" copy) | E2E, AX |
 | Legal | `privacy-policy`, `terms-of-use`, `legal-page.tsx` | Done; **copy needs owner review** | E2E, AX |
 

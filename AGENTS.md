@@ -53,7 +53,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   fixtures or call the API from a component.
 - Do not invent qualifications, employers, projects, metrics or achievements. Report data
   problems to the owner instead of silently editing them (`docs/frontend/CONTENT_MODEL.md`).
-- The contact form hands off to `mailto:` and must never claim a message was sent.
+- The contact form posts to the backend's `/api/contact`. It reports success only after the API
+  accepts the message; never claim a message was sent otherwise.
+- Testimonials come only from the CMS. Never add placeholder or invented quotes.
+- Protected experience documents are served by the API. Never put a storage address for them in
+  markup, content or logs.
 
 ## Code conventions
 

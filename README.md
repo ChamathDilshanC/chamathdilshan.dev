@@ -68,8 +68,12 @@ portfolio's own content. No template code or media is used. Start with
 - **Motion:** CSS keyframes plus one small scroll engine
   (`lib/hooks/use-scroll-progress.ts`). Everything respects
   `prefers-reduced-motion`. See `docs/frontend/MOTION_SYSTEM.md`.
-- **Contact:** validates the form, then opens the visitor's email app
-  (`mailto:`). Nothing is sent from the site.
+- **Contact:** validates the form and posts it to the backend's `/api/contact`,
+  which emails it to the owner. Success is shown only once the API accepts it.
+- **Assistant, testimonials and documents:** the AI assistant (`v2.chat`) and
+  testimonials (`v2.home.testimonials`) are controlled from the CMS. Protected
+  experience documents are viewed through the API; their storage address is
+  never sent to the browser.
 
 ## Content
 

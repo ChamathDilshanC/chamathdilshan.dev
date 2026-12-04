@@ -67,7 +67,10 @@
 | `thoughts/article-cover.tsx` (C) | Cover image or video with a pause/play control |
 | `thoughts/article-neighbours.tsx` | Previous/next and "More thoughts" |
 | `about/experience-list.tsx` | Companies and roles (ISO months → "Mon YYYY"/"Present") |
-| `contact/contact-form.tsx` (C) | Floating-label form, inline errors, live status, `mailto:` hand-off |
+| `contact/contact-form.tsx` (C) | Floating-label form, topic, honeypot, inline errors; sends through the backend |
+| `about/protected-documents.tsx` (C) | View-only dialog for protected experience documents |
+| `chat/chat-launcher.tsx`, `chat/chat-panel.tsx` (C) | Assistant button, dialog and streamed conversation |
+| `home/testimonials-section.tsx`, `testimonial-carousel.tsx` (C) | CMS testimonials, one at a time |
 | `legal/legal-page.tsx` | Privacy and terms layout with slugified section ids |
 
 ## Routes → components
