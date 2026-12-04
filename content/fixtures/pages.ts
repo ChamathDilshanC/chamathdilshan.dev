@@ -48,6 +48,10 @@ export const aboutPage: AboutPageContent = {
     { name: "GitHub Actions", role: "CI/CD" },
     { name: "Supabase", role: "Data & Auth" },
   ],
+  // Added by the owner in the CMS; nothing is invented here.
+  education: [],
+  recognition: [],
+  videos: [],
 };
 
 const UPDATED = "2026-12-03";
@@ -58,7 +62,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
     title: "Privacy policy",
     intro:
       "This site respects your privacy. This page explains what happens to information when you visit chamathdilshan.com, and what does not happen.",
-    updatedAt: UPDATED,
+    updatedAt: "2026-12-04",
     sections: [
       {
         title: "Important information",
@@ -68,7 +72,8 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
       {
         title: "What is processed",
         paragraphs: [
-          "The site does not use analytics, advertising or tracking cookies, and does not ask you to create an account.",
+          "The site uses no advertising or tracking cookies, no third-party trackers, and does not ask you to create an account.",
+          "It counts visits with its own anonymous statistics: pages viewed, time spent, the referring site, country, device and browser type, and clicks on outbound and email links. IP addresses are not stored. Visits are counted with a one-way code that changes every day, and a random identifier is kept in your browser tab until you close it. Visits are not counted if your browser sends Do Not Track or Global Privacy Control. Records are deleted after about 13 months.",
           "Like any website, the hosting provider receives standard request data (IP address, browser and requested page) to deliver pages and protect the service. Images and videos are delivered by Cloudinary's content delivery network, which receives the same request data for the files it serves.",
         ],
       },

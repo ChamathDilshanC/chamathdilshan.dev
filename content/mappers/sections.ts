@@ -73,6 +73,7 @@ function mapImages<T>(value: object, keys: readonly string[], convert: (image: n
 }
 
 const HOME_KEYS = {
+  layout: "v2.home.layout",
   hero: "v2.home.hero",
   statement: "v2.home.statement",
   gallery: "v2.home.gallery",
@@ -96,8 +97,19 @@ const HOME_IMAGES: Partial<Record<keyof HomeContent, string[]>> = {
   unknown: ["image", "secondImage"],
 };
 
-/** Home blocks that are lists in the contracts but objects (`{items}`) in the CMS. */
-const LIST_BLOCKS: ReadonlyArray<keyof HomeContent> = ["disciplines", "pillars"];
+/** Home blocks that are lists in the contracts but objects in the CMS, and the list's field. */
+const LIST_BLOCKS: Partial<Record<keyof HomeContent, string>> = { layout: "blocks", disciplines: "items", pillars: "items" };
+
+interface SectionVideo {
+  kind: "image" | "video";
+  url: string;
+  alt: string;
+  poster: string | null;
+}
+
+const toVideo = (asset: MediaAsset): SectionVideo => ({ kind: asset.kind, url: asset.src, alt: asset.alt, poster: asset.poster ?? null });
+
+const fromVideo = (video: SectionVideo): MediaAsset => ({ kind: video.kind, src: video.url, alt: video.alt ?? "", poster: video.poster ?? null });
 
 const PORTRAITS = ["hero", "about", "quote", "contact", "avatar"] as const;
 
@@ -121,7 +133,7 @@ export function toSections(content: EditorialContent): Sections {
     },
     "v2.navigation": content.navigation,
     "v2.seo": { ...content.seo, socialImage: content.seo.socialImage ? toImage(content.seo.socialImage) : null },
-    "v2.about": content.about,
+    "v2.about": { ...content.about, videos: content.about.videos.map(toVideo) },
     "v2.page.work": content.pages.work,
     "v2.page.thoughts": content.pages.thoughts,
     "v2.page.contact": content.pages.contact,
@@ -129,9 +141,8 @@ export function toSections(content: EditorialContent): Sections {
 
   for (const [block, key] of Object.entries(HOME_KEYS) as Array<[keyof HomeContent, string]>) {
     const value = home[block];
-    sections[key] = LIST_BLOCKS.includes(block)
-      ? { items: value }
-      : mapImages(value as object, HOME_IMAGES[block] ?? [], toImage as (image: never) => unknown);
+    const list = LIST_BLOCKS[block];
+    sections[key] = list ? { [list]: value } : mapImages(value as object, HOME_IMAGES[block] ?? [], toImage as (image: never) => unknown);
   }
 
   for (const [slug, key] of [["privacy-policy", "v2.legal.privacy"], ["terms-of-use", "v2.legal.terms"]] as const) {
@@ -173,7 +184,8 @@ export function fromSections(sections: Sections, fallback: EditorialContent): Ed
   const home = { ...fallback.home } as unknown as Json;
   for (const [block, key] of Object.entries(HOME_KEYS) as Array<[keyof HomeContent, string]>) {
     home[block] = read<unknown>(key, fallback.home[block], (data) => {
-      if (LIST_BLOCKS.includes(block)) return data.items;
+      const list = LIST_BLOCKS[block];
+      if (list) return data[list];
       const value = mapImages<Json>(data, HOME_IMAGES[block] ?? [], fromImage as (image: never) => unknown);
       // The API trims strings; the ring needs its trailing gap to repeat cleanly.
       if (block === "emblem" && typeof value.ring === "string") value.ring = `${value.ring.trimEnd()} `;
@@ -188,7 +200,13 @@ export function fromSections(sections: Sections, fallback: EditorialContent): Ed
     profile,
     navigation: read<Navigation>("v2.navigation", fallback.navigation),
     home: home as unknown as HomeContent,
-    about: read<AboutPageContent>("v2.about", fallback.about),
+    about: read<AboutPageContent>("v2.about", fallback.about, (data) => ({
+      ...(data as unknown as AboutPageContent),
+      // Fields added later are absent from content saved before them.
+      education: Array.isArray(data.education) ? (data.education as AboutPageContent["education"]) : [],
+      recognition: Array.isArray(data.recognition) ? (data.recognition as AboutPageContent["recognition"]) : [],
+      videos: Array.isArray(data.videos) ? (data.videos as SectionVideo[]).map(fromVideo) : [],
+    })),
     pages: {
       work: read("v2.page.work", fallback.pages.work),
       thoughts: read("v2.page.thoughts", fallback.pages.thoughts),

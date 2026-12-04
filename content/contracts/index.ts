@@ -215,7 +215,34 @@ export interface Discipline {
   description: string;
 }
 
+export type HomeBlockKey =
+  | "hero"
+  | "statement"
+  | "gallery"
+  | "principles"
+  | "settle"
+  | "selected-work"
+  | "archive"
+  | "disciplines"
+  | "unknown"
+  | "emblem"
+  | "pillars"
+  | "quote"
+  | "spotlight"
+  | "about";
+
+/** One education entry, award or certification. */
+export interface RecordEntry {
+  title: string;
+  organisation: string;
+  period: string;
+  detail: string;
+  link: string | null;
+}
+
 export interface HomeContent {
+  /** Order and visibility of the home page blocks. */
+  layout: Array<{ block: HomeBlockKey; visible: boolean }>;
   hero: {
     slogan: [string, string, string];
     phases: Array<{ number: string; label: string }>;
@@ -312,6 +339,9 @@ export interface AboutPageContent {
   principles: LabeledText[];
   process: Array<{ number: string; title: string; body: string; included: string[] }>;
   toolbox: Array<{ name: string; role: string }>;
+  education: RecordEntry[];
+  recognition: RecordEntry[];
+  videos: MediaAsset[];
 }
 
 /** Search and social text for one page. */

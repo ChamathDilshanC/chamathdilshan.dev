@@ -37,8 +37,8 @@ describe("section mapping", () => {
     expect(fromSections(published(), editorialFallback)).toEqual(editorialFallback);
   });
 
-  it("covers the 23 editorial sections", () => {
-    expect(Object.keys(published()).filter((key) => key.startsWith("v2."))).toHaveLength(23);
+  it("covers the 24 editorial sections", () => {
+    expect(Object.keys(published()).filter((key) => key.startsWith("v2."))).toHaveLength(24);
   });
 
   it("keeps the fallback for sections the API does not serve", () => {

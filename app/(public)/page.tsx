@@ -1,14 +1,15 @@
 /**
  * @file page.tsx
  * @description Home page: the long editorial scroll, section for section in
- * the reference's order (REFERENCE_DESIGN_AUDIT §5). All copy and media come
- * from the content repository.
+ * the reference's order by default (REFERENCE_DESIGN_AUDIT §5); the CMS may
+ * reorder or hide blocks. All copy and media come from the content repository.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
  * @lastModified 2026-12-04
  */
 import type { Metadata } from "next";
+import { Fragment, type ReactNode } from "react";
 import { AboutBlock } from "@/components/home/about-block";
 import { ArchiveHeader } from "@/components/home/archive-header";
 import { DisciplineIndex } from "@/components/home/discipline-index";
@@ -23,6 +24,7 @@ import { SettleSection } from "@/components/home/settle-section";
 import { SpotlightSection } from "@/components/home/spotlight-section";
 import { StatementSection } from "@/components/home/statement-section";
 import { UnknownSplit } from "@/components/home/unknown-split";
+import type { HomeBlockKey } from "@/content/contracts";
 import { getRepository } from "@/content/repositories";
 import { absoluteUrl, JsonLd, pageMetadata, siteName, siteUrl } from "@/lib/seo";
 
@@ -45,6 +47,23 @@ export default async function HomePage() {
   const spotlight = projects.find((project) => project.slug === home.spotlight.projectSlug) ?? projects[0];
   const videoFeature = projects.find((project) => project.links.video) ?? null;
 
+  const blocks: Record<HomeBlockKey, ReactNode> = {
+    hero: <HomeHero profile={profile} hero={home.hero} />,
+    statement: <StatementSection statement={home.statement} />,
+    gallery: <FloatingGallery projects={gallery} />,
+    principles: <PrinciplesSplit principles={home.principles} />,
+    settle: <SettleSection settle={home.settle} />,
+    "selected-work": <SelectedWork content={home.selectedWork} projects={selected} />,
+    archive: <ArchiveHeader archive={home.archive} />,
+    disciplines: <DisciplineIndex disciplines={home.disciplines} monogram={profile.monogram} />,
+    unknown: <UnknownSplit unknown={home.unknown} />,
+    emblem: <EmblemSection emblem={home.emblem} monogram={profile.monogram} />,
+    pillars: <PillarsSection pillars={home.pillars} />,
+    quote: <QuoteFeature quote={home.quote} portrait={profile.portraits.quote} feature={videoFeature} />,
+    spotlight: spotlight ? <SpotlightSection spotlight={home.spotlight} project={spotlight} /> : null,
+    about: <AboutBlock about={home.about} profile={profile} />,
+  };
+
   return (
     <>
       <JsonLd
@@ -65,20 +84,11 @@ export default async function HomePage() {
           ],
         }}
       />
-      <HomeHero profile={profile} hero={home.hero} />
-      <StatementSection statement={home.statement} />
-      <FloatingGallery projects={gallery} />
-      <PrinciplesSplit principles={home.principles} />
-      <SettleSection settle={home.settle} />
-      <SelectedWork content={home.selectedWork} projects={selected} />
-      <ArchiveHeader archive={home.archive} />
-      <DisciplineIndex disciplines={home.disciplines} monogram={profile.monogram} />
-      <UnknownSplit unknown={home.unknown} />
-      <EmblemSection emblem={home.emblem} monogram={profile.monogram} />
-      <PillarsSection pillars={home.pillars} />
-      <QuoteFeature quote={home.quote} portrait={profile.portraits.quote} feature={videoFeature} />
-      {spotlight ? <SpotlightSection spotlight={home.spotlight} project={spotlight} /> : null}
-      <AboutBlock about={home.about} profile={profile} />
+      {home.layout
+        .filter((entry) => entry.visible)
+        .map(({ block }) => (
+          <Fragment key={block}>{blocks[block]}</Fragment>
+        ))}
     </>
   );
 }

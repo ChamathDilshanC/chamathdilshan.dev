@@ -14,7 +14,25 @@
 import type { HomeContent } from "../contracts";
 import { media } from "./media";
 
+const BLOCKS = [
+  "hero",
+  "statement",
+  "gallery",
+  "principles",
+  "settle",
+  "selected-work",
+  "archive",
+  "disciplines",
+  "unknown",
+  "emblem",
+  "pillars",
+  "quote",
+  "spotlight",
+  "about",
+] as const;
+
 export const home: HomeContent = {
+  layout: BLOCKS.map((block) => ({ block, visible: true })),
   hero: {
     slogan: ["I build things", "to learn how", "they really work"],
     phases: [

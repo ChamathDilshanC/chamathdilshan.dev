@@ -11,6 +11,8 @@
  */
 import type { Metadata } from "next";
 import { ExperienceList } from "@/components/about/experience-list";
+import { RecordList } from "@/components/about/record-list";
+import { VideoList } from "@/components/about/video-list";
 import { MediaImage } from "@/components/media/media-image";
 import { InView } from "@/components/motion/in-view";
 import { RevealWords } from "@/components/motion/reveal-text";
@@ -130,6 +132,10 @@ export default async function AboutPage() {
           <ExperienceList entries={experience} />
         </div>
       </section>
+
+      <RecordList id="education" title="Education" entries={about.education} />
+      <RecordList id="recognition" title="Recognition" entries={about.recognition} />
+      <VideoList videos={about.videos} />
 
       <section aria-labelledby="skills-heading" className="bg-lime px-6 py-24 text-ink">
         <h2 id="skills-heading" className="text-display-l font-bold uppercase">
