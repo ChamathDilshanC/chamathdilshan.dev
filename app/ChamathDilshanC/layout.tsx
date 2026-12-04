@@ -13,10 +13,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import { Geist } from "next/font/google";
 import { Toaster } from "@/components/layout/toaster";
+import "@/styles/admin.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--ff-geist", display: "swap" });
 

@@ -6,7 +6,7 @@ import type { JsonSchema, JsonSchemaRoot } from "./api";
 
 export type Resolved = { schema: JsonSchema; nullable: boolean };
 
-const META_KEYS = ["title", "description", "default", "widget", "format"] as const;
+const META_KEYS = ["title", "description", "default", "widget", "format", "mediaSpec"] as const;
 
 /** Follows $ref / allOf / nullable anyOf, keeping the outer title, description and widget. */
 export function resolve(schema: JsonSchema, root: JsonSchemaRoot): Resolved {

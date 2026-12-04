@@ -808,7 +808,7 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
             >
               <div className="relative">
                 <MediaThumb url={item.url} kind={item.kind} alt={item.alt} className="aspect-[16/10] w-full rounded-[6px]" />
-                <span className="absolute top-1.5 left-1.5 flex h-5.5 items-center gap-1 rounded-[4px] bg-black/60 px-1.5 text-[11px] text-white-token">
+                <span className="absolute top-1.5 left-1.5 flex h-5.5 items-center gap-1 rounded-[4px] bg-black/60 px-1.5 text-[11px] text-white">
                   <IconGripVertical className="size-3" />
                   {i + 1}
                 </span>

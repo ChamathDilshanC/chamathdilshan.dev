@@ -1,183 +1,324 @@
+/**
+ * @file shell.tsx
+ * @description The admin frame: session check, grouped collapsible sidebar,
+ * mobile drawer, breadcrumbs, command palette and theme switch. The session
+ * check here is a convenience redirect; the API authorizes every request.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
+ */
 "use client";
 
 import {
-  IconArticle,
-  IconBriefcase,
+  IconChevronRight,
+  IconDeviceDesktop,
   IconExternalLink,
-  IconHistory,
-  IconLayoutDashboard,
-  IconLayoutGrid,
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
   IconLogout,
   IconMenu2,
-  IconPhoto,
-  IconSparkles,
-  IconStack2,
-  IconTimeline,
+  IconMoon,
+  IconSearch,
+  IconSun,
   IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import useSWR, { SWRConfig } from "swr";
 import { AdminApiError, adminFetch, fetcher, type Me } from "@/lib/admin/api";
+import { ADMIN, activeEntry, breadcrumbs, NAV_GROUPS } from "@/lib/admin/navigation";
+import { useAdminTheme, type Theme } from "@/lib/admin/theme";
+import { OWNER_FLAG } from "@/lib/analytics";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { Spinner } from "./ui";
+import { CommandPalette, type Command } from "./command-palette";
+import { IconButton, Spinner } from "./ui";
 
-export const ADMIN = "/ChamathDilshanC";
-
-export const ADMIN_NAV = [
-  { href: `${ADMIN}/dashboard`, label: "Dashboard", icon: IconLayoutDashboard },
-  { href: `${ADMIN}/sections`, label: "Sections", icon: IconLayoutGrid },
-  { href: `${ADMIN}/projects`, label: "Projects", icon: IconBriefcase },
-  {
-    href: `${ADMIN}/projects/studio`,
-    label: "GitHub AI Studio",
-    icon: IconSparkles,
-  },
-  { href: `${ADMIN}/blog`, label: "Journal", icon: IconArticle },
-  { href: `${ADMIN}/experience`, label: "Experience", icon: IconTimeline },
-  { href: `${ADMIN}/skills`, label: "Skills", icon: IconStack2 },
-  { href: `${ADMIN}/media`, label: "Media", icon: IconPhoto },
-  { href: `${ADMIN}/audit-logs`, label: "Activity", icon: IconHistory },
-];
+export { ADMIN, ADMIN_NAV } from "@/lib/admin/navigation";
 
 const AdminContext = createContext<Me | null>(null);
 export const useAdmin = () => useContext(AdminContext);
 
-function Mark({ className }: { className?: string }) {
+export function AdminBrand({ compact }: { compact?: boolean }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "block size-3.25 rounded-full bg-current [mask:radial-gradient(circle_at_72%_28%,transparent_34%,#000_35%)]",
-        className,
-      )}
-    />
-  );
-}
-
-export function AdminBrand({ tone = "light" }: { tone?: "light" | "dark" }) {
-  return (
-    <span
-      className={cn(
-        "flex items-center gap-1.5",
-        tone === "light" ? "text-white-token" : "text-black-token",
-      )}
-    >
-      <Mark />
-      <span className="font-geist text-[15px] leading-none font-extrabold tracking-[-0.02em]">
-        CHAMATH
-      </span>
-      <span
-        className={cn(
-          "ml-1 text-[12px] font-medium",
-          tone === "light" ? "text-white-a50" : "text-black-a60",
-        )}
-      >
-        Admin
+    <span className="flex items-center gap-2 text-black-token">
+      <span aria-hidden className="block size-3.5 flex-none rounded-full bg-current [mask:radial-gradient(circle_at_72%_28%,transparent_34%,#000_35%)]" />
+      <span className={cn("font-geist text-[15px] leading-none font-extrabold tracking-[-0.02em]", compact && "sr-only")}>
+        CHAMATH <span className="ml-1 text-[12px] font-medium tracking-normal text-black-a60">Admin</span>
       </span>
     </span>
   );
 }
 
-function Sidebar({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [leaving, setLeaving] = useState(false);
+const COLLAPSED = "pf_admin_sidebar";
+const COLLAPSE_EVENT = "pf-admin-sidebar";
 
-  const logout = async () => {
-    setLeaving(true);
-    try {
-      await adminFetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      /* the session is gone either way */
-    }
-    router.replace(`${ADMIN}/login`);
+function useCollapsed(): [boolean, () => void] {
+  const collapsed = useSyncExternalStore(
+    (notify) => {
+      window.addEventListener(COLLAPSE_EVENT, notify);
+      return () => window.removeEventListener(COLLAPSE_EVENT, notify);
+    },
+    () => window.localStorage.getItem(COLLAPSED) === "1",
+    () => false,
+  );
+  const toggle = () => {
+    window.localStorage.setItem(COLLAPSED, collapsed ? "0" : "1");
+    window.dispatchEvent(new Event(COLLAPSE_EVENT));
   };
+  return [collapsed, toggle];
+}
 
+function Navigation({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  const current = activeEntry(usePathname());
   return (
-    <div className="flex h-full flex-col gap-6 bg-neutral-900 px-3 py-5 text-white-token">
-      <Link
-        href={`${ADMIN}/dashboard`}
-        onClick={onNavigate}
-        className="px-3 py-1"
-      >
-        <AdminBrand />
-      </Link>
-      <nav aria-label="Admin" className="flex flex-col gap-0.5">
-        {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex h-9 items-center gap-2.5 rounded-[6px] px-3 text-[13.5px] transition-colors",
-                active
-                  ? "bg-white-a10 text-white-token"
-                  : "text-white-a50 hover:bg-white-a10/60 hover:text-white-token",
-              )}
-            >
-              <Icon className="size-4.5" stroke={1.6} />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="mt-auto flex flex-col gap-1">
-        <a
-          href="/"
-          target="_blank"
-          rel="noreferrer"
-          className="flex h-9 items-center gap-2.5 rounded-[6px] px-3 text-[13.5px] text-white-a50 transition-colors hover:bg-white-a10/60 hover:text-white-token"
-        >
-          <IconExternalLink className="size-4.5" stroke={1.6} />
-          View site
-        </a>
-        <div className="mt-2 flex items-center gap-2.5 border-t border-white-a10 px-3 pt-4">
-          <span className="flex size-8 flex-none items-center justify-center rounded-full bg-white-a16 text-[12px] font-semibold uppercase">
-            {(me.name || me.email).charAt(0)}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-[12.5px] text-white-token">
-              {me.name || "Owner"}
-            </span>
-            <span className="truncate text-[11.5px] text-white-a50">
-              {me.email}
-            </span>
-          </span>
-          <button
-            type="button"
-            onClick={logout}
-            disabled={leaving}
-            aria-label="Sign out"
-            title="Sign out"
-            className="flex size-8 flex-none cursor-pointer items-center justify-center rounded-[6px] text-white-a50 transition-colors hover:bg-white-a10 hover:text-white-token"
-          >
-            <IconLogout className="size-4" />
-          </button>
+    <nav aria-label="Admin" className="flex flex-col gap-4">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.title} className="flex flex-col gap-0.5">
+          <p className={cn("px-3 pb-1 text-[11px] font-semibold tracking-[0.06em] text-black-a60 uppercase", collapsed && "sr-only")}>{group.title}</p>
+          {group.items.map(({ href, label, icon: Icon }) => {
+            const active = current?.href === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                title={collapsed ? label : undefined}
+                className={cn(
+                  "flex h-8.5 items-center gap-2.5 rounded-[7px] px-3 text-[13.5px] transition-colors",
+                  collapsed && "justify-center px-0",
+                  active ? "bg-black-token font-medium text-white-token" : "text-black-a60 hover:bg-black-a10 hover:text-black-token",
+                )}
+              >
+                <Icon className="size-4.5 flex-none" stroke={1.6} aria-hidden />
+                <span className={cn("truncate", collapsed && "sr-only")}>{label}</span>
+              </Link>
+            );
+          })}
         </div>
+      ))}
+    </nav>
+  );
+}
+
+function Account({ me, collapsed, onSignOut }: { me: Me; collapsed?: boolean; onSignOut: () => void }) {
+  return (
+    <div className="flex flex-col gap-1 border-t border-black-a10 pt-3">
+      <a
+        href="/"
+        target="_blank"
+        rel="noreferrer"
+        title={collapsed ? "View site" : undefined}
+        className={cn("flex h-8.5 items-center gap-2.5 rounded-[7px] px-3 text-[13.5px] text-black-a60 hover:bg-black-a10 hover:text-black-token", collapsed && "justify-center px-0")}
+      >
+        <IconExternalLink className="size-4.5 flex-none" stroke={1.6} aria-hidden />
+        <span className={cn(collapsed && "sr-only")}>View site</span>
+      </a>
+      <div className={cn("flex items-center gap-2.5 px-3 py-1", collapsed && "flex-col px-0")}>
+        <span aria-hidden className="flex size-8 flex-none items-center justify-center rounded-full bg-black-a10 text-[12px] font-semibold uppercase">
+          {(me.name || me.email).charAt(0)}
+        </span>
+        <span className={cn("flex min-w-0 flex-1 flex-col", collapsed && "sr-only")}>
+          <span className="truncate text-[12.5px]">{me.name || "Owner"}</span>
+          <span className="truncate text-[11.5px] text-black-a60">{me.email}</span>
+        </span>
+        <IconButton label="Sign out" onClick={onSignOut}>
+          <IconLogout className="size-4" />
+        </IconButton>
       </div>
     </div>
   );
 }
 
-/**
- * Admin frame: checks the session, then renders the sidebar and the page.
- * This is a convenience redirect only — every API call is authorized by the API.
- */
+const THEMES: Array<{ value: Theme; label: string; icon: typeof IconSun }> = [
+  { value: "light", label: "Light theme", icon: IconSun },
+  { value: "dark", label: "Dark theme", icon: IconMoon },
+  { value: "system", label: "System theme", icon: IconDeviceDesktop },
+];
+
+function ThemeSwitch({ theme, onChange }: { theme: Theme; onChange: (theme: Theme) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Theme" className="flex rounded-[8px] p-0.5 ring-1 ring-black-a10">
+      {THEMES.map(({ value, label, icon: Icon }) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={theme === value}
+          aria-label={label}
+          title={label}
+          onClick={() => onChange(value)}
+          className={cn("flex size-7 cursor-pointer items-center justify-center rounded-[6px]", theme === value ? "bg-black-a10 text-black-token" : "text-black-a60 hover:text-black-token")}
+        >
+          <Icon className="size-4" aria-hidden />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Breadcrumbs() {
+  const trail = breadcrumbs(usePathname());
+  return (
+    <nav aria-label="Breadcrumb" className="min-w-0">
+      <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
+        {trail.map((crumb, i) => (
+          <li key={crumb.label} className="flex min-w-0 items-center gap-1.5">
+            {i > 0 ? <IconChevronRight className="size-3.5 flex-none text-black-a60" aria-hidden /> : null}
+            {crumb.href ? (
+              <Link href={crumb.href} className="truncate text-black-a60 hover:text-black-token">
+                {crumb.label}
+              </Link>
+            ) : (
+              <span aria-current="page" className="truncate font-medium">
+                {crumb.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function Drawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Menu"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === ref.current) onClose();
+      }}
+      className="m-0 h-svh max-h-none w-72 max-w-[85vw] bg-white-token p-0 text-black-token backdrop:bg-black/50"
+    >
+      {open ? <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">{children}</div> : null}
+    </dialog>
+  );
+}
+
+function Frame({ me, children }: { me: Me; children: ReactNode }) {
+  const router = useRouter();
+  const [theme, setTheme] = useAdminTheme();
+  const [collapsed, toggleCollapsed] = useCollapsed();
+  const [menu, setMenu] = useState(false);
+  const [searching, setSearching] = useState(false);
+
+  // The owner's own browsing is not a visit.
+  useEffect(() => window.localStorage.setItem(OWNER_FLAG, "1"), []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearching((current) => !current);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const signOut = useMemo(
+    () => async () => {
+      try {
+        await adminFetch("/api/auth/logout", { method: "POST" });
+      } catch {
+        /* the session is gone either way */
+      }
+      router.replace(`${ADMIN}/login`);
+    },
+    [router],
+  );
+
+  const actions = useMemo<Command[]>(
+    () => [
+      { id: "theme", label: "Switch between light and dark", hint: "Action", keywords: "theme appearance", run: () => setTheme(document.documentElement.dataset.adminTheme === "dark" ? "light" : "dark") },
+      { id: "view", label: "View the public site", hint: "Action", run: () => window.open("/", "_blank", "noopener") },
+      { id: "logout", label: "Sign out", hint: "Action", run: () => void signOut() },
+    ],
+    [setTheme, signOut],
+  );
+
+  return (
+    <div className="flex min-h-svh bg-neutral-50 text-black-token">
+      <a href="#admin-main" className="fixed top-2 left-2 z-[60] -translate-y-16 rounded-[6px] bg-black-token px-3 py-2 text-[13px] text-white-token focus:translate-y-0">
+        Skip to content
+      </a>
+
+      <aside className={cn("sticky top-0 hidden h-svh flex-none flex-col gap-4 border-r border-black-a10 bg-white-token p-3 l:flex", collapsed ? "w-17" : "w-64")}>
+        <div className={cn("flex h-9 items-center justify-between gap-2 px-2", collapsed && "justify-center px-0")}>
+          {collapsed ? null : (
+            <Link href={`${ADMIN}/dashboard`}>
+              <AdminBrand />
+            </Link>
+          )}
+          <IconButton label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={toggleCollapsed}>
+            {collapsed ? <IconLayoutSidebarLeftExpand className="size-4.5" /> : <IconLayoutSidebarLeftCollapse className="size-4.5" />}
+          </IconButton>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <Navigation collapsed={collapsed} />
+        </div>
+        <Account me={me} collapsed={collapsed} onSignOut={() => void signOut()} />
+      </aside>
+
+      <Drawer open={menu} onClose={() => setMenu(false)}>
+        <div className="flex items-center justify-between px-2">
+          <AdminBrand />
+          <IconButton label="Close menu" onClick={() => setMenu(false)}>
+            <IconX className="size-4.5" />
+          </IconButton>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <Navigation onNavigate={() => setMenu(false)} />
+        </div>
+        <Account me={me} onSignOut={() => void signOut()} />
+      </Drawer>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-black-a10 bg-white-token/90 px-3 backdrop-blur m:px-6">
+          <IconButton label="Open menu" className="l:hidden" onClick={() => setMenu(true)}>
+            <IconMenu2 className="size-5" />
+          </IconButton>
+          <Breadcrumbs />
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearching(true)}
+              aria-keyshortcuts="Control+K Meta+K"
+              className="flex h-8.5 cursor-pointer items-center gap-2 rounded-[8px] px-2.5 text-[12.5px] text-black-a60 ring-1 ring-black-a10 hover:text-black-token"
+            >
+              <IconSearch className="size-4" aria-hidden />
+              <span className="sr-only m:not-sr-only">Search</span>
+              <kbd className="hidden rounded border border-black-a10 px-1 font-plex text-[10.5px] m:inline">Ctrl K</kbd>
+            </button>
+            <div className="hidden m:block">
+              <ThemeSwitch theme={theme} onChange={setTheme} />
+            </div>
+          </div>
+        </header>
+        <main id="admin-main" tabIndex={-1} className="mx-auto flex w-full max-w-[1500px] flex-col gap-7 px-4 py-7 outline-none m:px-8 m:py-9">
+          {children}
+        </main>
+      </div>
+
+      <CommandPalette open={searching} onClose={() => setSearching(false)} actions={actions} />
+    </div>
+  );
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [menu, setMenu] = useState(false);
   const { data: me, error } = useSWR<Me>("/api/auth/me", fetcher, {
     revalidateOnFocus: true,
     shouldRetryOnError: false,
@@ -192,7 +333,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-svh items-center justify-center bg-neutral-50">
         {error && !unauthorized ? (
-          <p className="max-w-80 text-center text-[13.5px] text-black-a60">
+          <p role="alert" className="max-w-80 text-center text-[13.5px] text-black-a60">
             {error.message}
           </p>
         ) : (
@@ -208,55 +349,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
         fetcher,
         onError: (err) => {
           if (err instanceof AdminApiError && err.status === 401) {
-            toast.error("Signed out", {
-              description: "Your session ended. Sign in again.",
-            });
+            toast.error("Signed out", { description: "Your session ended. Sign in again." });
             router.replace(`${ADMIN}/login`);
           }
         },
       }}
     >
       <AdminContext.Provider value={me}>
-        <div className="flex min-h-svh bg-neutral-50 text-black-token">
-          <aside className="sticky top-0 hidden h-svh w-60 flex-none l:block">
-            <Sidebar me={me} />
-          </aside>
-
-          {menu && (
-            <div className="fixed inset-0 z-50 l:hidden">
-              <button
-                type="button"
-                aria-label="Close menu"
-                className="absolute inset-0 bg-black/40"
-                onClick={() => setMenu(false)}
-              />
-              <aside className="relative h-full w-64">
-                <Sidebar me={me} onNavigate={() => setMenu(false)} />
-              </aside>
-            </div>
-          )}
-
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-black-a10 bg-white-token/90 px-4 backdrop-blur l:hidden">
-              <AdminBrand tone="dark" />
-              <button
-                type="button"
-                aria-label={menu ? "Close menu" : "Open menu"}
-                onClick={() => setMenu(!menu)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-[6px] hover:bg-neutral-50"
-              >
-                {menu ? (
-                  <IconX className="size-5" />
-                ) : (
-                  <IconMenu2 className="size-5" />
-                )}
-              </button>
-            </header>
-            <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-7 px-4 py-7 m:px-8 m:py-10">
-              {children}
-            </main>
-          </div>
-        </div>
+        <Frame me={me}>{children}</Frame>
       </AdminContext.Provider>
     </SWRConfig>
   );

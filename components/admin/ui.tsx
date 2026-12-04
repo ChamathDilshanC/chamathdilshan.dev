@@ -115,7 +115,7 @@ export function IconButton({
 /* --- inputs --------------------------------------------------------------- */
 
 const control =
-  "w-full rounded-[6px] bg-white-token px-3 font-inter text-[13.5px] text-black-token ring-1 ring-black-a10 ring-inset outline-none transition-shadow placeholder:text-black/35 focus:ring-2 focus:ring-black-token aria-[invalid=true]:ring-red-400";
+  "w-full rounded-[6px] bg-white-token px-3 font-inter text-[13.5px] text-black-token ring-1 ring-black-a10 ring-inset outline-none transition-shadow placeholder:text-black-a60 focus:ring-2 focus:ring-black-token aria-[invalid=true]:ring-red-400";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },

@@ -1,0 +1,38 @@
+/**
+ * @file admin.css
+ * @description Admin-only styles, imported by the admin layout so nothing here
+ * reaches the public site. Dark mode re-points the admin colour tokens: every
+ * admin component already draws with them.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-04
+ * @lastModified 2026-12-04
+ */
+.admin-shell {
+  color-scheme: light;
+  /* The single chart series: the validated data-viz blue for this surface. */
+  --admin-series: #257de0;
+}
+
+html[data-admin-theme="dark"] .admin-shell {
+  color-scheme: dark;
+  --admin-series: #338ced;
+  --color-white-token: #17181b;
+  --color-neutral-50: #0f1012;
+  --color-black-token: #f1f2f4;
+  --color-neutral-900: #e6e7ea;
+  --color-black-a60: #ffffffa3;
+  --color-black-a16: #ffffff36;
+  --color-black-a10: #ffffff1f;
+  --color-white-a85: #17181bd9;
+  --color-white-a50: #17181b99;
+  --color-white-a16: #0000002e;
+  --color-white-a10: #0000001f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

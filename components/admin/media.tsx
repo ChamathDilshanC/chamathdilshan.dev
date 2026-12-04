@@ -44,7 +44,7 @@ export function MediaThumb({
         </span>
       )}
       {kind === "video" && (
-        <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white-token">
+        <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white">
           <IconPlayerPlayFilled className="size-3" />
         </span>
       )}
