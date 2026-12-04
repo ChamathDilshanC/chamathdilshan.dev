@@ -80,6 +80,9 @@ export function defaultFor(schema: JsonSchema, root: JsonSchemaRoot): unknown {
 export function withDefaults(value: unknown, schema: JsonSchema, root: JsonSchemaRoot): unknown {
   const { schema: s } = resolve(schema, root);
   if (typeOf(s) !== "object" || !value || typeof value !== "object" || Array.isArray(value)) return value;
+  // A free-form object (studio content, SEO overrides, a rich text document) has
+  // no listed fields, so there is nothing to fill in and nothing may be dropped.
+  if (!s.properties) return value;
   // Keep only fields that still exist in the current schema. This also removes
   // legacy fields before a schema-driven form sends the object back to the API.
   const out: Record<string, unknown> = {};
