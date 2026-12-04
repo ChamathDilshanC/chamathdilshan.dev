@@ -5,13 +5,13 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import { expect, test } from "@playwright/test";
 
-test.describe("desktop navigation", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < 810, "desktop only");
-
+// Tagged, so each runs only in its project (playwright.config.ts) instead of
+// being reported as skipped in the other one.
+test.describe("desktop navigation", { tag: "@desktop" }, () => {
   test("primary links navigate and mark the current section", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Primary" });
@@ -30,9 +30,7 @@ test.describe("desktop navigation", () => {
   });
 });
 
-test.describe("mobile menu", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) >= 810, "mobile only");
-
+test.describe("mobile menu", { tag: "@mobile" }, () => {
   test("opens, traps focus, closes on Escape and returns focus", async ({ page }) => {
     await page.goto("/");
     const toggle = page.getByRole("button", { name: "Open menu" });

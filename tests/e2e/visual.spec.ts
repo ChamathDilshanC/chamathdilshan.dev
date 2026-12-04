@@ -6,17 +6,17 @@
  *
  * Baselines depend on the operating system's font rendering, so they are
  * kept per machine (tests/e2e/__screenshots__ is git-ignored). Create them
- * with `npm run test:e2e -- visual.spec.ts --update-snapshots`, then compare
- * on later runs. Opt-in via VISUAL=1 so CI does not fail on a missing baseline.
+ * with `VISUAL=1 npm run test:e2e -- visual.spec.ts --update-snapshots`, then
+ * compare with `VISUAL=1 npm run test:e2e -- visual.spec.ts`. Without VISUAL
+ * the config leaves this file out, so a run without baselines neither fails
+ * nor reports skipped tests.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import { expect, test } from "@playwright/test";
 import { PUBLIC_ROUTES } from "./routes";
-
-test.skip(!process.env.VISUAL, "visual snapshots are opt-in (VISUAL=1)");
 
 for (const route of [...PUBLIC_ROUTES, { path: "/missing-page", name: "404" }]) {
   test(`${route.name} first viewport`, async ({ page }) => {

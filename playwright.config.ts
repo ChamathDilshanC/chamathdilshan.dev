@@ -6,9 +6,13 @@
  * strict CSP, nonces and per-request rendering only behave like production
  * there. Set PLAYWRIGHT_BASE_URL to test an already running server instead.
  *
+ * Tests tagged @desktop or @mobile run only in that project. Visual snapshots
+ * (visual.spec.ts) run only with VISUAL=1, because their baselines are kept
+ * per machine.
+ *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import { defineConfig, devices } from "@playwright/test";
 
@@ -17,6 +21,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  testIgnore: process.env.VISUAL ? [] : ["**/visual.spec.ts"],
   timeout: 60_000,
   expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: "disabled" } },
   fullyParallel: true,
@@ -32,13 +37,16 @@ export default defineConfig({
     ...(process.env.CI ? {} : { channel: "chrome" }),
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    { name: "desktop", grepInvert: /@mobile/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "mobile", grepInvert: /@desktop/, use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: `npx next start -p ${port}`,
+        // The specs use the bundled fixtures. A fetch cache left by a run against
+        // an API would serve that API's content instead (detail pages then 404),
+        // so the test server starts without it.
+        command: `node -e "require('fs').rmSync('.next/cache/fetch-cache',{recursive:true,force:true})" && npx next start -p ${port}`,
         url: baseURL,
         reuseExistingServer: true,
         timeout: 120_000,
