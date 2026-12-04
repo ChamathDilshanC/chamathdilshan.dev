@@ -1,3 +1,11 @@
+/**
+ * @file project-presentation-field.tsx
+ * @description Template chooser and per-section image placement for projects.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-13
+ * @lastModified 2026-12-04
+ */
 "use client";
 
 import { IconCheck, IconPhotoPlus, IconTrash } from "@tabler/icons-react";
@@ -444,6 +452,7 @@ export function ProjectContentField({
         kind="image"
         multiple
         folder={uploadFolder}
+        spec="project.gallery"
         title={
           picker
             ? `Images for ${IMAGE_SECTIONS.find(([key]) => key === picker)?.[1] ?? "section"}`

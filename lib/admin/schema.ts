@@ -1,5 +1,10 @@
 /**
- * Helpers for rendering admin forms from the API's JSON Schemas.
+ * @file schema.ts
+ * @description Helpers that read the API's JSON Schemas for the schema-driven editor.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-04
  */
 
 import type { JsonSchema, JsonSchemaRoot } from "./api";
@@ -115,7 +120,7 @@ export function labelFor(key: string, schema: JsonSchema): string {
 export function itemLabel(value: unknown, fallback: string): string {
   if (typeof value === "string") return value || fallback;
   if (value && typeof value === "object") {
-    for (const key of ["title", "name", "question", "label", "section", "award", "quote", "value", "alt"]) {
+    for (const key of ["title", "name", "block", "question", "label", "section", "award", "quote", "value", "alt"]) {
       const v = (value as Record<string, unknown>)[key];
       if (typeof v === "string" && v.trim()) return v.length > 60 ? `${v.slice(0, 60)}…` : v;
     }

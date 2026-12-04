@@ -1,10 +1,16 @@
 /**
- * Direct browser → Cloudinary uploads.
+ * @file upload.ts
+ * @description Direct browser → Cloudinary uploads.
  *
  * 1. The API signs the upload (it alone holds the Cloudinary secret).
- * 2. The file goes straight to Cloudinary, with progress — large videos never
- *    pass through the API.
- * 3. The API verifies Cloudinary's signed response and records the asset.
+ * 2. The file goes straight to Cloudinary, with progress and cancel — large
+ *    videos never pass through the API.
+ * 3. The API verifies Cloudinary's signed response, checks the file against
+ *    the slot's requirements and records the asset.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
  */
 
 import { adminFetch, AdminApiError, type ExperienceDocumentOut, type MediaOut } from "./api";
@@ -16,6 +22,14 @@ type Signature = {
   folder: string;
   signature: string;
   uploadUrl: string;
+  allowedFormats?: string | null;
+};
+
+export type UploadOptions = {
+  folder?: string;
+  /** Media requirements key; decides the folder and enforced rules. */
+  spec?: string;
+  signal?: AbortSignal;
 };
 
 type CloudinaryResult = {
@@ -89,9 +103,12 @@ export function rejectDocumentReason(file: File): string | null {
   return null;
 }
 
-function send(url: string, form: FormData, onProgress?: (fraction: number) => void): Promise<CloudinaryResult> {
+function send(url: string, form: FormData, onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<CloudinaryResult> {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new AdminApiError(0, "Upload cancelled."));
     const xhr = new XMLHttpRequest();
+    signal?.addEventListener("abort", () => xhr.abort(), { once: true });
+    xhr.onabort = () => reject(new AdminApiError(0, "Upload cancelled."));
     xhr.open("POST", url);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(event.loaded / event.total);
@@ -114,12 +131,12 @@ function send(url: string, form: FormData, onProgress?: (fraction: number) => vo
 export async function uploadToCloudinary(
   file: File,
   onProgress?: (fraction: number) => void,
-  folder?: string,
+  { folder, spec, signal }: UploadOptions = {},
 ): Promise<MediaOut> {
   const safeFolder = normalizeUploadFolder(folder);
   const sig = await adminFetch<Signature>("/api/admin/media/sign", {
     method: "POST",
-    body: safeFolder ? { folder: safeFolder } : {},
+    body: spec ? { spec } : safeFolder ? { folder: safeFolder } : {},
   });
   const form = new FormData();
   form.append("file", file);
@@ -127,8 +144,10 @@ export async function uploadToCloudinary(
   form.append("timestamp", String(sig.timestamp));
   form.append("folder", sig.folder);
   form.append("signature", sig.signature);
+  // Part of the signature, so Cloudinary refuses other formats outright.
+  if (sig.allowedFormats) form.append("allowed_formats", sig.allowedFormats);
 
-  const result = await send(sig.uploadUrl, form, onProgress);
+  const result = await send(sig.uploadUrl, form, onProgress, signal);
   if (result.resource_type !== "image" && result.resource_type !== "video") {
     throw new AdminApiError(400, `${file.name} was not recognised as an image or a video.`);
   }
@@ -147,6 +166,7 @@ export async function uploadToCloudinary(
       duration: result.duration ?? null,
       originalFilename: (result.original_filename ?? file.name).slice(0, 300),
       alt: "",
+      ...(spec ? { spec } : {}),
     },
   });
 }

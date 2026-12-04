@@ -1,13 +1,18 @@
-"use client";
-
 /**
- * Renders an editor straight from a Pydantic JSON Schema.
+ * @file schema-form.tsx
+ * @description Renders an editor straight from a Pydantic JSON Schema.
  *
  * The API owns the content model; adding a field to a backend schema adds it
  * here with no frontend change. `widget` hints in the schema choose richer
- * inputs: image / image-ref / media / gallery pickers backed by Cloudinary,
- * a theSVG brand-icon search, tags, paragraphs, textarea and project-ref.
+ * inputs: image / image-ref / slot-image / media / gallery pickers backed by
+ * Cloudinary (each showing its media requirements), a theSVG brand-icon search,
+ * tags, paragraphs, textarea and project-ref.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
  */
+"use client";
 
 import {
   IconArrowDown,
@@ -25,10 +30,13 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Rea
 import useSWR from "swr";
 import { fetcher, type FieldErrors, type JsonSchema, type JsonSchemaRoot, type ProjectOut } from "@/lib/admin/api";
 import { defaultFor, itemLabel, joinPath, labelFor, resolve, siblingValue, typeOf } from "@/lib/admin/schema";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { BrandIconField } from "./brand-icon-field";
 import { ExperienceDocumentsField } from "./experience-documents-field";
+import { FocalImageEditor, type FocalValue } from "./focal-image-editor";
 import { Dropzone, MediaPicker, MediaThumb, type MediaKind } from "./media";
+import { MediaRequirements } from "./media-requirements";
 import { ProjectContentField, ProjectTemplateField, type LegacyProjectContent } from "./project-presentation-field";
 import { Button, Card, Field, IconButton, Input, Select, Switch, Textarea } from "./ui";
 
@@ -111,6 +119,7 @@ const WIDE_WIDGETS = new Set([
   "paragraphs",
   "image",
   "image-ref",
+  "slot-image",
   "media",
   "gallery",
   "tags",
@@ -147,6 +156,8 @@ function Node(props: NodeProps) {
       return <BrandIcon {...p} nullable={nullable} />;
     case "image-ref":
       return <ImageRefField {...p} nullable={nullable} />;
+    case "slot-image":
+      return <SlotImageField {...p} nullable={nullable} />;
     case "media":
       return <MediaItemField {...p} nullable={nullable} />;
     case "gallery":
@@ -349,7 +360,8 @@ function move<T>(list: T[], from: number, to: number): T[] {
 function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
   const { root, errors } = useContext(FormContext);
   const list = Array.isArray(value) ? value : [];
-  const items = schema.items ?? { type: "string" };
+  // A requirements key on a list applies to each file in it.
+  const items = schema.mediaSpec ? { mediaSpec: schema.mediaSpec, ...(schema.items ?? { type: "string" }) } : (schema.items ?? { type: "string" });
   const resolvedItems = resolve(items, root).schema;
   const itemType = typeOf(resolvedItems);
   const { keys, setKeys, next } = useItemKeys(list.length);
@@ -615,6 +627,7 @@ function MediaSlot({
   onClear,
   clearable,
   children,
+  spec,
 }: {
   url: string;
   kind: "image" | "video";
@@ -623,6 +636,8 @@ function MediaSlot({
   onClear: () => void;
   clearable: boolean;
   children?: ReactNode;
+  /** Media requirements key. */
+  spec?: string;
 }) {
   const { uploadFolder } = useContext(FormContext);
   const [open, setOpen] = useState(false);
@@ -653,7 +668,9 @@ function MediaSlot({
               Remove
             </Button>
           )}
+          {url && <CopyUrl url={url} />}
         </div>
+        <MediaRequirements specKey={spec} kind={pick} />
         {children}
       </div>
       <MediaPicker
@@ -661,9 +678,56 @@ function MediaSlot({
         onClose={() => setOpen(false)}
         kind={pick}
         folder={uploadFolder}
+        spec={spec}
         onSelect={([item]) => item && onPick(item.url, item.kind, item.alt)}
       />
     </div>
+  );
+}
+
+function CopyUrl({ url }: { url: string }) {
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      onClick={() =>
+        void navigator.clipboard.writeText(url).then(
+          () => toast.success("Address copied"),
+          () => toast.error("Could not copy"),
+        )
+      }
+    >
+      Copy URL
+    </Button>
+  );
+}
+
+/** An image bound to a requirements slot: framed preview, focal point, alt text. */
+function SlotImageField({ schema, value, onChange, path, label, nullable }: NodeProps & { nullable: boolean }) {
+  const { uploadFolder } = useContext(FormContext);
+  const [open, setOpen] = useState(false);
+  const image = (value && typeof value === "object" ? value : null) as FocalValue | null;
+  const ownError = useError(path);
+  const urlError = useError(joinPath(path, "url"));
+  return (
+    <Field label={label} description={schema.description} error={ownError ?? urlError}>
+      <FocalImageEditor
+        value={image}
+        spec={schema.mediaSpec}
+        onChange={onChange}
+        onChoose={() => setOpen(true)}
+        onRemove={nullable ? () => onChange(null) : undefined}
+        extra={image?.url ? <CopyUrl url={image.url} /> : null}
+      />
+      <MediaPicker
+        open={open}
+        onClose={() => setOpen(false)}
+        kind="image"
+        folder={uploadFolder}
+        spec={schema.mediaSpec}
+        onSelect={([item]) => item && onChange({ url: item.url, alt: image?.alt || item.alt, focalX: null, focalY: null })}
+      />
+    </Field>
   );
 }
 
@@ -690,7 +754,7 @@ function ImageUrlField({ schema, value, onChange, path, label, nullable }: NodeP
   const url = typeof value === "string" ? value : "";
   return (
     <Field label={label} htmlFor={id} description={schema.description} error={useError(path)}>
-      <MediaSlot url={url} kind="image" pick="image" clearable onPick={(u) => onChange(u)} onClear={() => onChange(nullable ? null : "")}>
+      <MediaSlot url={url} kind="image" pick="image" spec={schema.mediaSpec} clearable onPick={(u) => onChange(u)} onClear={() => onChange(nullable ? null : "")}>
         <Input
           id={id}
           value={url}
@@ -716,6 +780,7 @@ function ImageRefField({ schema, value, onChange, path, label, nullable }: NodeP
         url={ref?.url ?? ""}
         kind="image"
         pick="image"
+        spec={schema.mediaSpec}
         clearable={nullable}
         onPick={(url, _kind, alt) => onChange({ url, alt: ref?.alt || alt })}
         onClear={() => onChange(null)}
@@ -742,7 +807,8 @@ function MediaItemField({ schema, value, onChange, path, label, nullable }: Node
       <MediaSlot
         url={item?.url ?? ""}
         kind={item?.kind ?? "image"}
-        pick="any"
+        pick={schema.mediaSpec?.startsWith("video.") ? "video" : "any"}
+        spec={schema.mediaSpec}
         clearable={nullable}
         onPick={(url, kind, alt) => onChange({ kind, url, alt: item?.alt || alt, poster: null })}
         onClear={() => onChange(null)}
@@ -839,8 +905,8 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
           ))}
         </ol>
       )}
-      <Dropzone kind="any" compact folder={uploadFolder} onUploaded={append} />
-      <MediaPicker open={picking} onClose={() => setPicking(false)} kind="any" multiple folder={uploadFolder} onSelect={append} />
+      <Dropzone kind="any" compact folder={uploadFolder} spec={schema.mediaSpec} onUploaded={append} />
+      <MediaPicker open={picking} onClose={() => setPicking(false)} kind="any" multiple folder={uploadFolder} spec={schema.mediaSpec} onSelect={append} />
     </div>
   );
 }

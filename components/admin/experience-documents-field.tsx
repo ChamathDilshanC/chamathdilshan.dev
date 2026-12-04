@@ -1,3 +1,11 @@
+/**
+ * @file experience-documents-field.tsx
+ * @description Private experience document uploads: ordering, labels and removal.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-11
+ * @lastModified 2026-12-04
+ */
 "use client";
 
 import {
@@ -190,8 +198,9 @@ export function ExperienceDocumentsField({
           </button>
         </p>
         <p className="text-[12px] text-black-a60">
-          PNG up to {formatBytes(DOCUMENT_LIMIT)} · stored as authenticated assets
+          <strong className="font-semibold">Required:</strong> PNG up to {formatBytes(DOCUMENT_LIMIT)}, stored as authenticated assets.
         </p>
+        <p className="text-[12px] text-black-a60">Recommended: a straight, evenly lit scan at least 1600 px wide, with unrelated personal numbers covered.</p>
         <input
           ref={input}
           type="file"
