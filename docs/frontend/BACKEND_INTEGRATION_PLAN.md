@@ -1,7 +1,7 @@
-# Backend Integration Plan (Phase 02, not implemented)
+# Backend Integration Plan (Phase 02, implemented: see CMS_INTEGRATION.md)
 
 > **Author:** ChamathDilshanC · **Last updated:** 2026-12-04
-> **Status:** plan only. Phase 01 made no backend, database, Supabase or CMS change.
+> **Status:** historical plan. It was carried out; `CMS_INTEGRATION.md` describes the result.
 
 ## 1. Goal
 

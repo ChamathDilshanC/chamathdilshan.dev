@@ -17,8 +17,9 @@ cp .env.example .env.local     # NEXT_PUBLIC_API_URL etc. (needed by the admin U
 npm run dev                    # http://localhost:3000
 ```
 
-The **public site** reads typed local content (Phase 01) and runs without the
-backend. The **admin UI** (`/ChamathDilshanC`) still needs the backend
+With `NEXT_PUBLIC_API_URL` set, the **public site** reads the API and falls
+back to bundled content if it is unreachable; without it, it runs on the
+bundled content alone. The **admin UI** (`/ChamathDilshanC`) still needs the backend
 (default `http://localhost:8000`).
 
 ---
@@ -46,7 +47,7 @@ content/
 ├── contracts/     typed content model
 ├── fixtures/      snapshot of the public API + editorial copy
 ├── mappers/       API → contract mapping
-└── repositories/  PortfolioContentRepository (local now, API in Phase 02)
+└── repositories/  PortfolioContentRepository: API-backed, with a local fallback
 lib/          seo, text, format, contact, media, api client (admin), cache tags
 styles/editorial.css   motion keyframes, textures, effect classes
 tests/        Vitest suites; tests/e2e Playwright specs
@@ -73,17 +74,16 @@ portfolio's own content. No template code or media is used. Start with
 ## Content
 
 Pages read content only through `getRepository()`
-(`content/repositories/index.ts`). In Phase 01 that is the local fixture
-repository:
+(`content/repositories/index.ts`). It uses the API when configured; the bundled
+fixtures are the fallback and the offline default:
 
 ```bash
 npm run snapshot:content   # refresh content/fixtures/*.json from the public API (GET only)
 ```
 
-Edit content in the admin CMS as before, then re-run the snapshot.
-`content/*.ts` still holds the admin defaults and the database seed
-(`npm run export:seed`). Phase 02 (`docs/frontend/BACKEND_INTEGRATION_PLAN.md`)
-switches the public site to read the API directly.
+Edit content in the admin CMS; saves revalidate the affected pages.
+`npm run export:seed:v2` writes the new-site section defaults for the API.
+The CMS integration is described in `docs/frontend/CMS_INTEGRATION.md`.
 
 ## Rendering, caching and SEO
 
