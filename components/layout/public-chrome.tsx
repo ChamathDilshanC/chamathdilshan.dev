@@ -16,10 +16,12 @@
 import { draftMode } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PreviewBanner } from "@/components/preview/preview-banner";
 import { getRepository } from "@/content/repositories";
+import { API_URL } from "@/lib/api";
 
 export async function PublicChrome({ children }: { children: ReactNode }) {
   await connection();
@@ -42,6 +44,8 @@ export async function PublicChrome({ children }: { children: ReactNode }) {
       </main>
       <SiteFooter profile={profile} navigation={navigation} />
       {previewing && <PreviewBanner />}
+      {/* Draft previews are the owner looking at their own work: not a visit. */}
+      {API_URL && !previewing ? <AnalyticsTracker endpoint={`${API_URL}/api/analytics/collect`} /> : null}
     </div>
   );
 }

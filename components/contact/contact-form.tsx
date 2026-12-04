@@ -7,7 +7,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 "use client";
 
@@ -45,6 +45,7 @@ export function ContactForm({ email }: { email: string }) {
       formRef.current?.querySelector<HTMLElement>(`[name="${firstInvalid.key}"]`)?.focus();
       return;
     }
+    window.dispatchEvent(new Event("portfolio:contact"));
     window.location.href = buildMailto(email, fields);
     setStatus("opened");
   };
