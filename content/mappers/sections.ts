@@ -13,6 +13,7 @@
  */
 import type {
   AboutPageContent,
+  ChatContent,
   HomeContent,
   LegalDocument,
   MediaAsset,
@@ -31,6 +32,7 @@ export interface EditorialContent {
   pages: PageContent;
   seo: SeoContent;
   legal: Record<LegalDocument["slug"], LegalDocument>;
+  chat: ChatContent;
 }
 
 /** An image as the CMS stores it. */
@@ -87,6 +89,7 @@ const HOME_KEYS = {
   pillars: "v2.home.pillars",
   quote: "v2.home.quote",
   spotlight: "v2.home.spotlight",
+  testimonials: "v2.home.testimonials",
   about: "v2.home.about",
 } as const satisfies Record<keyof HomeContent, string>;
 
@@ -132,6 +135,7 @@ export function toSections(content: EditorialContent): Sections {
       },
     },
     "v2.navigation": content.navigation,
+    "v2.chat": content.chat,
     "v2.seo": { ...content.seo, socialImage: content.seo.socialImage ? toImage(content.seo.socialImage) : null },
     "v2.about": { ...content.about, videos: content.about.videos.map(toVideo) },
     "v2.page.work": content.pages.work,
@@ -210,8 +214,13 @@ export function fromSections(sections: Sections, fallback: EditorialContent): Ed
     pages: {
       work: read("v2.page.work", fallback.pages.work),
       thoughts: read("v2.page.thoughts", fallback.pages.thoughts),
-      contact: read("v2.page.contact", fallback.pages.contact),
+      contact: read("v2.page.contact", fallback.pages.contact, (data) => ({
+        ...fallback.pages.contact,
+        // Topics were added after the first contact copy; older rows lack them.
+        ...(data as unknown as PageContent["contact"]),
+      })),
     },
+    chat: read("v2.chat", fallback.chat, (data) => ({ ...fallback.chat, ...(data as unknown as ChatContent) })),
     seo: read<SeoContent>("v2.seo", fallback.seo, (data) => ({
       ...(data as unknown as SeoContent),
       socialImage: optionalImage(data.socialImage),

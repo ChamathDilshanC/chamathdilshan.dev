@@ -23,6 +23,7 @@ import { SelectedWork } from "@/components/home/selected-work";
 import { SettleSection } from "@/components/home/settle-section";
 import { SpotlightSection } from "@/components/home/spotlight-section";
 import { StatementSection } from "@/components/home/statement-section";
+import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { UnknownSplit } from "@/components/home/unknown-split";
 import type { HomeBlockKey } from "@/content/contracts";
 import { getRepository } from "@/content/repositories";
@@ -61,6 +62,7 @@ export default async function HomePage() {
     pillars: <PillarsSection pillars={home.pillars} />,
     quote: <QuoteFeature quote={home.quote} portrait={profile.portraits.quote} feature={videoFeature} />,
     spotlight: spotlight ? <SpotlightSection spotlight={home.spotlight} project={spotlight} /> : null,
+    testimonials: <TestimonialsSection content={home.testimonials} projects={projects} />,
     about: <AboutBlock about={home.about} profile={profile} />,
   };
 

@@ -1,8 +1,8 @@
 /**
  * @file page.tsx
  * @description Contact page: full-bleed painting, lime "Contact me" over a
- * large statement and socials on the left; name, intro and the mailto form
- * on the right.
+ * large statement and socials on the left; name, intro and the contact form
+ * (delivered by the backend) on the right.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
@@ -13,6 +13,7 @@ import { ContactForm } from "@/components/contact/contact-form";
 import { MediaImage } from "@/components/media/media-image";
 import { SocialIcon } from "@/components/ui/icons";
 import { getRepository } from "@/content/repositories";
+import { API_URL } from "@/lib/api";
 import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,7 +76,7 @@ export default async function ContactPage() {
               </a>
               .
             </p>
-            <ContactForm email={profile.email} />
+            <ContactForm endpoint={API_URL ? `${API_URL}/api/contact` : null} email={profile.email} categories={contact.categories} />
           </div>
         </div>
       </section>

@@ -76,6 +76,8 @@ export interface ApiPost {
 }
 
 export interface ApiExperience {
+  id?: number;
+  documents?: Array<{ id: string; label: string }>;
   company: string;
   companyUrl: string | null;
   location: string;
@@ -241,7 +243,9 @@ export function mapArticle(source: ApiPost): ArticleRecord {
 
 /** Maps API experience, keeping only the fields the public site renders. */
 export function mapExperience(source: ApiExperience): ExperienceEntry {
+  const documents = (source.documents ?? []).map(({ id, label }) => ({ id, label }));
   return {
+    ...(source.id !== undefined && documents.length > 0 ? { id: source.id, documents } : {}),
     company: source.company,
     companyUrl: source.companyUrl,
     location: source.location,

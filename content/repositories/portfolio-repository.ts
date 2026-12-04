@@ -12,6 +12,7 @@
 import type {
   AboutPageContent,
   Article,
+  ChatContent,
   ExperienceEntry,
   HomeContent,
   LegalDocument,
@@ -37,6 +38,7 @@ export interface PortfolioContentRepository {
   /** Headings, statements and search text of the work, thoughts and contact pages. */
   getPageContent(): Promise<PageContent>;
   getSeoContent(): Promise<SeoContent>;
+  getChatContent(): Promise<ChatContent>;
 
   /** All projects, featured first, then newest first. */
   getProjects(): Promise<Project[]>;

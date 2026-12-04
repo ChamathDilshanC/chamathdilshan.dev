@@ -1,11 +1,11 @@
 /**
  * @file interaction.spec.ts
  * @description Navigation, the mobile menu (focus, Escape, inert page) and
- * the contact form's validation and honest mailto hand-off.
+ * the contact form's validation and honest delivery states.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import { expect, test } from "@playwright/test";
 
@@ -64,22 +64,31 @@ test.describe("mobile menu", () => {
 });
 
 test.describe("contact form", () => {
+  const fill = async (page: import("@playwright/test").Page) => {
+    await page.getByLabel("First name").fill("Test");
+    await page.getByLabel("Last name").fill("Visitor");
+    await page.getByLabel("Your email").fill("visitor@example.com");
+    await page.getByLabel("Topic").selectOption({ index: 1 });
+    await page.getByLabel("Message").fill("I would like to talk about a project.");
+  };
+
   test("reports every invalid field and focuses the first", async ({ page }) => {
     await page.goto("/contact");
-    await page.getByRole("button", { name: /write email/i }).click();
-    await expect(page.getByLabel("Your name")).toBeFocused();
-    await expect(page.getByLabel("Your name")).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByRole("status")).toHaveText(/fix 3 fields/i);
+    await page.getByRole("button", { name: /send message/i }).click();
+    await expect(page.getByLabel("First name")).toBeFocused();
+    await expect(page.getByLabel("First name")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("main").getByRole("alert")).toHaveText(/fix 5 fields/i);
   });
 
-  test("hands a valid message to the email app without claiming it was sent", async ({ page }) => {
+  test("never claims a message was sent when it could not be delivered", async ({ page }) => {
+    // Whatever backend this build points at, the message endpoint fails here.
+    await page.route("**/api/contact", (route) => route.abort());
     await page.goto("/contact");
-    await page.getByLabel("Your name").fill("Test Visitor");
-    await page.getByLabel("Your email").fill("visitor@example.com");
-    await page.getByLabel("Message").fill("I would like to talk about a project.");
-    await page.getByRole("button", { name: /write email/i }).click();
-    await expect(page.getByRole("status")).toHaveText(/email app should now be open/i);
-    await expect(page.getByRole("status")).not.toHaveText(/sent successfully|thank you/i);
+    await fill(page);
+    await page.getByRole("button", { name: /send message/i }).click();
+    await expect(page.locator("main").getByRole("alert")).toHaveText(/could not be reached|not connected/i);
+    await expect(page.locator("main").getByRole("status")).not.toHaveText(/has been sent/i);
+    await expect(page.getByLabel("Message")).toHaveValue("I would like to talk about a project.");
     await expect(page).toHaveURL(/\/contact$/);
   });
 });

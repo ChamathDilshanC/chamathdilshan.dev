@@ -387,3 +387,38 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------------- */
+/* Assistant and protected-document dialogs.                                   */
+/* ------------------------------------------------------------------------- */
+html:has(dialog.chat-dialog[open]),
+html:has(dialog.protected-document[open]) {
+  overflow: hidden;
+}
+.chat-dialog,
+.protected-document {
+  border: 0;
+  max-width: none;
+  max-height: none;
+}
+.chat-dialog {
+  width: min(100vw, 30rem);
+  height: min(100dvh, 42rem);
+  margin: auto 0 0 auto;
+}
+@media (min-width: 810px) {
+  .chat-dialog {
+    margin: auto 1rem 1rem auto;
+    height: min(calc(100dvh - 2rem), 42rem);
+  }
+}
+.protected-document {
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+}
+@media print {
+  .protected-document {
+    display: none !important;
+  }
+}

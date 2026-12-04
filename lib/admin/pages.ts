@@ -31,16 +31,17 @@ const HOME = [
   "pillars",
   "quote",
   "spotlight",
+  "testimonials",
   "about",
 ].map((name) => `v2.home.${name}`);
 
 export const PUBLIC_PAGES: PublicPage[] = [
   { title: "Home", path: "/", sections: HOME },
-  { title: "About", path: "/about", sections: ["v2.about", "v2.profile"], collection: { label: "Experience and skills", href: `${ADMIN}/experience` } },
+  { title: "About", path: "/about", sections: ["v2.about", "v2.profile", "v2.chat"], collection: { label: "Experience and skills", href: `${ADMIN}/experience` } },
   { title: "Work", path: "/work", sections: ["v2.page.work"], collection: { label: "Manage projects", href: `${ADMIN}/projects` } },
   { title: "Thoughts", path: "/thoughts", sections: ["v2.page.thoughts"], collection: { label: "Manage articles", href: `${ADMIN}/blog` } },
   { title: "Contact", path: "/contact", sections: ["v2.page.contact", "v2.profile"] },
-  { title: "Everywhere", path: "/", sections: ["v2.profile", "v2.navigation", "v2.seo"] },
+  { title: "Everywhere", path: "/", sections: ["v2.profile", "v2.navigation", "v2.seo", "v2.chat"] },
   { title: "Privacy policy", path: "/privacy-policy", sections: ["v2.legal.privacy"] },
   { title: "Terms of use", path: "/terms-of-use", sections: ["v2.legal.terms"] },
 ];
@@ -53,5 +54,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
  */
 export function previewPath(key: string): string | null {
   if (!key.startsWith("v2.")) return null;
+  // The assistant appears everywhere, but its panel lives on the About page.
+  if (key === "v2.chat") return "/about";
   return PUBLIC_PAGES.find((page) => page.sections.includes(key))?.path ?? "/";
 }

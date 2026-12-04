@@ -52,8 +52,8 @@ export function AnalyticsTracker({ endpoint }: { endpoint: string }) {
       const described = linkEvent(anchor.href, window.location.host, pathname);
       if (described) track(endpoint, described);
     };
-    // The contact form hands off to mailto without a link; it announces itself.
-    const onContact = () => track(endpoint, { type: "contact", path: pathname, target: "mailto:" });
+    // A sent contact form has no link to click; it announces itself.
+    const onContact = () => track(endpoint, { type: "contact", path: pathname, target: "form" });
 
     document.addEventListener("visibilitychange", onVisibility);
     document.addEventListener("click", onClick, true);

@@ -19,7 +19,9 @@ import {
   IconNavigation,
   IconPalette,
   IconPhoto,
+  IconMessageCircle,
   IconPlugConnected,
+  IconQuote,
   IconSchool,
   IconSearch,
   IconSettings,
@@ -57,6 +59,8 @@ export const NAV_GROUPS: Array<{ title: string; items: NavEntry[] }> = [
     items: [
       { href: `${ADMIN}/experience`, label: "Experience", icon: IconTimeline },
       { href: `${ADMIN}/skills`, label: "Skills & technologies", icon: IconStack2 },
+      { href: `${ADMIN}/sections/v2.home.testimonials`, label: "Testimonials", icon: IconQuote, keywords: "quotes recommendations" },
+      { href: `${ADMIN}/sections/v2.chat`, label: "AI assistant", icon: IconMessageCircle, keywords: "chat chatbot visibility" },
       { href: `${ADMIN}/sections/v2.about`, label: "Education & recognition", icon: IconSchool, keywords: "awards certifications videos about" },
     ],
   },

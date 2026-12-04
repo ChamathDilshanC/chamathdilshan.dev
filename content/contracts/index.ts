@@ -188,7 +188,16 @@ export interface ExperienceRole {
   end: string | null;
 }
 
+/** A protected, view-only document. The file itself is served by the API. */
+export interface ExperienceDocument {
+  id: string;
+  label: string;
+}
+
 export interface ExperienceEntry {
+  /** Present with `documents`: both come from the API. */
+  id?: number;
+  documents?: ExperienceDocument[];
   company: string;
   companyUrl: string | null;
   location: string;
@@ -231,6 +240,7 @@ export type HomeBlockKey =
   | "pillars"
   | "quote"
   | "spotlight"
+  | "testimonials"
   | "about";
 
 /** One education entry, award or certification. */
@@ -240,6 +250,30 @@ export interface RecordEntry {
   period: string;
   detail: string;
   link: string | null;
+}
+
+/** A quote from someone the owner worked with. */
+export interface Testimonial {
+  quote: string;
+  name: string;
+  role: string;
+  company: string;
+  /** Slug of a related project, or "". */
+  projectSlug: string;
+  visible: boolean;
+}
+
+/** Visibility and wording of the AI assistant. */
+export interface ChatContent {
+  enabled: boolean;
+  showOnAbout: boolean;
+  showLauncher: boolean;
+  heading: string;
+  greeting: string;
+  placeholder: string;
+  /** Starter questions. A non-empty `answer` is shown at once without asking the model. */
+  suggestions: Array<{ question: string; answer: string }>;
+  disclaimer: string;
 }
 
 export interface HomeContent {
@@ -326,6 +360,12 @@ export interface HomeContent {
     heading: [string, string];
     code: string;
   };
+  testimonials: {
+    heading: [string, string];
+    aside: string;
+    /** Only quotes the owner has added in the CMS; the block is hidden while none is visible. */
+    items: Testimonial[];
+  };
   about: {
     greeting: string;
     tagline: string;
@@ -371,6 +411,8 @@ export interface ContactPageContent {
   socialsLabel: string;
   /** The email address is appended after this sentence. */
   intro: string;
+  /** Topics offered by the contact form. */
+  categories: string[];
 }
 
 export interface SeoContent {

@@ -1,28 +1,38 @@
 /**
  * @file contact.ts
- * @description Contact form validation and the mailto hand-off. Phase 01 has
- * no message endpoint, so the form never claims to "send": it validates the
- * fields, then opens the visitor's own email app with the message filled in.
- * Phase 02 can replace `buildMailto` with a POST to the backend.
+ * @description Contact form validation and the browser-side client of the
+ * backend's `/api/contact`, which emails the message to the owner. The form
+ * reports success only after the API accepts it.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 
 export interface ContactFields {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
+  category: string;
   message: string;
 }
 
 export type ContactErrors = Partial<Record<keyof ContactFields, string>>;
 
-/** Deliberately permissive: one @, a dot in the domain, no spaces. */
+export interface ContactPayload extends ContactFields {
+  /** Honeypot. People never see it; the API drops anything that fills it in. */
+  website: string;
+}
+
+/** Deliberately permissive: one @, a dot in the domain, no spaces. The API checks again. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export const NAME_MAX = 100;
+export const EMAIL_MAX = 200;
 export const MESSAGE_MIN = 10;
-export const MESSAGE_MAX = 4000;
+export const MESSAGE_MAX = 5000;
+
+const FIELD_NAMES: readonly string[] = ["firstName", "lastName", "email", "category", "message"];
 
 /**
  * Validates the contact form.
@@ -32,15 +42,20 @@ export const MESSAGE_MAX = 4000;
  */
 export function validateContact(fields: ContactFields): ContactErrors {
   const errors: ContactErrors = {};
-  const name = fields.name.trim();
+  const first = fields.firstName.trim();
+  const last = fields.lastName.trim();
   const email = fields.email.trim();
   const message = fields.message.trim();
 
-  if (!name) errors.name = "Please enter your name.";
-  else if (name.length > 100) errors.name = "Please keep your name under 100 characters.";
+  if (!first) errors.firstName = "Please enter your first name.";
+  else if (first.length > NAME_MAX) errors.firstName = `Please keep your first name under ${NAME_MAX} characters.`;
+  if (!last) errors.lastName = "Please enter your last name.";
+  else if (last.length > NAME_MAX) errors.lastName = `Please keep your last name under ${NAME_MAX} characters.`;
 
   if (!email) errors.email = "Please enter your email address.";
-  else if (!EMAIL.test(email)) errors.email = "Please enter a valid email address, like name@example.com.";
+  else if (email.length > EMAIL_MAX || !EMAIL.test(email)) errors.email = "Please enter a valid email address, like name@example.com.";
+
+  if (!fields.category.trim()) errors.category = "Please choose a topic.";
 
   if (!message) errors.message = "Please write a message.";
   else if (message.length < MESSAGE_MIN) errors.message = `Please write at least ${MESSAGE_MIN} characters.`;
@@ -49,13 +64,62 @@ export function validateContact(fields: ContactFields): ContactErrors {
   return errors;
 }
 
+export class ContactError extends Error {
+  constructor(
+    message: string,
+    /** Fields the API rejected, when it named them. */
+    readonly fields: ContactErrors = {},
+  ) {
+    super(message);
+    this.name = "ContactError";
+  }
+}
+
 /**
- * Builds a mailto: URL that opens the visitor's email app with a subject and
- * body prefilled. Values are percent-encoded, so line breaks and symbols in
- * the message survive intact.
+ * Turns an API error response into something the form can show.
+ *
+ * @param status - HTTP status.
+ * @param body - Parsed response body, or null.
+ * @returns The error to display.
+ * @example contactError(429, { detail: "Try again in an hour." }).message
  */
-export function buildMailto(to: string, fields: ContactFields): string {
-  const subject = `Portfolio enquiry from ${fields.name.trim()}`;
-  const body = `${fields.message.trim()}\n\n— ${fields.name.trim()}\n${fields.email.trim()}`;
-  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+export function contactError(status: number, body: unknown): ContactError {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+  if (status === 422 && Array.isArray(detail)) {
+    const fields: ContactErrors = {};
+    for (const item of detail as Array<{ loc?: unknown[] }>) {
+      const field = String(item.loc?.at(-1) ?? "");
+      if (FIELD_NAMES.includes(field)) fields[field as keyof ContactFields] = "Please check this field.";
+    }
+    return new ContactError("Some details need another look.", fields);
+  }
+  if (status === 429 && typeof detail === "string") return new ContactError(detail);
+  if (status === 502 && typeof detail === "string") return new ContactError(detail);
+  return new ContactError("Your message could not be sent. Please try again shortly.");
+}
+
+/**
+ * Sends a validated message to the backend.
+ *
+ * @param endpoint - The API's `/api/contact` URL.
+ * @param payload - Trimmed field values and the honeypot.
+ * @param fetchImpl - Replaced in tests.
+ * @throws {ContactError} When the message was not accepted.
+ */
+export async function sendContactMessage(endpoint: string, payload: ContactPayload, fetchImpl: typeof fetch = fetch): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetchImpl(endpoint, {
+      method: "POST",
+      cache: "no-store",
+      credentials: "omit",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new ContactError("The server could not be reached. Check your connection and try again.");
+  }
+  if (response.ok) return;
+  throw contactError(response.status, await response.json().catch(() => null));
 }

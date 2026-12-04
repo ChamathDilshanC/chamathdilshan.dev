@@ -28,6 +28,7 @@ const BLOCKS = [
   "pillars",
   "quote",
   "spotlight",
+  "testimonials",
   "about",
 ] as const;
 
@@ -214,6 +215,9 @@ export const home: HomeContent = {
     heading: ["Document", "intelligence"],
     code: "RAG",
   },
+
+  // Quotes are added by the owner in the CMS; none are invented here.
+  testimonials: { heading: ["Kind", "words"], aside: "From people I have worked with", items: [] },
 
   about: {
     greeting: "I’m",

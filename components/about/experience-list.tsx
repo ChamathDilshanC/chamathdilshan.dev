@@ -1,18 +1,26 @@
 /**
  * @file experience-list.tsx
- * @description Experience as index rows: company and location on the left,
- * each role with its type and date range on the right. Data comes from the
- * owner's experience records unchanged.
+ * @description Experience as index rows: company, location and any protected
+ * documents on the left, each role with its type and date range on the right.
+ * Data comes from the owner's experience records unchanged.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { ExperienceEntry } from "@/content/contracts";
+import { ProtectedDocuments } from "@/components/about/protected-documents";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { formatMonthYear } from "@/lib/format";
 
-export function ExperienceList({ entries }: { entries: ExperienceEntry[] }) {
+interface ExperienceListProps {
+  entries: ExperienceEntry[];
+  /** The API's base address; documents are offered only when one is set. */
+  apiUrl: string;
+  watermark: string;
+}
+
+export function ExperienceList({ entries, apiUrl, watermark }: ExperienceListProps) {
   return (
     <ol className="border-t border-white/20">
       {entries.map((entry) => (
@@ -30,6 +38,11 @@ export function ExperienceList({ entries }: { entries: ExperienceEntry[] }) {
               )}
             </h3>
             <p className="mt-2 font-plex text-label text-ash uppercase">{entry.location}</p>
+            {apiUrl && entry.id !== undefined && entry.documents?.length ? (
+              <div className="mt-5">
+                <ProtectedDocuments apiUrl={apiUrl} experienceId={entry.id} company={entry.company} documents={entry.documents} watermark={watermark} />
+              </div>
+            ) : null}
           </div>
           <ul className="space-y-6 border-l-8 border-graphite pl-6">
             {entry.roles.map((role) => (

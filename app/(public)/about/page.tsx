@@ -3,7 +3,8 @@
  * @description About page. The reference keeps "about" as a block on its
  * home page (#about-me, kept here too); this route expands it in the same
  * editorial language: giant heading and intro, portrait with principles,
- * process steps, experience, skills and toolbox, and a contact action.
+ * process steps, experience with protected documents, skills and toolbox, the
+ * assistant panel and a contact action.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
@@ -13,12 +14,14 @@ import type { Metadata } from "next";
 import { ExperienceList } from "@/components/about/experience-list";
 import { RecordList } from "@/components/about/record-list";
 import { VideoList } from "@/components/about/video-list";
+import { ChatPanel } from "@/components/chat/chat-panel";
 import { MediaImage } from "@/components/media/media-image";
 import { InView } from "@/components/motion/in-view";
 import { RevealWords } from "@/components/motion/reveal-text";
 import { FitText } from "@/components/ui/fit-text";
 import { HighlightLink } from "@/components/ui/highlight-link";
 import { getRepository } from "@/content/repositories";
+import { API_URL } from "@/lib/api";
 import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
 import { vars } from "@/lib/style";
 
@@ -29,12 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const repository = getRepository();
-  const [profile, about, home, experience, skills] = await Promise.all([
+  const [profile, about, home, experience, skills, chat] = await Promise.all([
     repository.getProfile(),
     repository.getAboutContent(),
     repository.getHomeContent(),
     repository.getExperience(),
     repository.getSkills(),
+    repository.getChatContent(),
   ]);
   const skillGroups = Object.entries(
     skills.reduce<Record<string, string[]>>((groups, skill) => {
@@ -129,13 +133,22 @@ export default async function AboutPage() {
           Experience
         </h2>
         <div className="mt-12">
-          <ExperienceList entries={experience} />
+          <ExperienceList entries={experience} apiUrl={API_URL} watermark={profile.name} />
         </div>
       </section>
 
       <RecordList id="education" title="Education" entries={about.education} />
       <RecordList id="recognition" title="Recognition" entries={about.recognition} />
       <VideoList videos={about.videos} />
+
+      {API_URL && chat.enabled && chat.showOnAbout ? (
+        <section aria-labelledby="assistant-heading" className="grid gap-10 bg-ink px-6 py-24 text-fog l:grid-cols-[minmax(0,40%)_1fr]">
+          <h2 id="assistant-heading" className="min-w-0 text-display-l font-bold uppercase">
+            {chat.heading}
+          </h2>
+          <ChatPanel content={chat} endpoint={`${API_URL}/api/chat`} className="h-[32rem] max-h-[80svh] border border-white/20" />
+        </section>
+      ) : null}
 
       <section aria-labelledby="skills-heading" className="bg-lime px-6 py-24 text-ink">
         <h2 id="skills-heading" className="text-display-l font-bold uppercase">

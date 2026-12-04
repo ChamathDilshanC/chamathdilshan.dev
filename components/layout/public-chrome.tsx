@@ -1,7 +1,7 @@
 /**
  * @file public-chrome.tsx
  * @description The public page frame: focus target for back-to-top, skip
- * link, fixed header, main landmark and footer. Shared by the (public)
+ * link, fixed header, main landmark, footer and the assistant button. Shared by the (public)
  * layout and the root not-found page, which renders outside that layout.
  *
  * Rendering is per request on purpose: proxy.ts issues a fresh CSP nonce for
@@ -17,6 +17,7 @@ import { draftMode } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
+import { ChatLauncher } from "@/components/chat/chat-launcher";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PreviewBanner } from "@/components/preview/preview-banner";
@@ -27,7 +28,7 @@ export async function PublicChrome({ children }: { children: ReactNode }) {
   await connection();
   const previewing = (await draftMode()).isEnabled;
   const repository = getRepository();
-  const [profile, navigation] = await Promise.all([repository.getProfile(), repository.getNavigation()]);
+  const [profile, navigation, chat] = await Promise.all([repository.getProfile(), repository.getNavigation(), repository.getChatContent()]);
 
   return (
     <div className="bg-ink text-white">
@@ -43,6 +44,7 @@ export async function PublicChrome({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter profile={profile} navigation={navigation} />
+      {API_URL && chat.enabled && chat.showLauncher ? <ChatLauncher content={chat} endpoint={`${API_URL}/api/chat`} /> : null}
       {previewing && <PreviewBanner />}
       {/* Draft previews are the owner looking at their own work: not a visit. */}
       {API_URL && !previewing ? <AnalyticsTracker endpoint={`${API_URL}/api/analytics/collect`} /> : null}

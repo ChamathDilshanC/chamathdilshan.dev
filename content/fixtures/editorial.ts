@@ -9,7 +9,7 @@
  */
 import type { EditorialContent } from "../mappers/sections";
 import { home } from "./home";
-import { aboutPage, legalDocuments, pageContent, seoContent } from "./pages";
+import { aboutPage, chatContent, legalDocuments, pageContent, seoContent } from "./pages";
 import { navigation, profile } from "./profile";
 
 export const editorialFallback: EditorialContent = {
@@ -20,4 +20,5 @@ export const editorialFallback: EditorialContent = {
   pages: pageContent,
   seo: seoContent,
   legal: legalDocuments,
+  chat: chatContent,
 };
