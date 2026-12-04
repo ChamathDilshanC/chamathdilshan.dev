@@ -53,6 +53,13 @@ preview that uses the public renderer. Tiptap, lowlight and Lucide are MIT or IS
 - Pasting HTML with event handlers makes the browser report a blocked inline handler while
   the editor's inert parser reads the clipboard. Nothing runs and the handler is dropped.
 
+## Coverage
+
+`CMS_COVERAGE.md` lists every CMS field of the new site: the page and element it drives, its
+API endpoint and database location, media requirements, draft support and how it was
+verified. Words built into the layouts (labels, headings, buttons, the contact form and the
+404 page) are edited in **Design → Interface text** (`v2.interface`).
+
 ## Admin map (`/ChamathDilshanC`)
 
 | Group | Screens |
@@ -60,7 +67,7 @@ preview that uses the public renderer. Tiptap, lowlight and Lucide are MIT or IS
 | Overview | Overview, Analytics |
 | Content | Pages, Sections, Projects (duplicate, archive), GitHub AI Studio, Thoughts |
 | Profile | Experience, Skills, Education and recognition (in the About section) |
-| Design | Media library and storage cleanup, Branding, SEO, Navigation |
+| Design | Media library and storage cleanup, Branding, SEO, Navigation, Interface text |
 | System | Site settings, Integrations, Activity logs, Security |
 
 Collapsible sidebar, mobile drawer, breadcrumbs, `Ctrl+K` palette, light, dark and system
