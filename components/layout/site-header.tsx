@@ -10,20 +10,22 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import type { LinkItem, NavigationItem } from "@/content/contracts";
+import type { LinkItem, MediaAsset, NavigationItem } from "@/content/contracts";
 import { RollText } from "@/components/ui/roll-text";
 import { cn } from "@/lib/utils";
 import { isActive } from "@/lib/nav";
 
 interface SiteHeaderProps {
   wordmark: string;
+  /** Logo artwork shown instead of the text wordmark when set. */
+  logo: MediaAsset | null;
   name: string;
   primary: NavigationItem[];
   secondary: LinkItem[];
@@ -33,7 +35,7 @@ interface SiteHeaderProps {
 /** Elements that stay reachable while the menu is open. */
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function SiteHeader({ wordmark, name, primary, secondary }: SiteHeaderProps) {
+export function SiteHeader({ wordmark, logo, name, primary, secondary }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -109,7 +111,13 @@ export function SiteHeader({ wordmark, name, primary, secondary }: SiteHeaderPro
           className="text-[1.75rem] leading-none font-bold tracking-[-0.06em] m:text-[2.125rem]"
           aria-label={`${name} — home`}
         >
-          <RollText text={wordmark} />
+          {logo ? (
+            // Fixed-height artwork from the CMS; may be SVG, which next/image does not optimise.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo.src} alt="" height={30} className="h-[26px] w-auto transition-opacity duration-300 hover:opacity-70 m:h-[30px]" />
+          ) : (
+            <RollText text={wordmark} />
+          )}
         </Link>
 
         <nav aria-label="Primary" className="hidden m:block">

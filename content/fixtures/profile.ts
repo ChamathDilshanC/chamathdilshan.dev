@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Navigation, Profile } from "../contracts";
 import { media } from "./media";
@@ -22,6 +22,11 @@ export const profile: Profile = {
   summary: "Software engineer building fast, accessible web apps, APIs and cloud platforms.",
   socials: [
     { network: "github", label: "GitHub", href: "https://github.com/ChamathDilshanC" },
+    { network: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/chamathdilsahnc/" },
+    { network: "x", label: "X (Twitter)", href: "https://x.com/ChamathColonne" },
+    { network: "instagram", label: "Instagram", href: "https://www.instagram.com/chamath_dilshan_c/?hl=en" },
+    { network: "youtube", label: "YouTube", href: "https://www.youtube.com/@ChamathDilshan-m7d" },
+    { network: "vimeo", label: "Vimeo", href: "https://vimeo.com/user266594061" },
     { network: "email", label: "Email", href: "mailto:chamathdilshan.dev@gmail.com" },
   ],
   portraits: {
@@ -30,6 +35,10 @@ export const profile: Profile = {
     quote: media.portraitWide,
     contact: media.painting,
     avatar: media.portraitViolet,
+  },
+  brand: {
+    logo: { kind: "image", src: "/images/brand/logo.png", alt: "", poster: null },
+    signature: { kind: "image", src: "/images/brand/signature.svg", alt: "Chamath Dilshan signature", poster: null },
   },
 };
 

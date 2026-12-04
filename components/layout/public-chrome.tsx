@@ -11,16 +11,19 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
+import { draftMode } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { PreviewBanner } from "@/components/preview/preview-banner";
 import { getRepository } from "@/content/repositories";
 
 export async function PublicChrome({ children }: { children: ReactNode }) {
   await connection();
+  const previewing = (await draftMode()).isEnabled;
   const repository = getRepository();
   const [profile, navigation] = await Promise.all([repository.getProfile(), repository.getNavigation()]);
 
@@ -33,11 +36,12 @@ export async function PublicChrome({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <SiteHeader wordmark={profile.wordmark} name={profile.name} primary={navigation.primary} secondary={navigation.secondary} />
+      <SiteHeader wordmark={profile.wordmark} logo={profile.brand.logo} name={profile.name} primary={navigation.primary} secondary={navigation.secondary} />
       <main id="main-content" tabIndex={-1} className="outline-none">
         {children}
       </main>
       <SiteFooter profile={profile} navigation={navigation} />
+      {previewing && <PreviewBanner />}
     </div>
   );
 }

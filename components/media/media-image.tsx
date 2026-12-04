@@ -14,7 +14,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 "use client";
 
@@ -72,6 +72,8 @@ export function MediaImage({
         sizes={sizes}
         loader={loader}
         quality={quality}
+        // The owner's focal point (set in the CMS) wins over the slot's default crop.
+        style={asset.focus ? { objectPosition: `${asset.focus.x}% ${asset.focus.y}%` } : undefined}
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : undefined}
         className={cn("object-cover", toneClass[tone], className)}

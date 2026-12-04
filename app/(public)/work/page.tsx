@@ -5,21 +5,21 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Metadata } from "next";
 import { ProjectRow } from "@/components/work/project-row";
 import { getRepository } from "@/content/repositories";
 import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Work",
-  description: "Case studies: web platforms, APIs, AI tooling, desktop and mobile apps built and shipped by Chamath Dilshan.",
-  path: "/work",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { work } = await getRepository().getPageContent();
+  return pageMetadata({ ...work.meta, path: "/work" });
+}
 
 export default async function WorkPage() {
-  const projects = await getRepository().getProjects();
+  const repository = getRepository();
+  const [projects, { work }] = await Promise.all([repository.getProjects(), repository.getPageContent()]);
   return (
     <>
       <JsonLd
@@ -31,7 +31,7 @@ export default async function WorkPage() {
           hasPart: projects.map((project) => ({ "@type": "CreativeWork", name: project.title, url: absoluteUrl(`/work/${project.slug}`) })),
         }}
       />
-      <h1 className="sr-only">Work</h1>
+      <h1 className="sr-only">{work.heading}</h1>
       <div className="bg-paper">
         {projects.map((project, index) => (
           <ProjectRow key={project.slug} project={project} eager={index === 0} />

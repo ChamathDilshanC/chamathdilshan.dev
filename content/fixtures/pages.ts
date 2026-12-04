@@ -9,9 +9,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
-import type { AboutPageContent, LegalDocument } from "../contracts";
+import type { AboutPageContent, LegalDocument, PageContent, SeoContent } from "../contracts";
 
 export const aboutPage: AboutPageContent = {
   intro:
@@ -128,5 +128,46 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
         paragraphs: ["Questions about these terms can be sent to chamathdilshan.dev@gmail.com."],
       },
     ],
+  },
+};
+
+export const pageContent: PageContent = {
+  work: {
+    meta: {
+      title: "Work",
+      description: "Case studies: web platforms, APIs, AI tooling, desktop and mobile apps built and shipped by Chamath Dilshan.",
+    },
+    heading: "Work",
+  },
+  thoughts: {
+    meta: {
+      title: "Thoughts",
+      description: "Writing on web engineering, networking, databases, security and AI-assisted development by Chamath Dilshan.",
+    },
+    heading: "Thoughts",
+    kicker: "The engineering log",
+    statement: ["Notes from building", "and shipping software."],
+  },
+  contact: {
+    meta: { title: "Contact", description: "Get in touch with Chamath Dilshan about a project, a role or a question." },
+    heading: "Contact me",
+    statement: "Have a product to build, a system to untangle, or a question about something here?",
+    socialsLabel: "Socials",
+    intro: "Tell me what you are building or what you would like to ask, and I will get back to you by email at",
+  },
+};
+
+export const seoContent: SeoContent = {
+  siteName: "Chamath Dilshan",
+  defaultTitle: "Chamath Dilshan — Software Engineer",
+  defaultDescription: "Software engineer building fast, accessible web apps, APIs and cloud platforms.",
+  socialImage: null,
+  home: {
+    title: "Chamath Dilshan — Software Engineer",
+    description: "Software engineer building fast, accessible web apps, APIs and cloud platforms.",
+  },
+  about: {
+    title: "About",
+    description: "Chamath Dilshan is an independent software engineer building web products, APIs and cloud platforms.",
   },
 };

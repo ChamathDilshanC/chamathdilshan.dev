@@ -7,8 +7,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
+import type { SocialNetwork } from "@/content/contracts";
 import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
@@ -140,9 +141,53 @@ export function GlobeIcon(props: IconProps) {
   );
 }
 
+export function XIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" {...base} {...props}>
+      <path d="M3.5 3.5h4.6l12.4 17h-4.6Z" />
+      <path d="m3.8 20.5 6.9-7.3M20.2 3.5l-6.9 7.3" />
+    </svg>
+  );
+}
+
+export function InstagramIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" {...base} {...props}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M17.4 6.6v.01" />
+    </svg>
+  );
+}
+
+export function YouTubeIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" {...base} {...props}>
+      <rect x="2" y="5" width="20" height="14" rx="4" />
+      <path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function VimeoIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" {...base} {...props}>
+      <path d="M2.5 8.5 6 6.4c1.7-.9 2.6.2 3 2.6l1.1 6.4c.6 2.4 1.6 3.6 3.2 2.8 2.6-1.4 7.4-6.9 8.1-10.7.5-3.2-4.6-3.9-5.9.2 2.6-1.1 3.7.4 1.6 3.4" />
+    </svg>
+  );
+}
+
 /** Icon for a social network. */
-export function SocialIcon({ network, ...props }: IconProps & { network: "github" | "linkedin" | "email" | "website" }) {
+export function SocialIcon({ network, ...props }: IconProps & { network: SocialNetwork }) {
   switch (network) {
+    case "x":
+      return <XIcon {...props} />;
+    case "instagram":
+      return <InstagramIcon {...props} />;
+    case "youtube":
+      return <YouTubeIcon {...props} />;
+    case "vimeo":
+      return <VimeoIcon {...props} />;
     case "github":
       return <GitHubIcon {...props} />;
     case "linkedin":

@@ -1,0 +1,115 @@
+/**
+ * @file api-repository.test.ts
+ * @description The CMS-backed repository: section mapping in both directions,
+ * partial and failing API responses, preview reads and redirect safety.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-04
+ * @lastModified 2026-12-04
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { editorialFallback } from "../content/fixtures/editorial";
+import { fromSections, toSections, type Sections } from "../content/mappers/sections";
+import { ApiPortfolioRepository } from "../content/repositories/api-repository";
+import type { apiGet } from "../lib/api";
+import { safePath } from "../lib/preview";
+
+const published = (): Sections => structuredClone(toSections(editorialFallback));
+
+/** An `apiGet` double answering from a path → payload table; missing paths fail. */
+function fakeApi(routes: Record<string, unknown>) {
+  const calls: Array<{ path: string; options: unknown }> = [];
+  const get = (async (path: string, options?: unknown) => {
+    calls.push({ path, options });
+    if (!(path in routes)) throw new Error(`no route ${path}`);
+    return structuredClone(routes[path]);
+  }) as typeof apiGet;
+  return { get, calls };
+}
+
+const visitor = async () => null;
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("section mapping", () => {
+  it("round-trips every fixture through the CMS format", () => {
+    expect(fromSections(published(), editorialFallback)).toEqual(editorialFallback);
+  });
+
+  it("covers the 23 editorial sections", () => {
+    expect(Object.keys(published()).filter((key) => key.startsWith("v2."))).toHaveLength(23);
+  });
+
+  it("keeps the fallback for sections the API does not serve", () => {
+    const content = fromSections({ "v2.home.quote": { text: "New", attribution: "— CD" } }, editorialFallback);
+    expect(content.home.quote.text).toBe("New");
+    expect(content.home.hero).toEqual(editorialFallback.home.hero);
+    expect(content.profile).toEqual(editorialFallback.profile);
+  });
+
+  it("turns a focal point into a crop focus and restores the emblem gap", () => {
+    const sections = published();
+    sections["v2.home.statement"] = {
+      ...(sections["v2.home.statement"] as object),
+      image: { url: "https://res.cloudinary.com/x/image/upload/a.jpg", alt: "", focalX: 20, focalY: 80 },
+    };
+    sections["v2.home.emblem"] = { ...(sections["v2.home.emblem"] as object), ring: "Read ✱" };
+    const { home } = fromSections(sections, editorialFallback);
+    expect(home.statement.image.focus).toEqual({ x: 20, y: 80 });
+    expect(home.emblem.ring).toBe("Read ✱ ");
+  });
+
+  it("lets the owner remove the logo", () => {
+    const sections = published();
+    sections["v2.profile"] = { ...(sections["v2.profile"] as object), brand: { logo: null, signature: null } };
+    expect(fromSections(sections, editorialFallback).profile.brand.logo).toBeNull();
+  });
+});
+
+describe("ApiPortfolioRepository", () => {
+  it("reads published sections once, tagged for revalidation", async () => {
+    const sections = published();
+    sections["v2.home.quote"] = { text: "From the CMS", attribution: "— CD" };
+    const { get, calls } = fakeApi({ "/api/content": { sections } });
+    const repository = new ApiPortfolioRepository({ get, previewToken: visitor });
+
+    expect((await repository.getHomeContent()).quote.text).toBe("From the CMS");
+    await repository.getProfile();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.options).toMatchObject({ tags: ["content"] });
+  });
+
+  it("reads drafts without caching while previewing", async () => {
+    const { get, calls } = fakeApi({ "/api/preview/content": { sections: published() } });
+    const repository = new ApiPortfolioRepository({ get, previewToken: async () => "pass" });
+    await repository.getNavigation();
+    expect(calls[0]).toEqual({
+      path: "/api/preview/content",
+      options: { cache: "no-store", headers: { "X-Preview-Token": "pass" } },
+    });
+  });
+
+  it("falls back to bundled content when the API fails, and says so", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const repository = new ApiPortfolioRepository({ get: fakeApi({}).get, previewToken: visitor });
+    expect((await repository.getProfile()).name).toBe(editorialFallback.profile.name);
+    expect((await repository.getProjects()).length).toBeGreaterThan(0);
+    expect((await repository.getArticles()).length).toBeGreaterThan(0);
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("shows an empty list when the API really has nothing", async () => {
+    const { get } = fakeApi({ "/api/projects": [], "/api/content": { sections: published() } });
+    const repository = new ApiPortfolioRepository({ get, previewToken: visitor });
+    expect(await repository.getProjects()).toEqual([]);
+    expect(await repository.getProjectBySlug("missing")).toBeNull();
+  });
+});
+
+describe("preview redirects", () => {
+  it("only stays on this site", () => {
+    expect(safePath("/work/x")).toBe("/work/x");
+    for (const bad of ["//evil.test", "https://evil.test", "/\\evil.test", "", null]) expect(safePath(bad)).toBe("/");
+  });
+});

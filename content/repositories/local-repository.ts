@@ -6,13 +6,13 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Article, ArticleRecord, ExperienceEntry, Project, Skill } from "@/content/contracts";
 import articleRecords from "@/content/fixtures/articles.json";
 import experienceRecords from "@/content/fixtures/experience.json";
 import { home } from "@/content/fixtures/home";
-import { aboutPage, legalDocuments } from "@/content/fixtures/pages";
+import { aboutPage, legalDocuments, pageContent, seoContent } from "@/content/fixtures/pages";
 import { navigation, profile } from "@/content/fixtures/profile";
 import projectRecords from "@/content/fixtures/projects.json";
 import skillRecords from "@/content/fixtures/skills.json";
@@ -73,6 +73,14 @@ export class LocalPortfolioRepository implements PortfolioContentRepository {
 
   async getAboutContent() {
     return clone(aboutPage);
+  }
+
+  async getPageContent() {
+    return clone(pageContent);
+  }
+
+  async getSeoContent() {
+    return clone(seoContent);
   }
 
   async getProjects() {

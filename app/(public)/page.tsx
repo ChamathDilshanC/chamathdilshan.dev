@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Metadata } from "next";
 import { AboutBlock } from "@/components/home/about-block";
@@ -26,15 +26,14 @@ import { UnknownSplit } from "@/components/home/unknown-split";
 import { getRepository } from "@/content/repositories";
 import { absoluteUrl, JsonLd, pageMetadata, siteName, siteUrl } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  ...pageMetadata({
-    title: "Chamath Dilshan — Software Engineer",
-    description: "Software engineer building fast, accessible web apps, APIs and cloud platforms. Case studies, writing and contact.",
-    path: "/",
-  }),
-  // The home page uses the plain site title, not the "%s — Chamath Dilshan" template.
-  title: { absolute: "Chamath Dilshan — Software Engineer" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getRepository().getSeoContent();
+  return {
+    ...pageMetadata({ ...seo.home, path: "/", image: seo.socialImage?.src ?? null }),
+    // The home page uses the plain site title, not the "%s — Chamath Dilshan" template.
+    title: { absolute: seo.home.title },
+  };
+}
 
 export default async function HomePage() {
   const repository = getRepository();

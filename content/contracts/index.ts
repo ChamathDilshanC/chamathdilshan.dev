@@ -9,7 +9,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 
 /* --------------------------------------------------------------------------
@@ -24,6 +24,8 @@ export interface MediaAsset {
   alt: string;
   /** Still frame for videos; derived from Cloudinary when absent. */
   poster?: string | null;
+  /** Point kept in view when the image is cropped, in percent from the top left. */
+  focus?: { x: number; y: number } | null;
 }
 
 export interface LinkItem {
@@ -31,9 +33,11 @@ export interface LinkItem {
   href: string;
 }
 
+export type SocialNetwork = "github" | "linkedin" | "email" | "website" | "x" | "instagram" | "youtube" | "vimeo";
+
 export interface SocialLink extends LinkItem {
   /** Drives the icon. */
-  network: "github" | "linkedin" | "email" | "website";
+  network: SocialNetwork;
 }
 
 export interface SeoFields {
@@ -72,6 +76,12 @@ export interface Profile {
     contact: MediaAsset;
     /** Small avatar for article bylines. */
     avatar: MediaAsset;
+  };
+  brand: {
+    /** Replaces the text wordmark in the header when set. */
+    logo: MediaAsset | null;
+    /** Handwritten signature under the home page's About block. */
+    signature: MediaAsset | null;
   };
 }
 
@@ -302,6 +312,48 @@ export interface AboutPageContent {
   principles: LabeledText[];
   process: Array<{ number: string; title: string; body: string; included: string[] }>;
   toolbox: Array<{ name: string; role: string }>;
+}
+
+/** Search and social text for one page. */
+export interface PageMeta {
+  title: string;
+  description: string;
+}
+
+export interface WorkPageContent {
+  meta: PageMeta;
+  heading: string;
+}
+
+export interface ThoughtsPageContent {
+  meta: PageMeta;
+  heading: string;
+  kicker: string;
+  statement: [string, string];
+}
+
+export interface ContactPageContent {
+  meta: PageMeta;
+  heading: string;
+  statement: string;
+  socialsLabel: string;
+  /** The email address is appended after this sentence. */
+  intro: string;
+}
+
+export interface SeoContent {
+  siteName: string;
+  defaultTitle: string;
+  defaultDescription: string;
+  socialImage: MediaAsset | null;
+  home: PageMeta;
+  about: PageMeta;
+}
+
+export interface PageContent {
+  work: WorkPageContent;
+  thoughts: ThoughtsPageContent;
+  contact: ContactPageContent;
 }
 
 export interface LegalSection {

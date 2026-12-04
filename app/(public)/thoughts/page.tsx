@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Metadata } from "next";
 import { ArticleFeatureRow } from "@/components/thoughts/article-feature-row";
@@ -13,14 +13,15 @@ import { FitText } from "@/components/ui/fit-text";
 import { getRepository } from "@/content/repositories";
 import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Thoughts",
-  description: "Writing on web engineering, networking, databases, security and AI-assisted development by Chamath Dilshan.",
-  path: "/thoughts",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { thoughts } = await getRepository().getPageContent();
+  return pageMetadata({ ...thoughts.meta, path: "/thoughts" });
+}
 
 export default async function ThoughtsPage() {
-  const articles = await getRepository().getArticles();
+  const repository = getRepository();
+  const [articles, { thoughts }] = await Promise.all([repository.getArticles(), repository.getPageContent()]);
+  const heading = thoughts.heading.toUpperCase();
   return (
     <>
       <JsonLd
@@ -40,7 +41,7 @@ export default async function ThoughtsPage() {
       <div className="bg-paper text-ink">
         <header className="px-[0.6rem] pt-[8rem] pb-6 m:pt-[8.5rem]">
           <h1>
-            <FitText text="THOUGHTS" em={THOUGHTS_EM} inset="20px" className="enter [--enter:from-bottom]" />
+            <FitText text={heading} em={THOUGHTS_EM * (heading.length / "THOUGHTS".length)} inset="20px" className="enter [--enter:from-bottom]" />
           </h1>
           <p className="mt-8 flex items-center gap-2 px-[0.9rem] font-plex text-label uppercase">
             <span aria-hidden="true" className="grid size-3 grid-cols-3 gap-px">
@@ -48,15 +49,15 @@ export default async function ThoughtsPage() {
                 <span key={index} className={on ? "bg-ink" : ""} />
               ))}
             </span>
-            <span className="shrink-0">The engineering log</span>
+            <span className="shrink-0">{thoughts.kicker}</span>
             <span aria-hidden="true" className="h-2 flex-1 bg-graphite" />
           </p>
         </header>
         <section aria-label="About this journal" className="bg-ink px-6 py-20 text-paper">
           <p className="text-display-l font-bold uppercase">
-            Notes from building
+            {thoughts.statement[0]}
             <br />
-            and shipping software.
+            {thoughts.statement[1]}
           </p>
         </section>
         <div className="divide-y divide-ink/10">

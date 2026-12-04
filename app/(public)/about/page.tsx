@@ -7,7 +7,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Metadata } from "next";
 import { ExperienceList } from "@/components/about/experience-list";
@@ -20,11 +20,10 @@ import { getRepository } from "@/content/repositories";
 import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
 import { vars } from "@/lib/style";
 
-export const metadata: Metadata = pageMetadata({
-  title: "About",
-  description: "Chamath Dilshan is a Sri Lanka–based software engineer building web apps, APIs and cloud platforms. Process, experience and skills.",
-  path: "/about",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { about } = await getRepository().getSeoContent();
+  return pageMetadata({ ...about, path: "/about" });
+}
 
 export default async function AboutPage() {
   const repository = getRepository();

@@ -7,7 +7,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { HomeContent, Profile } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
@@ -36,7 +36,12 @@ export function AboutBlock({ about, profile }: AboutBlockProps) {
           </h2>
           <span aria-hidden="true" className="mt-3 block h-1 bg-steel" />
           <p className="mt-4 font-plex text-body leading-[1.25] uppercase">{about.tagline}</p>
-          <p className="mt-10 text-small font-semibold text-ash">
+          {profile.brand.signature && (
+            // A small vector from the CMS: Next's optimiser adds nothing for SVG, so a plain img is used.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={profile.brand.signature.src} alt={profile.brand.signature.alt || `${profile.name} signature`} width={150} height={39} loading="lazy" decoding="async" className="mt-8 h-auto w-[150px]" />
+          )}
+          <p className="mt-3 text-small font-semibold text-ash">
             {profile.role} — {profile.location}
           </p>
         </div>
@@ -56,7 +61,7 @@ export function AboutBlock({ about, profile }: AboutBlockProps) {
           <p className="mt-6 font-plex text-label leading-[1.3] uppercase">{about.practice.note}</p>
           <span aria-hidden="true" className="mt-8 block h-1 bg-steel" />
           <p className="mt-6 text-label font-semibold uppercase">Socials</p>
-          <ul className="mt-4 flex gap-5">
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
             {profile.socials.map((social) => (
               <li key={social.href}>
                 <a

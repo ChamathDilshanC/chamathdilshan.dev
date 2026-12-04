@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/contact-form";
@@ -15,14 +15,14 @@ import { SocialIcon } from "@/components/ui/icons";
 import { getRepository } from "@/content/repositories";
 import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Contact",
-  description: "Get in touch with Chamath Dilshan about a project, a role or a question.",
-  path: "/contact",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { contact } = await getRepository().getPageContent();
+  return pageMetadata({ ...contact.meta, path: "/contact" });
+}
 
 export default async function ContactPage() {
-  const profile = await getRepository().getProfile();
+  const repository = getRepository();
+  const [profile, { contact }] = await Promise.all([repository.getProfile(), repository.getPageContent()]);
   return (
     <>
       <JsonLd
@@ -39,14 +39,14 @@ export default async function ContactPage() {
         <div className="relative grid gap-16 l:grid-cols-[minmax(0,50%)_1fr] l:gap-[11%]">
           <div>
             <h1 id="contact-title" className="text-[clamp(3rem,1.6rem+5vw,5.75rem)] leading-[0.9] font-bold tracking-[-0.07em] text-lime uppercase">
-              Contact me
+              {contact.heading}
             </h1>
             <p className="mt-4 text-[clamp(2rem,1.2rem+3.2vw,4rem)] leading-none font-bold tracking-[-0.055em] text-fog uppercase">
-              Have a product to build, a system to untangle, or a question about something here?
+              {contact.statement}
             </p>
             <span aria-hidden="true" className="mt-6 block h-1 bg-white/40" />
-            <p className="mt-8 text-small font-semibold uppercase">Socials</p>
-            <ul className="mt-4 flex gap-6">
+            <p className="mt-8 text-small font-semibold uppercase">{contact.socialsLabel}</p>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
               {profile.socials.map((social) => (
                 <li key={social.href}>
                   <a
@@ -69,7 +69,7 @@ export default async function ContactPage() {
               {profile.role} — {profile.location}
             </p>
             <p className="mt-8 max-w-[30rem] text-[1.25rem] leading-[1.1] font-semibold tracking-[-0.04em]">
-              Tell me what you are building or what you would like to ask, and I will get back to you by email at{" "}
+              {contact.intro}{" "}
               <a href={`mailto:${profile.email}`} className="text-lime underline-offset-2 hover:underline">
                 {profile.email}
               </a>

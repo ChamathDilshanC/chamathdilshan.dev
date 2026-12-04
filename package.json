@@ -16,6 +16,7 @@
     "test": "vitest run",
     "snapshot:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/snapshot-content.mts",
     "test:e2e": "playwright test",
+    "export:seed:v2": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-v2-seed.mts",
     "export:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-seed.mts"
   },
   "dependencies": {

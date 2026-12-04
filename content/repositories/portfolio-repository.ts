@@ -7,7 +7,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-04
  */
 import type {
   AboutPageContent,
@@ -16,8 +16,10 @@ import type {
   HomeContent,
   LegalDocument,
   Navigation,
+  PageContent,
   Profile,
   Project,
+  SeoContent,
   Skill,
 } from "@/content/contracts";
 
@@ -32,6 +34,9 @@ export interface PortfolioContentRepository {
   getNavigation(): Promise<Navigation>;
   getHomeContent(): Promise<HomeContent>;
   getAboutContent(): Promise<AboutPageContent>;
+  /** Headings, statements and search text of the work, thoughts and contact pages. */
+  getPageContent(): Promise<PageContent>;
+  getSeoContent(): Promise<SeoContent>;
 
   /** All projects, featured first, then newest first. */
   getProjects(): Promise<Project[]>;
