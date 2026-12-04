@@ -9,7 +9,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 
 /* --------------------------------------------------------------------------
@@ -207,6 +207,9 @@ export interface ExperienceRole {
   start: string;
   /** "YYYY-MM", or null while current. */
   end: string | null;
+  summary?: string;
+  highlights?: string[];
+  skills?: string[];
 }
 
 /** A protected, view-only document. The file itself is served by the API. */

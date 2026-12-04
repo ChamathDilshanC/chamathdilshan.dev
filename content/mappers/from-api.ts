@@ -10,7 +10,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import { cleanDocument, richText } from "@/lib/richtext";
 import type {
@@ -84,7 +84,7 @@ export interface ApiExperience {
   company: string;
   companyUrl: string | null;
   location: string;
-  roles: Array<{ title: string; employmentType: string; start: string; end: string | null }>;
+  roles: Array<{ title: string; employmentType: string; start: string; end: string | null; summary?: string; highlights?: string[]; skills?: string[] }>;
 }
 
 export interface ApiSkill {
@@ -258,7 +258,15 @@ export function mapExperience(source: ApiExperience): ExperienceEntry {
     company: source.company,
     companyUrl: source.companyUrl,
     location: source.location,
-    roles: source.roles.map(({ title, employmentType, start, end }) => ({ title, employmentType, start, end })),
+    roles: source.roles.map(({ title, employmentType, start, end, summary, highlights, skills }) => ({
+      title,
+      employmentType,
+      start,
+      end,
+      ...(summary?.trim() ? { summary: summary.trim() } : {}),
+      ...(highlights?.length ? { highlights } : {}),
+      ...(skills?.length ? { skills } : {}),
+    })),
   };
 }
 

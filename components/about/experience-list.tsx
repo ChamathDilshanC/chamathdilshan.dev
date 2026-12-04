@@ -54,6 +54,15 @@ export function ExperienceList({ entries, apiUrl, watermark, text }: ExperienceL
                   <time dateTime={role.start}>{formatMonthYear(role.start)}</time> {text.rangeJoiner}{" "}
                   {role.end ? <time dateTime={role.end}>{formatMonthYear(role.end)}</time> : text.present}
                 </p>
+                {role.summary ? <p className="mt-3 max-w-[36rem] text-body font-semibold [overflow-wrap:anywhere]">{role.summary}</p> : null}
+                {role.highlights?.length ? (
+                  <ul className="mt-3 font-plex text-label leading-[1.6] text-fog/80 uppercase">
+                    {role.highlights.map((item) => (
+                      <li key={item}>+ {item}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {role.skills?.length ? <p className="mt-3 font-plex text-label text-lime uppercase">{role.skills.join(" · ")}</p> : null}
               </li>
             ))}
           </ul>

@@ -1,8 +1,8 @@
 /**
  * @file cms-coverage.test.tsx
  * @description The public pages draw what the CMS holds: interface labels, the
- * card thumbnail, case-study results and the media of an article's opening
- * section.
+ * card thumbnail, case-study results, role details and the media of an
+ * article's opening section.
  *
  * @author ChamathDilshanC
  * @created 2026-12-05
@@ -11,12 +11,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ArticleContent } from "../components/thoughts/article-body";
+import { ExperienceList } from "../components/about/experience-list";
+import { ArticleContent, ArticleHeader } from "../components/thoughts/article-body";
 import { CaseStory } from "../components/work/case-study";
 import type { Article, Project } from "../content/contracts";
 import { editorialFallback } from "../content/fixtures/editorial";
 import projects from "../content/fixtures/projects.json";
-import { mapProject, type ApiProject } from "../content/mappers/from-api";
+import { mapExperience, mapProject, type ApiProject } from "../content/mappers/from-api";
 import { fromSections, toSections } from "../content/mappers/sections";
 import { cardImage } from "../lib/media";
 
@@ -67,6 +68,13 @@ describe("project media and figures", () => {
     expect(html).toContain("gallery-title");
   });
 
+  it("heads the feature list with the editable words", () => {
+    const project: Project = { ...mapProject(source), features: ["Publishes in one step."] };
+    const html = renderToStaticMarkup(<CaseStory project={project} text={{ ...words.project, features: "Highlights", achievements: "Wins" }} />);
+    expect(html).toContain("Highlights");
+    expect(html).toContain("Wins");
+  });
+
   it("adds neither block when there is nothing to show", () => {
     const project: Project = { ...mapProject(source), results: [], gallery: [] };
     const html = renderToStaticMarkup(<CaseStory project={project} text={words.project} />);
@@ -97,8 +105,26 @@ describe("article opening section", () => {
       ],
     } as Article;
     const html = renderToStaticMarkup(<ArticleContent article={article} />);
+    expect(renderToStaticMarkup(<ArticleHeader article={{ ...article, readingMinutes: 3 }} text={words.article} />)).toContain("3 minutes");
     expect(html).toContain("left.jpg");
     expect(html).toContain("right.jpg");
     expect(html).toContain('aria-label="Clip"');
+  });
+});
+
+describe("experience roles", () => {
+  const role = { title: "Engineer", employmentType: "Full-time", start: "2025-01", end: null };
+  const source = { company: "Acme", companyUrl: null, location: "Remote" };
+
+  it("shows the summary, highlights and skills the owner added", () => {
+    const entry = mapExperience({ ...source, roles: [{ ...role, summary: "Built the platform.", highlights: ["Cut build time"], skills: ["Go", "SQL"] }] });
+    const html = renderToStaticMarkup(<ExperienceList entries={[entry]} apiUrl="" watermark="" text={words.about} />);
+    expect(html).toContain("Built the platform.");
+    expect(html).toContain("Cut build time");
+    expect(html).toContain("Go · SQL");
+  });
+
+  it("adds nothing for a role without them", () => {
+    expect(mapExperience({ ...source, roles: [{ ...role, summary: "", highlights: [], skills: [] }] }).roles[0]).toEqual(role);
   });
 });
