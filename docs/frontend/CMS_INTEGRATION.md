@@ -119,3 +119,27 @@ platform's own (shadcn `native-select`).
 
 Do not run `shadcn add` over an existing file without reading the diff, and replace its `cn` import
 with `@/lib/utils` if the CLI adds the separate `cn` package.
+
+## Analytics chart (`@spell/chart`)
+
+| Check | Result (2026-12-05) |
+|---|---|
+| Registry | `https://spell.sh/r/{name}.json`, declared in `components.json`; item `chart` |
+| Licence | MIT, Copyright (c) 2025 Spell UI (`github.com/xxtomm/spell-ui`); notice kept in the file header |
+| Source | One file, 12 kB; imports only `react` and the project's `cn`; no network, storage or `eval` |
+| Dependencies | None |
+| Compatibility | Builds and runs on Next.js 16 and React 19 under the nonce CSP |
+| Package manager | The repository uses npm, so the shadcn CLI is run with `npx`, not `pnpm dlx` |
+
+It lives at `components/admin/charts/line-chart.tsx` with local changes listed in its header.
+
+| Data | Drawn as | Why |
+|---|---|---|
+| Visitor trend, page views, sessions | Spell chart | A value over time |
+| Period comparison | Spell chart with the previous period dashed, plus the change under each headline number | Two periods on one scale |
+| Traffic sources, devices | Ranked bars with each row's share | Categories have no order along an axis, and the component draws only lines |
+| Popular projects and articles, pages, referrers, browsers, countries | Ranked bars | The same reason |
+
+The comparison needs `previousSeries` from `GET /api/admin/analytics?compare=true`. Against an older
+API the chart draws the current period alone.
+

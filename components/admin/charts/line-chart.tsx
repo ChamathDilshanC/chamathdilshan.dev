@@ -2,16 +2,17 @@
  * @file line-chart.tsx
  * @description Interactive line chart with a cursor-following tooltip.
  *
- * Third-party component: `@spell/chart` from Spell UI (MIT licence,
- * https://github.com/xxtomm/spell-ui, https://spell.sh/r/chart.json), added
- * with the shadcn CLI. Local changes: moved under components/admin, strict
- * index checks, admin theme tokens in place of shadcn's, and keyboard control
- * with the arrow keys. Pointer and keyboard readers also get the data table on
- * the analytics page.
+ * Third-party component: `@spell/chart` from Spell UI (MIT licence, Copyright
+ * (c) 2025 Spell UI, https://github.com/xxtomm/spell-ui,
+ * https://spell.sh/r/chart.json), added with the shadcn CLI. Local changes:
+ * moved under components/admin, strict index checks, admin theme tokens in
+ * place of shadcn's, keyboard control with the arrow keys, a zero baseline with
+ * the peak value marked, and an optional comparison series. Pointer and
+ * keyboard readers also get the data table on the analytics page.
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
@@ -72,6 +73,11 @@ export interface ChartProps {
   labels?: string[];
   /** Series name shown next to the indicator dot in the tooltip. */
   name?: string;
+  /**
+   * An earlier period of the same length, drawn dashed on the same scale. Point
+   * `i` of each series is compared with point `i` of the other.
+   */
+  compare?: { name: string; data: number[]; labels?: string[] };
   /** Line + dot color as a hex string (e.g. `"#0090FD"`). Default `"#0090FD"`. */
   color?: string;
   /** Maximum chart width in px. The chart preserves a 640:220 aspect ratio. Default `640`. */
@@ -100,6 +106,7 @@ export function Chart({
   data,
   labels,
   name,
+  compare,
   color = "#0090FD",
   width = 640,
   formatValue = (v) => v.toLocaleString(),
@@ -133,21 +140,24 @@ export function Chart({
     return () => ro.disconnect();
   }, []);
 
-  const points = React.useMemo(() => {
-    const n = data.length;
-    if (n === 0) return [];
-    const minV = Math.min(...data);
-    const maxV = Math.max(...data);
-    const range = maxV - minV || 1;
-    const innerW = VIEWBOX_W - 2 * PAD_X;
-    const innerH = VIEWBOX_H - PAD_Y_TOP - PAD_Y_BOTTOM;
-    return data.map((value, i) => ({
-      value,
-      index: i,
-      x: PAD_X + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW),
-      y: PAD_Y_TOP + (1 - (value - minV) / range) * innerH,
-    }));
-  }, [data]);
+  // Counts are measured from zero, and both periods share the one scale.
+  const peak = Math.max(0, ...data, ...(compare?.data ?? []));
+  const plot = React.useCallback(
+    (values: number[]) => {
+      const n = values.length;
+      const innerW = VIEWBOX_W - 2 * PAD_X;
+      const innerH = VIEWBOX_H - PAD_Y_TOP - PAD_Y_BOTTOM;
+      return values.map((value, i) => ({
+        value,
+        index: i,
+        x: PAD_X + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW),
+        y: PAD_Y_TOP + (1 - value / (peak || 1)) * innerH,
+      }));
+    },
+    [peak],
+  );
+  const points = React.useMemo(() => plot(data), [data, plot]);
+  const comparePath = compare ? buildRoundedPath(plot(compare.data), CORNER_RADIUS) : "";
 
   const { strokePath, fillPath } = React.useMemo(() => {
     if (points.length === 0) return { strokePath: "", fillPath: "" };
@@ -203,12 +213,26 @@ export function Chart({
         className,
       )}
     >
+      {compare && (
+        <ul aria-hidden className="mb-2 flex flex-wrap gap-4 text-[12px] text-black-a60">
+          <li className="flex items-center gap-1.5">
+            <span className="block h-0.5 w-5 rounded-full bg-[var(--spell-color)]" />
+            {name}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="block w-5 border-t-2 border-dashed border-black-a60!" />
+            {compare.name}
+          </li>
+        </ul>
+      )}
       <div
         ref={root}
         onMouseMove={onMove}
         tabIndex={0}
         role="img"
-        aria-label={`${name ?? "Values"}${labels?.[active.index] ? `, ${labels[active.index]}` : ""}: ${active.value}. Use the arrow keys to move.`}
+        aria-label={`${name ?? "Values"}${labels?.[active.index] ? `, ${labels[active.index]}` : ""}: ${active.value}.${
+          compare ? ` ${compare.name}: ${compare.data[active.index] ?? 0}.` : ""
+        } Use the arrow keys to move.`}
         onKeyDown={(event) => {
           const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
           if (!step) return;
@@ -252,7 +276,13 @@ export function Chart({
           </clipPath>
         </defs>
 
+        <path d={`M0 ${PAD_Y_TOP} H${VIEWBOX_W} M0 ${VIEWBOX_H - PAD_Y_BOTTOM} H${VIEWBOX_W}`} stroke="var(--spell-badge)" strokeWidth="1" />
+
         {showFill && <path d={fillPath} fill={`url(#${grayFillId})`} />}
+
+        {comparePath && (
+          <path data-series="compare" d={comparePath} stroke="var(--color-black-a60)" strokeWidth="1.6" strokeDasharray="5 5" strokeLinecap="round" strokeLinejoin="round" />
+        )}
 
         {reveal ? (
           <>
@@ -283,6 +313,12 @@ export function Chart({
           />
         )}
       </svg>
+
+      {peak > 0 && (
+        <span aria-hidden className="pointer-events-none absolute left-0 -translate-y-full pb-0.5 text-[11px] leading-none text-black-a60 tabular-nums" style={{ top: `${(PAD_Y_TOP / VIEWBOX_H) * 100}%` }}>
+          {peak.toLocaleString("en")}
+        </span>
+      )}
 
       {(() => {
         const cursorPx = activeXPct * containerWidth;
@@ -347,6 +383,15 @@ export function Chart({
             </span>
           </div>
         </div>
+        {compare && (
+          <div className="flex w-full items-center gap-2">
+            <div className="w-2.5 shrink-0 border-t-2 border-dashed border-black-a60!" />
+            <div className="flex flex-1 items-center justify-between gap-3 leading-none">
+              <span className="text-black-a60 whitespace-nowrap">{compare.labels?.[active.index] ?? compare.name}</span>
+              <span className="font-mono font-medium text-black-token tabular-nums ml-auto">{(compare.data[active.index] ?? 0).toLocaleString("en")}</span>
+            </div>
+          </div>
+        )}
       </div>
           </>
         );

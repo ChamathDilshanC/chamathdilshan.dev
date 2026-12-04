@@ -1,8 +1,10 @@
 /**
  * @file page.tsx
  * @description Visitor analytics from the first-party collector: range filters
- * with comparison, headline numbers, a daily trend with a table twin, and
- * ranked breakdowns. Only recorded events are shown; an empty store says so.
+ * with comparison, headline numbers, a daily trend (with the previous period)
+ * and its table twin, and ranked breakdowns. Rankings are bars rather than
+ * lines because their categories have no order along an axis. Only recorded
+ * events are shown; an empty store says so.
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
@@ -16,7 +18,7 @@ import useSWR from "swr";
 import { Chart } from "@/components/admin/charts/line-chart";
 import { Stat } from "@/components/admin/stat";
 import { Button, Card, EmptyState, ErrorBanner, Input, PageHeader, Spinner, Switch } from "@/components/admin/ui";
-import { errorMessage } from "@/lib/admin/api";
+import { errorMessage, type PostOut, type ProjectOut } from "@/lib/admin/api";
 import { change, colomboDate, duration, rangeDates, type AnalyticsReport, type Ranked, type RangeKey } from "@/lib/admin/operations";
 
 const RANGES: Array<{ key: RangeKey; label: string }> = [
@@ -43,8 +45,21 @@ const countryName = (code: string) => {
   }
 };
 
-function Breakdown({ title, rows, empty, format = (label: string) => label }: { title: string; rows: Ranked[]; empty: string; format?: (label: string) => string }) {
+/**
+ * A ranked list with proportional bars.
+ *
+ * @param shares - Also show each row's part of the listed total, for splits such
+ * as devices where the proportion is the question.
+ */
+function Breakdown({ title, rows, empty, shares, format = (label: string) => label }: {
+  title: string;
+  rows: Ranked[];
+  empty: string;
+  shares?: boolean;
+  format?: (label: string) => string;
+}) {
   const max = Math.max(1, ...rows.map((row) => row.count));
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
   return (
     <Card title={title}>
       {rows.length === 0 ? (
@@ -55,7 +70,10 @@ function Breakdown({ title, rows, empty, format = (label: string) => label }: { 
             <li key={row.label} className="flex flex-col gap-1">
               <span className="flex items-baseline justify-between gap-3 text-[13px]">
                 <span className="truncate" title={format(row.label)}>{format(row.label)}</span>
-                <span className="flex-none font-medium tabular-nums">{row.count.toLocaleString("en")}</span>
+                <span className="flex-none font-medium tabular-nums">
+                  {row.count.toLocaleString("en")}
+                  {shares && total > 0 ? <span className="ml-1.5 font-normal text-black-a60">{Math.round((row.count / total) * 100)}%</span> : null}
+                </span>
               </span>
               <span aria-hidden className="block h-1.5 rounded-r-[4px] bg-(--admin-series)" style={{ width: `${(row.count / max) * 100}%` }} />
             </li>
@@ -80,9 +98,20 @@ export default function AnalyticsPage() {
     { keepPreviousData: true },
   );
 
+  // Rankings arrive as paths; the owner knows these pages by their titles.
+  const projects = useSWR<ProjectOut[]>("/api/admin/projects");
+  const posts = useSWR<PostOut[]>("/api/admin/posts");
+  const titles = new Map<string, string>([
+    ...(projects.data ?? []).map((project) => [`/work/${project.slug}`, project.title] as const),
+    ...(posts.data ?? []).map((post) => [`/thoughts/${post.slug}`, post.title] as const),
+  ]);
+  const pageName = (path: string) => titles.get(path) ?? path;
+
   const totals = data?.totals;
   const previous = data?.previous ?? undefined;
   const delta = (key: keyof AnalyticsReport["totals"]) => (compare && totals ? change(totals[key], previous?.[key]) : null);
+  const measure = METRICS.find((option) => option.key === metric)!.label;
+  const before = compare ? (data?.previousSeries ?? undefined) : undefined;
 
   return (
     <>
@@ -148,7 +177,8 @@ export default function AnalyticsPage() {
                   key={`${data.start}-${data.end}-${metric}`}
                   data={data.series.map((day) => day[metric])}
                   labels={data.series.map((day) => shortDay(day.day))}
-                  name={METRICS.find((option) => option.key === metric)?.label}
+                  name={measure}
+                  compare={before ? { name: "Previous period", data: before.map((day) => day[metric]), labels: before.map((day) => shortDay(day.day)) } : undefined}
                   color="var(--admin-series)"
                   width={1200}
                   className="mx-auto"
@@ -166,15 +196,21 @@ export default function AnalyticsPage() {
                         {METRICS.map((option) => (
                           <TableHead key={option.key} scope="col" className="py-1.5 text-right font-medium">{option.label}</TableHead>
                         ))}
+                        {before && <TableHead scope="col" className="py-1.5 text-right font-medium">{measure}, previous period</TableHead>}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {data.series.map((day) => (
+                      {data.series.map((day, i) => (
                         <TableRow key={day.day} className="border-t border-black-a10">
                           <TableHead scope="row" className="py-1.5 font-normal">{day.day}</TableHead>
                           {METRICS.map((option) => (
                             <TableCell key={option.key} className="py-1.5 text-right">{day[option.key]}</TableCell>
                           ))}
+                          {before && (
+                            <TableCell className="py-1.5 text-right">
+                              {before[i]?.[metric]} <span className="text-black-a60">({before[i] ? shortDay(before[i].day) : "—"})</span>
+                            </TableCell>
+                          )}
                         </TableRow>
                       ))}
                     </TableBody>
@@ -185,12 +221,12 @@ export default function AnalyticsPage() {
 
             <div className="grid gap-4 m:grid-cols-2 l:grid-cols-3">
               <Breakdown title="Top pages" rows={data.topPages} empty="No page views in this range." />
-              <Breakdown title="Projects" rows={data.projects} empty="No project views." />
-              <Breakdown title="Articles" rows={data.articles} empty="No article views." />
-              <Breakdown title="Traffic sources" rows={data.sources} empty="No visits." />
+              <Breakdown title="Popular projects" rows={data.projects} empty="No project views." format={pageName} />
+              <Breakdown title="Popular articles" rows={data.articles} empty="No article views." format={pageName} />
+              <Breakdown title="Traffic sources" rows={data.sources} empty="No visits." shares />
               <Breakdown title="Referring sites" rows={data.referrers} empty="No referrers recorded." />
               <Breakdown title="Outbound links" rows={data.outbound} empty="No outbound clicks." />
-              <Breakdown title="Devices" rows={data.devices} empty="No visits." />
+              <Breakdown title="Devices" rows={data.devices} empty="No visits." shares />
               <Breakdown title="Browsers" rows={data.browsers} empty="No visits." />
               <Breakdown title="Countries" rows={data.countries} empty="Known only when the host reports it." format={countryName} />
             </div>

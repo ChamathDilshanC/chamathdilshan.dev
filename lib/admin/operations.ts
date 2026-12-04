@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 
 export type Totals = {
@@ -27,6 +27,8 @@ export type AnalyticsReport = {
   totals: Totals;
   previous: Totals | null;
   series: Array<{ day: string; views: number; visitors: number; sessions: number }>;
+  /** The days just before the range; absent without comparison or from an older API. */
+  previousSeries?: AnalyticsReport["series"] | null;
   topPages: Ranked[];
   projects: Ranked[];
   articles: Ranked[];

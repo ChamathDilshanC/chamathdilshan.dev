@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
@@ -25,7 +25,7 @@ export function Stat({ label, value, detail, delta, href }: {
       <span className="text-[12.5px] text-black-a60">{label}</span>
       <span className="font-geist text-[28px] leading-none font-semibold tracking-[-1px]">{typeof value === "number" ? value.toLocaleString("en") : value}</span>
       {delta === undefined || delta === null ? null : (
-        <span className={cn("text-[12px] font-medium", delta > 0 ? "text-emerald-600" : delta < 0 ? "text-red-600" : "text-black-a60")}>
+        <span className={cn("text-[12px] font-medium", delta > 0 ? "text-emerald-700" : delta < 0 ? "text-red-600" : "text-black-a60")}>
           {delta > 0 ? "▲" : delta < 0 ? "▼" : "■"} {Math.abs(delta)}% <span className="font-normal text-black-a60">vs previous</span>
         </span>
       )}
