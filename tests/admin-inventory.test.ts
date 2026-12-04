@@ -4,7 +4,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import { describe, expect, it } from "vitest";
 
@@ -23,6 +23,15 @@ describe("inventory helpers", () => {
     expect(filterAssets(all, { ...none, status: "in-use" })).toHaveLength(1);
     expect(filterAssets(all, { ...none, status: "unregistered" }).map((a) => a.publicId)).toEqual(["a/three"]);
     expect(filterAssets(all, { ...none, query: "/about" }).map((a) => a.publicId)).toEqual(["a/two"]);
+  });
+
+  it("filters by the site that shows a file and finds protected documents", () => {
+    const sited = [asset("old", { site: "classic" }), asset("new", { site: "new" }), asset("doc", { deliveryType: "authenticated", site: "both" }), asset("older-api")];
+    expect(filterAssets(sited, { ...none, site: "classic" }).map((a) => a.publicId)).toEqual(["old"]);
+    expect(filterAssets(sited, { ...none, site: "protected" }).map((a) => a.publicId)).toEqual(["doc"]);
+    // An API without the field reports no live use rather than failing.
+    expect(filterAssets(sited, { ...none, site: "none" }).map((a) => a.publicId)).toEqual(["older-api"]);
+    expect(filterAssets(sited, { ...none, site: "all" })).toHaveLength(4);
   });
 
   it("groups likely duplicates and ignores missing files", () => {

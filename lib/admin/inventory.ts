@@ -6,11 +6,13 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type { MediaOut } from "./api";
 
 export type AssetStatus = "in-use" | "draft" | "history" | "unused" | "missing";
+/** new: v2 sections only; classic: the old site's sections only; both: shared content or both sites; none: no live use. */
+export type AssetSite = "new" | "classic" | "both" | "none";
 
 export type Asset = {
   publicId: string;
@@ -22,12 +24,17 @@ export type Asset = {
   ratio: string | null;
   duration: number | null;
   createdAt: string | null;
+  /** Empty for protected (authenticated) files, whose address is never sent. */
   url: string;
+  /** Older APIs omit it; treat a missing value as "upload". */
+  deliveryType?: "upload" | "authenticated";
   folder: string;
   filename: string;
   namespace: "v2" | "legacy" | "external";
+  site?: AssetSite;
+  tags?: string[];
   mediaId: number | null;
-  usages: Array<{ where: string; label: string; state: "published" | "draft" | "history" }>;
+  usages: Array<{ where: string; label: string; state: "published" | "draft" | "history"; site?: "new" | "classic" | "both" }>;
   pages: string[];
   shared: boolean;
   status: AssetStatus;
@@ -37,7 +44,25 @@ export type Inventory = {
   source: "cloudinary" | "database";
   truncated: boolean;
   generatedAt: string;
-  totals: { count: number; bytes: number; unused: number; unusedBytes: number; unregistered: number; missing: number };
+  totals: {
+    count: number;
+    bytes: number;
+    unused: number;
+    unusedBytes: number;
+    unregistered: number;
+    missing: number;
+    /** Protected experience documents. */
+    protected?: number;
+    /** Files outside portfolio-v2/, uploaded for the old site. */
+    legacy?: number;
+    legacyBytes?: number;
+    /** Legacy files the new site still shows. */
+    legacyNeeded?: number;
+    classicOnly?: number;
+    classicOnlyBytes?: number;
+    /** Estimate of what retiring the old site frees. */
+    recoverableBytes?: number;
+  };
   assets: Asset[];
 };
 
@@ -65,6 +90,13 @@ export const STATUS_LABELS: Record<AssetStatus, string> = {
   history: "History only",
   unused: "No reference",
   missing: "Missing",
+};
+
+export const SITE_LABELS: Record<AssetSite, string> = {
+  new: "New site",
+  classic: "Old site only",
+  both: "Both sites",
+  none: "No live use",
 };
 
 export type SortKey = "newest" | "oldest" | "largest" | "smallest" | "name";
@@ -98,7 +130,16 @@ export function matchesQuery(query: string, ...text: string[]): boolean {
   return !wanted || text.join(" ").toLowerCase().includes(wanted);
 }
 
-export type AssetFilter = { query: string; status: AssetStatus | "all" | "unregistered"; folder: string; kind: Asset["kind"] | "all" };
+export type AssetFilter = {
+  query: string;
+  status: AssetStatus | "all" | "unregistered";
+  folder: string;
+  kind: Asset["kind"] | "all";
+  /** "protected" picks authenticated documents. */
+  site?: AssetSite | "all" | "protected";
+};
+
+const siteOf = (a: Asset): AssetSite => a.site ?? "none";
 
 export function filterAssets(assets: Asset[], filter: AssetFilter): Asset[] {
   return assets.filter(
@@ -106,7 +147,8 @@ export function filterAssets(assets: Asset[], filter: AssetFilter): Asset[] {
       matchesQuery(filter.query, a.publicId, ...a.pages, ...a.usages.map((u) => u.label)) &&
       (filter.status === "all" || (filter.status === "unregistered" ? a.mediaId === null : a.status === filter.status)) &&
       (filter.folder === "all" || a.folder === filter.folder) &&
-      (filter.kind === "all" || a.kind === filter.kind),
+      (filter.kind === "all" || a.kind === filter.kind) &&
+      (!filter.site || filter.site === "all" || (filter.site === "protected" ? a.deliveryType === "authenticated" : siteOf(a) === filter.site)),
   );
 }
 

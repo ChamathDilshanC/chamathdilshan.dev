@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { DownloadIcon, RefreshCwIcon } from "lucide-react";
+import { DownloadIcon, LockIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 import { adminFetch, errorMessage } from "@/lib/admin/api";
@@ -19,6 +19,7 @@ import {
   likelyDuplicates,
   parseManifest,
   PLAN_LIMIT,
+  SITE_LABELS,
   SORT_OPTIONS,
   sortBy,
   STATUS_LABELS,
@@ -50,7 +51,7 @@ function saveJson(name: string, data: unknown) {
 
 export function MediaCleanup() {
   const { data, error, isLoading, isValidating, mutate } = useSWR<Inventory>("/api/admin/media/inventory", { revalidateOnFocus: false });
-  const [filter, setFilter] = useState<AssetFilter>({ query: "", status: "all", folder: "all", kind: "all" });
+  const [filter, setFilter] = useState<AssetFilter>({ query: "", status: "all", folder: "all", kind: "all", site: "all" });
   const [sort, setSort] = useState<SortKey>("largest");
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
   const [shown, setShown] = useState(PAGE);
@@ -95,6 +96,25 @@ export function MediaCleanup() {
         <Stat label="Missing" value={data.totals.missing.toLocaleString("en-US")} detail="Recorded, not on Cloudinary" />
       </div>
 
+      {data.totals.legacy !== undefined && (
+        <section aria-labelledby="migration-heading" className="flex flex-col gap-3">
+          <div>
+            <h2 id="migration-heading" className="font-geist text-[15px] font-semibold">
+              Old site media
+            </h2>
+            <p className="text-[12.5px] text-black-a60">
+              Files outside portfolio-v2 were uploaded for the old site. Files only the old site uses stay protected until it is retired on the API. {data.totals.protected ?? 0} protected document{data.totals.protected === 1 ? "" : "s"} included.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 l:grid-cols-4">
+            <Stat label="Legacy files" value={data.totals.legacy.toLocaleString("en-US")} detail={formatBytes(data.totals.legacyBytes ?? 0)} />
+            <Stat label="Legacy, shown on the new site" value={(data.totals.legacyNeeded ?? 0).toLocaleString("en-US")} detail="Keep, or re-upload as v2" />
+            <Stat label="Old site only" value={(data.totals.classicOnly ?? 0).toLocaleString("en-US")} detail={formatBytes(data.totals.classicOnlyBytes ?? 0)} />
+            <Stat label="Recoverable after launch" value={formatBytes(data.totals.recoverableBytes ?? 0)} detail="Estimate; each file is checked again" />
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         <Input type="search" aria-label="Search the inventory" placeholder="Search name, page or use" className="max-w-70" value={filter.query} onChange={(e) => change({ query: e.target.value })} />
         <Select
@@ -105,6 +125,13 @@ export function MediaCleanup() {
           className="max-w-50"
         />
         <Select label="Folder" value={filter.folder} onChange={(folder) => change({ folder })} options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value || "root" }))]} className="max-w-70" />
+        <Select
+          label="Site"
+          value={filter.site ?? "all"}
+          onChange={(site) => change({ site: site as AssetFilter["site"] })}
+          options={[{ value: "all", label: "Any site" }, ...Object.entries(SITE_LABELS).map(([value, label]) => ({ value, label })), { value: "protected", label: "Protected documents" }]}
+          className="max-w-44"
+        />
         <Select label="File type" value={filter.kind} onChange={(kind) => change({ kind: kind as AssetFilter["kind"] })} options={[{ value: "all", label: "Any type" }, { value: "image", label: "Images" }, { value: "video", label: "Videos" }, { value: "raw", label: "Other files" }]} className="max-w-40" />
         <Select label="Sort order" value={sort} onChange={(value) => setSort(value as SortKey)} options={SORT_OPTIONS} className="max-w-44" />
         <Checkbox checked={duplicatesOnly} onChange={setDuplicatesOnly} className="text-[12.5px]">
@@ -167,9 +194,13 @@ function AssetRow({ asset, checked, onToggle, duplicate }: { asset: Asset; check
     <li className="flex items-start gap-3 px-4 py-3">
       <Checkbox checked={checked} onChange={onToggle} label={`Select ${asset.publicId}`} />
       <div className="min-w-0 flex-1">
-        <a href={asset.url} target="_blank" rel="noreferrer" className="block truncate text-[13px] font-medium hover:underline">
-          {asset.publicId}
-        </a>
+        {asset.url ? (
+          <a href={asset.url} target="_blank" rel="noreferrer" className="block truncate text-[13px] font-medium hover:underline">
+            {asset.publicId}
+          </a>
+        ) : (
+          <span className="block truncate text-[13px] font-medium">{asset.publicId}</span>
+        )}
         <p className="text-[12px] text-black-a60">{facts.filter(Boolean).join(" · ")}</p>
         {asset.usages.length > 0 && (
           <details className="text-[12px] text-black-a60">
@@ -179,13 +210,23 @@ function AssetRow({ asset, checked, onToggle, duplicate }: { asset: Asset; check
             </summary>
             <ul className="mt-1 list-disc pl-5">
               {asset.usages.map((u) => (
-                <li key={`${u.where}-${u.state}`}>{u.label}</li>
+                <li key={`${u.where}-${u.state}`}>
+                  {u.label}
+                  {u.site === "classic" ? " · old site" : u.site === "new" ? " · new site" : ""}
+                </li>
               ))}
             </ul>
           </details>
         )}
       </div>
       <div className="flex flex-none flex-wrap justify-end gap-1">
+        {asset.deliveryType === "authenticated" && (
+          <Badge>
+            <LockIcon aria-hidden className="mr-1 inline size-3" />
+            Protected
+          </Badge>
+        )}
+        {asset.site === "classic" && <Badge>Old site only</Badge>}
         {asset.shared && <Badge>Shared</Badge>}
         {duplicate && <Badge tone="warning">Duplicate?</Badge>}
         {asset.namespace !== "v2" && <Badge>{asset.namespace === "legacy" ? "Legacy" : "External"}</Badge>}
@@ -256,7 +297,7 @@ function Cleanup({ assets, disabled, onDone }: { assets: Asset[]; disabled: bool
     <Card title="Clean up selected files">
       <div className="flex flex-col gap-4 text-[13px] leading-[1.55]">
         <p className="text-black-a60">
-          Deletion is permanent. Files used by live pages, drafts or other applications, protected prefixes and uploads from the last day are always refused.
+          Deletion is permanent. Files used by live pages, drafts or other applications, protected prefixes and uploads from the last day are always refused. Files only the old site uses are refused until it is retired on the API.
         </p>
         <Checkbox checked={includeHistory} onChange={(checked) => { setIncludeHistory(checked); setPlan(null); }}>
           Also allow files that only earlier section versions use (restoring those versions would lose the image)
