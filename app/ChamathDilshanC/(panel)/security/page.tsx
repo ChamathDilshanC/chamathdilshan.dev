@@ -6,11 +6,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconLogout } from "@tabler/icons-react";
+import { LogOutIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { ActivityList } from "@/components/admin/activity";
@@ -44,7 +44,7 @@ export default function SecurityPage() {
         <Card
           title="This session"
           actions={
-            <Button icon={<IconLogout className="size-4" />} onClick={() => void signOut()}>
+            <Button icon={<LogOutIcon className="size-4" />} onClick={() => void signOut()}>
               Sign out
             </Button>
           }

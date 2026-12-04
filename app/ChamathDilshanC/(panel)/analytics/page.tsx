@@ -6,10 +6,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/shadcn/table";
 import { useState } from "react";
 import useSWR from "swr";
 import { Chart } from "@/components/admin/charts/line-chart";
@@ -158,26 +159,26 @@ export default function AnalyticsPage() {
               <details>
                 <summary className="cursor-pointer text-[13px] font-medium">Show as a table</summary>
                 <div className="mt-3 max-h-72 overflow-auto">
-                  <table className="w-full text-left text-[13px] tabular-nums">
-                    <thead className="text-black-a60">
-                      <tr>
-                        <th scope="col" className="py-1.5 font-medium">Day</th>
+                  <Table className="w-full text-left text-[13px] tabular-nums">
+                    <TableHeader className="text-black-a60">
+                      <TableRow>
+                        <TableHead scope="col" className="py-1.5 font-medium">Day</TableHead>
                         {METRICS.map((option) => (
-                          <th key={option.key} scope="col" className="py-1.5 text-right font-medium">{option.label}</th>
+                          <TableHead key={option.key} scope="col" className="py-1.5 text-right font-medium">{option.label}</TableHead>
                         ))}
-                      </tr>
-                    </thead>
-                    <tbody>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {data.series.map((day) => (
-                        <tr key={day.day} className="border-t border-black-a10">
-                          <th scope="row" className="py-1.5 font-normal">{day.day}</th>
+                        <TableRow key={day.day} className="border-t border-black-a10">
+                          <TableHead scope="row" className="py-1.5 font-normal">{day.day}</TableHead>
                           {METRICS.map((option) => (
-                            <td key={option.key} className="py-1.5 text-right">{day[option.key]}</td>
+                            <TableCell key={option.key} className="py-1.5 text-right">{day[option.key]}</TableCell>
                           ))}
-                        </tr>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </details>
             </Card>

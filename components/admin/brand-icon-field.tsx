@@ -1,15 +1,19 @@
-"use client";
-
 /**
- * Brand icon picker backed by theSVG (https://thesvg.org).
+ * @file brand-icon-field.tsx
+ * @description Brand icon picker backed by theSVG (https://thesvg.org).
  *
  * The catalog manifest is fetched once (about 260 KB gzipped, cached for the
  * session) and searched in memory, as theSVG's docs recommend; there is no
  * search API. Picking an icon stores its CDN URL, so the site renders it by
  * slug without bundling anything. Any other image URL can still be pasted.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-05
  */
+"use client";
 
-import { IconExternalLink, IconSearch, IconX } from "@tabler/icons-react";
+import { ExternalLinkIcon, SearchIcon, XIcon } from "lucide-react";
 import Image from "next/image";
 import { useDeferredValue, useId, useMemo, useState } from "react";
 import useSWRImmutable from "swr/immutable";
@@ -132,7 +136,7 @@ export function BrandIconField({
         )}
 
         <div className="relative">
-          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-black-a60" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-black-a60" />
           <Input
             id={id}
             type="search"
@@ -149,7 +153,7 @@ export function BrandIconField({
               onClick={() => setTyped("")}
               className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-[3px] p-0.5 text-black-a60 hover:bg-black-a10 hover:text-black-token"
             >
-              <IconX className="size-3.5" />
+              <XIcon className="size-3.5" />
             </button>
           )}
         </div>
@@ -197,7 +201,7 @@ export function BrandIconField({
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-black-a60">
           <a href={THESVG} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-black-token">
             Icons by theSVG
-            <IconExternalLink className="size-3" />
+            <ExternalLinkIcon className="size-3" />
           </a>
           <button type="button" onClick={() => setPasting((open) => !open)} className="cursor-pointer underline-offset-2 hover:text-black-token hover:underline">
             {pasting ? "Hide image URL" : "Use another image URL"}

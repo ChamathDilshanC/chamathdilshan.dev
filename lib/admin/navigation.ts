@@ -5,88 +5,88 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import {
-  IconActivity,
-  IconArticle,
-  IconBriefcase,
-  IconChartLine,
-  IconFiles,
-  IconHistory,
-  IconLayoutDashboard,
-  IconLayoutGrid,
-  IconNavigation,
-  IconPalette,
-  IconPhoto,
-  IconMessageCircle,
-  IconPlugConnected,
-  IconQuote,
-  IconSchool,
-  IconSearch,
-  IconSettings,
-  IconShieldLock,
-  IconSparkles,
-  IconStack2,
-  IconTimeline,
-} from "@tabler/icons-react";
+  ActivityIcon,
+  BriefcaseIcon,
+  ChartLineIcon,
+  FilesIcon,
+  GraduationCapIcon,
+  HistoryIcon,
+  ImageIcon,
+  LayersIcon,
+  LayoutDashboardIcon,
+  LayoutGridIcon,
+  MessageCircleIcon,
+  MilestoneIcon,
+  NavigationIcon,
+  NewspaperIcon,
+  PaletteIcon,
+  PlugIcon,
+  QuoteIcon,
+  SearchIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { humanize } from "@/lib/admin/schema";
 
 export const ADMIN = "/ChamathDilshanC";
 
-export type NavEntry = { href: string; label: string; icon: typeof IconPhoto; keywords?: string };
+export type NavEntry = { href: string; label: string; icon: typeof ImageIcon; keywords?: string };
 
 export const NAV_GROUPS: Array<{ title: string; items: NavEntry[] }> = [
   {
     title: "Overview",
     items: [
-      { href: `${ADMIN}/dashboard`, label: "Overview", icon: IconLayoutDashboard, keywords: "dashboard home status" },
-      { href: `${ADMIN}/analytics`, label: "Analytics", icon: IconChartLine, keywords: "visitors views traffic statistics" },
+      { href: `${ADMIN}/dashboard`, label: "Overview", icon: LayoutDashboardIcon, keywords: "dashboard home status" },
+      { href: `${ADMIN}/analytics`, label: "Analytics", icon: ChartLineIcon, keywords: "visitors views traffic statistics" },
     ],
   },
   {
     title: "Content",
     items: [
-      { href: `${ADMIN}/pages`, label: "Pages", icon: IconFiles },
-      { href: `${ADMIN}/sections`, label: "Sections", icon: IconLayoutGrid },
-      { href: `${ADMIN}/projects`, label: "Projects", icon: IconBriefcase, keywords: "work case studies" },
-      { href: `${ADMIN}/projects/studio`, label: "GitHub AI Studio", icon: IconSparkles, keywords: "gemini groq openrouter import" },
-      { href: `${ADMIN}/blog`, label: "Thoughts & articles", icon: IconArticle, keywords: "journal blog posts" },
+      { href: `${ADMIN}/pages`, label: "Pages", icon: FilesIcon },
+      { href: `${ADMIN}/sections`, label: "Sections", icon: LayoutGridIcon },
+      { href: `${ADMIN}/projects`, label: "Projects", icon: BriefcaseIcon, keywords: "work case studies" },
+      { href: `${ADMIN}/projects/studio`, label: "GitHub AI Studio", icon: SparklesIcon, keywords: "gemini groq openrouter import" },
+      { href: `${ADMIN}/blog`, label: "Thoughts & articles", icon: NewspaperIcon, keywords: "journal blog posts" },
     ],
   },
   {
     title: "Profile",
     items: [
-      { href: `${ADMIN}/experience`, label: "Experience", icon: IconTimeline },
-      { href: `${ADMIN}/skills`, label: "Skills & technologies", icon: IconStack2 },
-      { href: `${ADMIN}/sections/v2.home.testimonials`, label: "Testimonials", icon: IconQuote, keywords: "quotes recommendations" },
-      { href: `${ADMIN}/sections/v2.chat`, label: "AI assistant", icon: IconMessageCircle, keywords: "chat chatbot visibility" },
-      { href: `${ADMIN}/sections/v2.about`, label: "Education & recognition", icon: IconSchool, keywords: "awards certifications videos about" },
+      { href: `${ADMIN}/experience`, label: "Experience", icon: MilestoneIcon },
+      { href: `${ADMIN}/skills`, label: "Skills & technologies", icon: LayersIcon },
+      { href: `${ADMIN}/sections/v2.home.testimonials`, label: "Testimonials", icon: QuoteIcon, keywords: "quotes recommendations" },
+      { href: `${ADMIN}/sections/v2.chat`, label: "AI assistant", icon: MessageCircleIcon, keywords: "chat chatbot visibility" },
+      { href: `${ADMIN}/sections/v2.about`, label: "Education & recognition", icon: GraduationCapIcon, keywords: "awards certifications videos about" },
     ],
   },
   {
     title: "Design",
     items: [
-      { href: `${ADMIN}/media`, label: "Media library", icon: IconPhoto, keywords: "images videos cloudinary cleanup" },
-      { href: `${ADMIN}/sections/v2.profile`, label: "Branding & appearance", icon: IconPalette, keywords: "logo signature portraits name" },
-      { href: `${ADMIN}/sections/v2.seo`, label: "SEO", icon: IconSearch, keywords: "titles descriptions social image" },
-      { href: `${ADMIN}/sections/v2.navigation`, label: "Navigation & social links", icon: IconNavigation, keywords: "menu header footer" },
+      { href: `${ADMIN}/media`, label: "Media library", icon: ImageIcon, keywords: "images videos cloudinary cleanup" },
+      { href: `${ADMIN}/sections/v2.profile`, label: "Branding & appearance", icon: PaletteIcon, keywords: "logo signature portraits name" },
+      { href: `${ADMIN}/sections/v2.seo`, label: "SEO", icon: SearchIcon, keywords: "titles descriptions social image" },
+      { href: `${ADMIN}/sections/v2.navigation`, label: "Navigation & social links", icon: NavigationIcon, keywords: "menu header footer" },
     ],
   },
   {
     title: "System",
     items: [
-      { href: `${ADMIN}/sections/site`, label: "Site settings", icon: IconSettings, keywords: "availability current site" },
-      { href: `${ADMIN}/integrations`, label: "Integrations", icon: IconPlugConnected, keywords: "health api database cloudinary github" },
-      { href: `${ADMIN}/audit-logs`, label: "Activity logs", icon: IconHistory, keywords: "audit" },
-      { href: `${ADMIN}/security`, label: "Security", icon: IconShieldLock, keywords: "session sign in" },
+      { href: `${ADMIN}/sections/site`, label: "Site settings", icon: SettingsIcon, keywords: "availability current site" },
+      { href: `${ADMIN}/integrations`, label: "Integrations", icon: PlugIcon, keywords: "health api database cloudinary github" },
+      { href: `${ADMIN}/audit-logs`, label: "Activity logs", icon: HistoryIcon, keywords: "audit" },
+      { href: `${ADMIN}/security`, label: "Security", icon: ShieldCheckIcon, keywords: "session sign in" },
     ],
   },
 ];
 
 export const ADMIN_NAV: NavEntry[] = NAV_GROUPS.flatMap((group) => group.items);
 
-export const ACTIVITY_ICON = IconActivity;
+export const ACTIVITY_ICON = ActivityIcon;
 
 /**
  * @param pathname - The current admin path.

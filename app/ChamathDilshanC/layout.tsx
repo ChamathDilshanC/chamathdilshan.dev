@@ -13,9 +13,10 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import { Geist } from "next/font/google";
+import { FontScope } from "@/components/admin/font-scope";
 import { Toaster } from "@/components/layout/toaster";
 import "@/styles/admin.css";
 
@@ -33,6 +34,7 @@ export const metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`admin-shell ${geist.variable} min-h-svh bg-neutral-50 font-inter text-black-token antialiased`}>
+      <FontScope className={geist.variable} />
       <Toaster />
       {children}
     </div>

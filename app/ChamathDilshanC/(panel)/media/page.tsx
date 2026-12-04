@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconLayoutGrid, IconList, IconRefresh } from "@tabler/icons-react";
+import { LayoutGridIcon, ListIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 import { Dropzone, MediaGrid, MediaThumb, mediaFolder, useMedia } from "@/components/admin/media";
@@ -56,10 +56,10 @@ function Library() {
         <Select label="Sort order" value={sort} onChange={(v) => setSort(v as SortKey)} options={SORT_OPTIONS} className="max-w-44" />
         <div className="ml-auto flex gap-1">
           <IconButton label="Grid view" aria-pressed={view === "grid"} className={cn(view === "grid" && "bg-black-a10")} onClick={() => setView("grid")}>
-            <IconLayoutGrid className="size-4" />
+            <LayoutGridIcon className="size-4" />
           </IconButton>
           <IconButton label="List view" aria-pressed={view === "list"} className={cn(view === "list" && "bg-black-a10")} onClick={() => setView("list")}>
-            <IconList className="size-4" />
+            <ListIcon className="size-4" />
           </IconButton>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function MediaPage() {
         title="Media"
         description="Images and videos on Cloudinary. They are resized, compressed and converted when the site shows them; originals are kept."
         actions={
-          <Button loading={organizing} icon={<IconRefresh className="size-4" />} onClick={() => void organize()}>
+          <Button loading={organizing} icon={<RefreshCwIcon className="size-4" />} onClick={() => void organize()}>
             Organize folders
           </Button>
         }

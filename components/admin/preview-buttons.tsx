@@ -5,18 +5,18 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconDeviceDesktop, IconDeviceMobile, IconDeviceTablet } from "@tabler/icons-react";
+import { MonitorIcon, SmartphoneIcon, TabletIcon } from "lucide-react";
 import { useState } from "react";
 import { adminFetch, errorMessage } from "@/lib/admin/api";
 import { PREVIEW_DEVICES, type PreviewDevice } from "@/lib/admin/sections";
 import { toast } from "@/lib/toast";
 import { Button } from "./ui";
 
-const ICONS = { desktop: IconDeviceDesktop, tablet: IconDeviceTablet, phone: IconDeviceMobile };
+const ICONS = { desktop: MonitorIcon, tablet: TabletIcon, phone: SmartphoneIcon };
 
 function post(target: string, fields: Record<string, string>) {
   const form = document.createElement("form");

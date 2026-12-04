@@ -1,71 +1,76 @@
 /**
  * @file ui.tsx
  * @description The admin's shared controls: buttons, fields, cards, badges,
- * dialogs and formatting helpers.
+ * dialogs and formatting helpers. They keep one small API for the panel and
+ * draw with the shadcn/ui primitives in components/admin/shadcn.
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconLoader2, IconX } from "@tabler/icons-react";
+import { CircleAlertIcon, InfoIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import Link from "next/link";
+import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { Alert, AlertDescription } from "@/components/admin/shadcn/alert";
 import {
-  cloneElement,
-  forwardRef,
-  isValidElement,
-  useEffect,
-  useId,
-  useRef,
-  type ButtonHTMLAttributes,
-  type InputHTMLAttributes,
-  type ReactElement,
-  type ReactNode,
-  type TextareaHTMLAttributes,
-} from "react";
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from "@/components/admin/shadcn/alert-dialog";
+import { Badge as BadgeBase } from "@/components/admin/shadcn/badge";
+import { Button as ButtonBase } from "@/components/admin/shadcn/button";
+import { Card as CardBase, CardContent } from "@/components/admin/shadcn/card";
+import { Checkbox as CheckboxBase } from "@/components/admin/shadcn/checkbox";
+import { Dialog as DialogRoot, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/admin/shadcn/dialog";
+import { Input as InputBase } from "@/components/admin/shadcn/input";
+import { Label } from "@/components/admin/shadcn/label";
+import { NativeSelect, NativeSelectOption } from "@/components/admin/shadcn/native-select";
+import { Skeleton } from "@/components/admin/shadcn/skeleton";
+import { Switch as SwitchBase } from "@/components/admin/shadcn/switch";
+import { Textarea as TextareaBase } from "@/components/admin/shadcn/textarea";
 import { cn } from "@/lib/utils";
 
 /* --- buttons -------------------------------------------------------------- */
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
-const variants: Record<Variant, string> = {
-  primary: "bg-black-token text-white-token hover:bg-neutral-900/85 disabled:bg-black-a60",
-  secondary: "bg-white-token text-black-token ring-1 ring-black-a10 ring-inset hover:bg-neutral-50",
-  ghost: "text-black-a60 hover:bg-black-a10/50 hover:text-black-token",
-  danger: "bg-white-token text-red-600 ring-1 ring-red-200 ring-inset hover:bg-red-50",
+const BASE: Record<Variant, "default" | "outline" | "ghost"> = { primary: "default", secondary: "outline", ghost: "ghost", danger: "outline" };
+
+const tones: Record<Variant, string> = {
+  primary: "",
+  secondary: "bg-card shadow-none",
+  ghost: "text-muted-foreground hover:text-foreground",
+  danger: "border-red-200 bg-card text-red-600 shadow-none hover:bg-red-50 hover:text-red-600",
 };
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+const buttonClass = (variant: Variant, size: "sm" | "md", className?: string) =>
+  cn(
+    "cursor-pointer gap-1.5 rounded-[7px] font-medium tracking-[-0.2px] disabled:opacity-60",
+    size === "sm" ? "h-8 px-2.5 text-[12.5px] has-[>svg]:px-2.5" : "h-9.5 px-3.5 text-[13.5px] has-[>svg]:px-3.5",
+    tones[variant],
+    className,
+  );
+
+type ButtonProps = Omit<ComponentProps<"button">, "size"> & {
   variant?: Variant;
   size?: "sm" | "md";
   loading?: boolean;
   icon?: ReactNode;
 };
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "secondary", size = "md", loading, icon, className, children, disabled, type = "button", ...rest },
-  ref,
-) {
+export function Button({ variant = "secondary", size = "md", loading, icon, className, children, disabled, type = "button", ...rest }: ButtonProps) {
   return (
-    <button
-      ref={ref}
-      type={type}
-      disabled={disabled || loading}
-      className={cn(
-        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[6px] font-inter font-medium tracking-[-0.2px] whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-        size === "sm" ? "h-8 px-2.5 text-[12.5px]" : "h-9.5 px-3.5 text-[13.5px]",
-        variants[variant],
-        className,
-      )}
-      {...rest}
-    >
-      {loading ? <IconLoader2 className="size-4 animate-spin" /> : icon}
+    <ButtonBase type={type} variant={BASE[variant]} disabled={disabled || loading} className={buttonClass(variant, size, className)} {...rest}>
+      {loading ? <LoaderCircleIcon className="size-4 animate-spin" aria-hidden /> : icon}
       {children}
-    </button>
+    </ButtonBase>
   );
-});
+}
 
 export function ButtonLink({
   href,
@@ -82,67 +87,57 @@ export function ButtonLink({
   className?: string;
   external?: boolean;
 }) {
-  const classes = cn(
-    "inline-flex h-9.5 items-center justify-center gap-1.5 rounded-[6px] px-3.5 font-inter text-[13.5px] font-medium tracking-[-0.2px] whitespace-nowrap transition-colors",
-    variants[variant],
-    className,
-  );
-  if (external)
-    return (
-      <a href={href} target="_blank" rel="noreferrer" className={classes}>
-        {icon}
-        {children}
-      </a>
-    );
   return (
-    <Link href={href} className={classes}>
-      {icon}
-      {children}
-    </Link>
+    <ButtonBase asChild variant={BASE[variant]} className={buttonClass(variant, "md", className)}>
+      {external ? (
+        <a href={href} target="_blank" rel="noreferrer">
+          {icon}
+          {children}
+        </a>
+      ) : (
+        <Link href={href}>
+          {icon}
+          {children}
+        </Link>
+      )}
+    </ButtonBase>
   );
 }
 
-export function IconButton({
-  label,
-  children,
-  className,
-  ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+const iconButtonClass = "size-8 flex-none cursor-pointer rounded-[7px] text-muted-foreground hover:text-foreground disabled:opacity-40";
+
+export function IconButton({ label, children, className, type = "button", ...rest }: ComponentProps<"button"> & { label: string }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      className={cn(
-        "inline-flex size-8 flex-none cursor-pointer items-center justify-center rounded-[6px] text-black-a60 transition-colors hover:bg-black-a10/60 hover:text-black-token disabled:cursor-not-allowed disabled:opacity-40",
-        className,
-      )}
-      {...rest}
-    >
+    <ButtonBase type={type} variant="ghost" size="icon-sm" aria-label={label} title={label} className={cn(iconButtonClass, className)} {...rest}>
       {children}
-    </button>
+    </ButtonBase>
+  );
+}
+
+/** An icon-only link that looks like `IconButton`. */
+export function IconLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+  return (
+    <ButtonBase asChild variant="ghost" size="icon-sm" className={iconButtonClass}>
+      <Link href={href} aria-label={label} title={label}>
+        {children}
+      </Link>
+    </ButtonBase>
   );
 }
 
 /* --- inputs --------------------------------------------------------------- */
 
-const control =
-  "w-full rounded-[6px] bg-white-token px-3 font-inter text-[13.5px] text-black-token ring-1 ring-black-a10 ring-inset outline-none transition-shadow placeholder:text-black-a60 focus:ring-2 focus:ring-black-token aria-[invalid=true]:ring-red-400";
+const control = "rounded-[7px] bg-card px-3 text-[13.5px] shadow-none md:text-[13.5px] dark:bg-card";
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
-  { className, ...rest },
-  ref,
-) {
-  return <input ref={ref} className={cn(control, "h-9.5", className)} {...rest} />;
-});
+export function Input({ className, ...rest }: ComponentProps<"input">) {
+  return <InputBase className={cn(control, "h-9.5", className)} {...rest} />;
+}
 
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
-  { className, rows = 4, ...rest },
-  ref,
-) {
-  return <textarea ref={ref} rows={rows} className={cn(control, "min-h-20 resize-y py-2 leading-[1.5]", className)} {...rest} />;
-});
+export function Textarea({ className, rows = 4, ...rest }: ComponentProps<"textarea">) {
+  return <TextareaBase rows={rows} className={cn(control, "field-sizing-fixed min-h-20 resize-y py-2 leading-[1.5]", className)} {...rest} />;
+}
 
+/** The platform's own select: fast with long lists and native on phones. */
 export function Select({
   value,
   onChange,
@@ -157,25 +152,27 @@ export function Select({
   /** Accessible name when no visible label points at the control. */
   label?: string;
   options: Array<{ value: string; label: string }>;
+  /** Applied to the wrapper, so width utilities work. */
   className?: string;
   id?: string;
   invalid?: boolean;
 }) {
   return (
-    <select
+    <NativeSelect
       id={id}
       value={value}
       aria-label={label}
       aria-invalid={invalid || undefined}
       onChange={(e) => onChange(e.target.value)}
-      className={cn(control, "h-9.5 cursor-pointer pr-8", className)}
+      wrapperClassName={className}
+      className={cn(control, "h-9.5 cursor-pointer pr-9")}
     >
       {options.map((option) => (
-        <option key={option.value} value={option.value}>
+        <NativeSelectOption key={option.value} value={option.value}>
           {option.label}
-        </option>
+        </NativeSelectOption>
       ))}
-    </select>
+    </NativeSelect>
   );
 }
 
@@ -195,24 +192,52 @@ export function Switch({
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
-    <label htmlFor={inputId} className="flex cursor-pointer items-start gap-3">
-      <span className="relative mt-0.5 inline-flex flex-none">
-        <input
-          id={inputId}
-          type="checkbox"
-          role="switch"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          className="peer sr-only"
-        />
-        <span className="h-5 w-9 rounded-full bg-black-a16 transition-colors peer-checked:bg-black-token peer-focus-visible:ring-2 peer-focus-visible:ring-black-token peer-focus-visible:ring-offset-2" />
-        <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-white-token shadow-sm transition-transform peer-checked:translate-x-4" />
-      </span>
+    <div className="flex items-start gap-3">
+      <SwitchBase
+        id={inputId}
+        checked={checked}
+        onCheckedChange={onChange}
+        aria-describedby={description ? `${inputId}-hint` : undefined}
+        className="mt-px cursor-pointer data-[size=default]:h-5 data-[size=default]:w-9"
+      />
       <span className="flex flex-col gap-0.5">
-        <span className="text-[13.5px] font-medium text-black-token">{label}</span>
-        {description && <span className="text-[12.5px] leading-[1.45] text-black-a60">{description}</span>}
+        <label htmlFor={inputId} className="cursor-pointer text-[13.5px] font-medium">
+          {label}
+        </label>
+        {description && (
+          <span id={`${inputId}-hint`} className="text-[12.5px] leading-[1.45] text-muted-foreground">
+            {description}
+          </span>
+        )}
       </span>
-    </label>
+    </div>
+  );
+}
+
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+  children,
+  className,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  /** Accessible name for a box with no visible text. */
+  label?: string;
+  children?: ReactNode;
+  className?: string;
+}) {
+  const id = useId();
+  return (
+    <span className={cn("flex items-start gap-2", className)}>
+      <CheckboxBase id={id} checked={checked} aria-label={label} onCheckedChange={(next) => onChange(next === true)} className="mt-0.5 cursor-pointer bg-card" />
+      {children ? (
+        <label htmlFor={id} className="min-w-0 cursor-pointer">
+          {children}
+        </label>
+      ) : null}
+    </span>
   );
 }
 
@@ -240,9 +265,9 @@ export function Field({
   return (
     <div className="flex w-full min-w-0 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={target} className="text-[12.5px] font-medium tracking-[-0.1px] text-black-token">
+        <Label htmlFor={target} className="text-[12.5px] leading-[1.35] tracking-[-0.1px]">
           {label}
-        </label>
+        </Label>
         {aside}
       </div>
       {lone ? cloneElement(children as ReactElement<{ id?: string }>, { id: auto }) : children}
@@ -251,7 +276,7 @@ export function Field({
           {error}
         </p>
       ) : (
-        description && <p className="text-[12px] leading-[1.45] text-black-a60">{description}</p>
+        description && <p className="text-[12px] leading-[1.45] text-muted-foreground">{description}</p>
       )}
     </div>
   );
@@ -265,18 +290,18 @@ export function Card({ title, description, actions, children, className }: {
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-[8px] bg-white-token ring-1 ring-black-a10", className)}>
+    <CardBase className={cn("gap-0 rounded-[10px] py-0 shadow-none", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-black-a10 px-5 py-4">
+        <header className={cn("flex flex-wrap justify-between gap-3 border-b px-5 py-4", description ? "items-start" : "items-center")}>
           <div className="flex min-w-0 flex-col gap-0.5">
-            {title && <h2 className="font-geist text-[15px] font-semibold tracking-[-0.3px] text-black-token">{title}</h2>}
-            {description && <p className="text-[12.5px] leading-[1.45] text-black-a60">{description}</p>}
+            {title && <h2 className="font-geist text-[15px] font-semibold tracking-[-0.3px]">{title}</h2>}
+            {description && <p className="text-[12.5px] leading-[1.45] text-muted-foreground">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className="flex flex-col gap-5 p-5">{children}</div>
-    </section>
+      <CardContent className="flex flex-col gap-5 p-5">{children}</CardContent>
+    </CardBase>
   );
 }
 
@@ -294,14 +319,14 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3">
       {back && (
-        <Link href={back.href} className="w-fit text-[12.5px] text-black-a60 transition-colors hover:text-black-token">
+        <Link href={back.href} className="w-fit text-[12.5px] text-muted-foreground transition-colors hover:text-foreground">
           ← {back.label}
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-geist text-[26px] leading-[1.15] font-semibold tracking-[-0.9px] text-black-token">{title}</h1>
-          {description && <p className="max-w-150 text-[13.5px] leading-[1.5] text-black-a60">{description}</p>}
+          <h1 className="font-geist text-[26px] leading-[1.15] font-semibold tracking-[-0.9px]">{title}</h1>
+          {description && <p className="max-w-150 text-[13.5px] leading-[1.5] text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -310,33 +335,39 @@ export function PageHeader({
 }
 
 export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "success" | "warning" | "dark"; children: ReactNode }) {
-  const tones = {
-    neutral: "bg-black-a10/60 text-black-a60",
-    success: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 ring-inset",
-    warning: "bg-amber-50 text-amber-800 ring-1 ring-amber-200 ring-inset",
-    dark: "bg-black-token text-white-token",
+  const styles = {
+    neutral: "bg-secondary text-muted-foreground",
+    success: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    warning: "border-amber-200 bg-amber-50 text-amber-800",
+    dark: "bg-primary text-primary-foreground",
   };
   return (
-    <span className={cn("inline-flex h-5.5 items-center rounded-full px-2 text-[11.5px] font-medium whitespace-nowrap", tones[tone])}>
+    <BadgeBase variant="secondary" className={cn("h-5.5 text-[11.5px]", styles[tone])}>
       {children}
-    </span>
+    </BadgeBase>
   );
 }
 
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center gap-2 py-10 text-[13px] text-black-a60">
-      <IconLoader2 className="size-4 animate-spin" />
-      {label}…
+    <div role="status" className="flex flex-col gap-3 py-8">
+      <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
+        <LoaderCircleIcon className="size-4 animate-spin" aria-hidden />
+        {label}…
+      </span>
+      <span aria-hidden className="flex max-w-120 flex-col gap-2">
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-3 w-2/3" />
+      </span>
     </div>
   );
 }
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-[8px] border border-dashed border-black-a16 px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-[10px] border border-dashed border-input px-6 py-14 text-center">
       <p className="font-geist text-[15px] font-semibold tracking-[-0.3px]">{title}</p>
-      {description && <p className="max-w-90 text-[13px] leading-[1.5] text-black-a60">{description}</p>}
+      {description && <p className="max-w-90 text-[13px] leading-[1.5] text-muted-foreground">{description}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
   );
@@ -344,23 +375,34 @@ export function EmptyState({ title, description, action }: { title: string; desc
 
 export function ErrorBanner({ children }: { children: ReactNode }) {
   return (
-    <div role="alert" className="rounded-[6px] bg-red-50 px-4 py-3 text-[13px] leading-[1.5] text-red-700 ring-1 ring-red-200 ring-inset">
-      {children}
-    </div>
+    <Alert className="border-red-200 bg-red-50 text-red-700">
+      <CircleAlertIcon aria-hidden />
+      <AlertDescription className="block text-[13px] leading-[1.5] text-red-700">{children}</AlertDescription>
+    </Alert>
   );
 }
 
 export function Notice({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[6px] bg-amber-50 px-4 py-3 text-[13px] leading-[1.5] text-amber-900 ring-1 ring-amber-200 ring-inset">
-      {children}
-    </div>
+    <Alert role="note" className="border-amber-200 bg-amber-50 text-amber-900">
+      <InfoIcon aria-hidden />
+      <AlertDescription className="block text-[13px] leading-[1.5] text-amber-900">{children}</AlertDescription>
+    </Alert>
   );
 }
 
 /* --- dialog --------------------------------------------------------------- */
 
-/** Native <dialog>: focus trapping, Escape and the top layer for free. */
+/** A toast is not "outside" the dialog: dismissing one must not close it. */
+const keepForToasts = (event: { target: EventTarget | null; preventDefault: () => void }) => {
+  if (event.target instanceof Element && event.target.closest("[data-sonner-toaster]")) event.preventDefault();
+};
+
+const WIDTHS = { sm: "sm:max-w-110", md: "sm:max-w-160", lg: "sm:max-w-230", xl: "sm:max-w-300" };
+
+const surface = "flex max-h-[calc(100svh-32px)] flex-col gap-0 overflow-hidden rounded-[12px] p-0 shadow-2xl";
+
+/** A modal with a fixed header and footer around a scrolling body. */
 export function Dialog({
   open,
   onClose,
@@ -376,52 +418,31 @@ export function Dialog({
   description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: keyof typeof WIDTHS;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const id = useId();
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  const widths = { sm: "max-w-110", md: "max-w-160", lg: "max-w-230", xl: "max-w-300" };
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={open ? `${id}-title` : undefined}
-      aria-describedby={open && description ? `${id}-description` : undefined}
-      onClose={onClose}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
-      className={cn(
-        "m-auto max-h-[calc(100svh-32px)] w-[calc(100vw-32px)] overflow-hidden rounded-[10px] bg-white-token p-0 text-black-token shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-[2px]",
-        widths[size],
-      )}
-    >
-      {open && (
-        <div className="flex max-h-[calc(100svh-32px)] flex-col">
-          <header className="flex items-start justify-between gap-4 border-b border-black-a10 px-5 py-4">
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <h2 id={`${id}-title`} className="font-geist text-[16px] font-semibold tracking-[-0.3px]">{title}</h2>
-              {description && <p id={`${id}-description`} className="text-[12.5px] text-black-a60">{description}</p>}
-            </div>
-            <IconButton label="Close" onClick={onClose}>
-              <IconX className="size-4" />
+    <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
+      <DialogContent
+        showCloseButton={false}
+        onInteractOutside={keepForToasts}
+        {...(description ? {} : { "aria-describedby": undefined })}
+        className={cn(surface, WIDTHS[size])}
+      >
+        <header className="flex items-start justify-between gap-4 border-b px-5 py-4">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <DialogTitle className="font-geist text-[16px] leading-[1.3] tracking-[-0.3px]">{title}</DialogTitle>
+            {description && <DialogDescription className="text-[12.5px]">{description}</DialogDescription>}
+          </div>
+          <DialogClose asChild>
+            <IconButton label="Close">
+              <XIcon className="size-4" />
             </IconButton>
-          </header>
-          <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-          {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-black-a10 px-5 py-3.5">{footer}</footer>}
-        </div>
-      )}
-    </dialog>
+          </DialogClose>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        {footer && <footer className="flex flex-wrap justify-end gap-2 border-t px-5 py-3.5">{footer}</footer>}
+      </DialogContent>
+    </DialogRoot>
   );
 }
 
@@ -446,22 +467,22 @@ export function ConfirmDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={title}
-      size="sm"
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" className={tone === "danger" ? "bg-red-600 hover:bg-red-700" : undefined} loading={busy} onClick={onConfirm}>
+    <AlertDialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
+      <AlertDialogContent className={cn(surface, "data-[size=default]:sm:max-w-110")}>
+        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto p-5">
+          <AlertDialogTitle className="font-geist text-[16px] leading-[1.3] tracking-[-0.3px]">{title}</AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div className="text-[13.5px] leading-[1.55]">{description}</div>
+          </AlertDialogDescription>
+        </div>
+        <AlertDialogFooter className="flex-row flex-wrap justify-end border-t px-5 py-3.5">
+          <AlertDialogCancel className={buttonClass("secondary", "md")}>Cancel</AlertDialogCancel>
+          <Button variant="primary" className={tone === "danger" ? "bg-red-600 text-white-token hover:bg-red-700" : undefined} loading={busy} onClick={onConfirm}>
             {confirmLabel}
           </Button>
-        </>
-      }
-    >
-      <div className="text-[13.5px] leading-[1.55] text-black-a60">{description}</div>
-    </Dialog>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

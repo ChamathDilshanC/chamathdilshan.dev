@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconDeviceFloppy } from "@tabler/icons-react";
+import { SaveIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { AdminApiError, errorMessage, type FieldErrors, type JsonSchemaRoot } from "@/lib/admin/api";
 import { useUnsavedGuard } from "@/lib/admin/unsaved";
@@ -76,7 +76,7 @@ export function FormEditor({ title, description, back, schema, initial, groups, 
         title={title}
         description={description}
         actions={
-          <Button type="submit" variant="primary" loading={saving} icon={<IconDeviceFloppy className="size-4" />}>
+          <Button type="submit" variant="primary" loading={saving} icon={<SaveIcon className="size-4" />}>
             {saveLabel}
           </Button>
         }

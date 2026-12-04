@@ -49,6 +49,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Content
 
+- Admin screens use the controls in `components/admin/ui.tsx` (shadcn/ui primitives live in
+  `components/admin/shadcn`) and `lucide-react` icons. Do not import them into public pages.
 - Edits to sections, projects, articles, experience and skills go through drafts
   (`components/admin/draft-editor.tsx`). Do not add an editor that overwrites published content
   as the owner types or saves.

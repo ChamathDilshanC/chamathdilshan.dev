@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconCopy, IconReplace, IconTrash } from "@tabler/icons-react";
+import { CopyIcon, ReplaceIcon, Trash2Icon } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import useSWR from "swr";
@@ -100,10 +100,10 @@ export function MediaDetails({ item, onClose, onChanged }: { item: MediaOut; onC
       description={facts.join(" · ")}
       footer={
         <>
-          <Button variant="danger" icon={<IconTrash className="size-4" />} onClick={() => setAsking(true)}>
+          <Button variant="danger" icon={<Trash2Icon className="size-4" />} onClick={() => setAsking(true)}>
             Delete
           </Button>
-          <Button icon={<IconReplace className="size-4" />} onClick={() => setPicking(true)}>
+          <Button icon={<ReplaceIcon className="size-4" />} onClick={() => setPicking(true)}>
             Replace everywhere
           </Button>
           <Button onClick={onClose}>Close</Button>
@@ -121,7 +121,7 @@ export function MediaDetails({ item, onClose, onChanged }: { item: MediaOut; onC
         <Field
           label="URL"
           aside={
-            <Button size="sm" variant="ghost" icon={<IconCopy className="size-3.5" />} onClick={() => void navigator.clipboard.writeText(item.url).then(() => toast.success("URL copied"))}>
+            <Button size="sm" variant="ghost" icon={<CopyIcon className="size-3.5" />} onClick={() => void navigator.clipboard.writeText(item.url).then(() => toast.success("URL copied"))}>
               Copy
             </Button>
           }

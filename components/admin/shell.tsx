@@ -1,32 +1,35 @@
 /**
  * @file shell.tsx
  * @description The admin frame: session check, grouped collapsible sidebar,
- * mobile drawer, breadcrumbs, command palette and theme switch. The session
+ * mobile sheet, breadcrumbs, command palette and theme switch. The session
  * check here is a convenience redirect; the API authorizes every request.
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
 import {
-  IconChevronRight,
-  IconDeviceDesktop,
-  IconExternalLink,
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarLeftExpand,
-  IconLogout,
-  IconMenu2,
-  IconMoon,
-  IconSearch,
-  IconSun,
-  IconX,
-} from "@tabler/icons-react";
+  ChevronRightIcon,
+  ExternalLinkIcon,
+  LogOutIcon,
+  MenuIcon,
+  MonitorIcon,
+  MoonIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
+  SearchIcon,
+  SunIcon,
+  XIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import useSWR, { SWRConfig } from "swr";
+import { Sheet, SheetContent, SheetTitle } from "@/components/admin/shadcn/sheet";
+import { ToggleGroup, ToggleGroupItem } from "@/components/admin/shadcn/toggle-group";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/admin/shadcn/tooltip";
 import { confirmLeave } from "@/lib/admin/unsaved";
 import { AdminApiError, adminFetch, fetcher, type Me } from "@/lib/admin/api";
 import { ADMIN, activeEntry, breadcrumbs, NAV_GROUPS } from "@/lib/admin/navigation";
@@ -81,22 +84,32 @@ function Navigation({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate
           <p className={cn("px-3 pb-1 text-[11px] font-semibold tracking-[0.06em] text-black-a60 uppercase", collapsed && "sr-only")}>{group.title}</p>
           {group.items.map(({ href, label, icon: Icon }) => {
             const active = current?.href === href;
-            return (
+            const link = (
               <Link
                 key={href}
                 href={href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                title={collapsed ? label : undefined}
                 className={cn(
                   "flex h-8.5 items-center gap-2.5 rounded-[7px] px-3 text-[13.5px] transition-colors",
                   collapsed && "justify-center px-0",
-                  active ? "bg-black-token font-medium text-white-token" : "text-black-a60 hover:bg-black-a10 hover:text-black-token",
+                  active ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
-                <Icon className="size-4.5 flex-none" stroke={1.6} aria-hidden />
+                <Icon className="size-4.5 flex-none" strokeWidth={1.75} aria-hidden />
                 <span className={cn("truncate", collapsed && "sr-only")}>{label}</span>
               </Link>
+            );
+            // Icons alone need their name on hover and keyboard focus.
+            return collapsed ? (
+              <Tooltip key={href}>
+                <TooltipTrigger asChild>{link}</TooltipTrigger>
+                <TooltipContent side="right" sideOffset={6}>
+                  {label}
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              link
             );
           })}
         </div>
@@ -115,7 +128,7 @@ function Account({ me, collapsed, onSignOut }: { me: Me; collapsed?: boolean; on
         title={collapsed ? "View site" : undefined}
         className={cn("flex h-8.5 items-center gap-2.5 rounded-[7px] px-3 text-[13.5px] text-black-a60 hover:bg-black-a10 hover:text-black-token", collapsed && "justify-center px-0")}
       >
-        <IconExternalLink className="size-4.5 flex-none" stroke={1.6} aria-hidden />
+        <ExternalLinkIcon className="size-4.5 flex-none" strokeWidth={1.75} aria-hidden />
         <span className={cn(collapsed && "sr-only")}>View site</span>
       </a>
       <div className={cn("flex items-center gap-2.5 px-3 py-1", collapsed && "flex-col px-0")}>
@@ -127,37 +140,28 @@ function Account({ me, collapsed, onSignOut }: { me: Me; collapsed?: boolean; on
           <span className="truncate text-[11.5px] text-black-a60">{me.email}</span>
         </span>
         <IconButton label="Sign out" onClick={onSignOut}>
-          <IconLogout className="size-4" />
+          <LogOutIcon className="size-4" />
         </IconButton>
       </div>
     </div>
   );
 }
 
-const THEMES: Array<{ value: Theme; label: string; icon: typeof IconSun }> = [
-  { value: "light", label: "Light theme", icon: IconSun },
-  { value: "dark", label: "Dark theme", icon: IconMoon },
-  { value: "system", label: "System theme", icon: IconDeviceDesktop },
+const THEMES: Array<{ value: Theme; label: string; icon: typeof SunIcon }> = [
+  { value: "light", label: "Light theme", icon: SunIcon },
+  { value: "dark", label: "Dark theme", icon: MoonIcon },
+  { value: "system", label: "System theme", icon: MonitorIcon },
 ];
 
 function ThemeSwitch({ theme, onChange }: { theme: Theme; onChange: (theme: Theme) => void }) {
   return (
-    <div role="radiogroup" aria-label="Theme" className="flex rounded-[8px] p-0.5 ring-1 ring-black-a10">
+    <ToggleGroup type="single" aria-label="Theme" value={theme} onValueChange={(next) => next && onChange(next as Theme)} spacing={0.5} className="w-fit rounded-[9px] border p-0.5">
       {THEMES.map(({ value, label, icon: Icon }) => (
-        <button
-          key={value}
-          type="button"
-          role="radio"
-          aria-checked={theme === value}
-          aria-label={label}
-          title={label}
-          onClick={() => onChange(value)}
-          className={cn("flex size-7 cursor-pointer items-center justify-center rounded-[6px]", theme === value ? "bg-black-a10 text-black-token" : "text-black-a60 hover:text-black-token")}
-        >
+        <ToggleGroupItem key={value} value={value} aria-label={label} title={label} className="size-7 min-w-7 cursor-pointer rounded-[7px]! px-0 text-muted-foreground data-[state=on]:text-foreground">
           <Icon className="size-4" aria-hidden />
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
 
@@ -168,7 +172,7 @@ function Breadcrumbs() {
       <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
         {trail.map((crumb, i) => (
           <li key={crumb.label} className="flex min-w-0 items-center gap-1.5">
-            {i > 0 ? <IconChevronRight className="size-3.5 flex-none text-black-a60" aria-hidden /> : null}
+            {i > 0 ? <ChevronRightIcon className="size-3.5 flex-none text-black-a60" aria-hidden /> : null}
             {crumb.href ? (
               <Link href={crumb.href} className="truncate text-black-a60 hover:text-black-token">
                 {crumb.label}
@@ -182,29 +186,6 @@ function Breadcrumbs() {
         ))}
       </ol>
     </nav>
-  );
-}
-
-function Drawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-  return (
-    <dialog
-      ref={ref}
-      aria-label="Menu"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === ref.current) onClose();
-      }}
-      className="m-0 h-svh max-h-none w-72 max-w-[85vw] bg-white-token p-0 text-black-token backdrop:bg-black/50"
-    >
-      {open ? <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">{children}</div> : null}
-    </dialog>
   );
 }
 
@@ -254,70 +235,78 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-svh bg-neutral-50 text-black-token">
-      <a href="#admin-main" className="fixed top-2 left-2 z-[60] -translate-y-16 rounded-[6px] bg-black-token px-3 py-2 text-[13px] text-white-token focus:translate-y-0">
-        Skip to content
-      </a>
+    <TooltipProvider delayDuration={200}>
+      <div className="flex min-h-svh bg-neutral-50 text-black-token">
+        <a href="#admin-main" className="fixed top-2 left-2 z-[60] -translate-y-16 rounded-[6px] bg-black-token px-3 py-2 text-[13px] text-white-token focus:translate-y-0">
+          Skip to content
+        </a>
 
-      <aside className={cn("sticky top-0 hidden h-svh flex-none flex-col gap-4 border-r border-black-a10 bg-white-token p-3 l:flex", collapsed ? "w-17" : "w-64")}>
-        <div className={cn("flex h-9 items-center justify-between gap-2 px-2", collapsed && "justify-center px-0")}>
-          {collapsed ? null : (
-            <Link href={`${ADMIN}/dashboard`}>
+        <aside className={cn("sticky top-0 hidden h-svh flex-none flex-col gap-4 border-r border-black-a10 bg-white-token p-3 l:flex", collapsed ? "w-17" : "w-64")}>
+          <div className={cn("flex h-9 items-center justify-between gap-2 px-2", collapsed && "justify-center px-0")}>
+            {collapsed ? null : (
+              <Link href={`${ADMIN}/dashboard`}>
+                <AdminBrand />
+              </Link>
+            )}
+            <IconButton label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={toggleCollapsed}>
+              {collapsed ? <PanelLeftOpenIcon className="size-4.5" /> : <PanelLeftCloseIcon className="size-4.5" />}
+            </IconButton>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <Navigation collapsed={collapsed} />
+          </div>
+          <Account me={me} collapsed={collapsed} onSignOut={() => void signOut()} />
+        </aside>
+
+        <Sheet open={menu} onOpenChange={setMenu}>
+          <SheetContent side="left" showCloseButton={false} aria-describedby={undefined} className="w-72 max-w-[85vw] gap-4 p-3">
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <div className="flex items-center justify-between px-2">
               <AdminBrand />
-            </Link>
-          )}
-          <IconButton label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={toggleCollapsed}>
-            {collapsed ? <IconLayoutSidebarLeftExpand className="size-4.5" /> : <IconLayoutSidebarLeftCollapse className="size-4.5" />}
-          </IconButton>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <Navigation collapsed={collapsed} />
-        </div>
-        <Account me={me} collapsed={collapsed} onSignOut={() => void signOut()} />
-      </aside>
-
-      <Drawer open={menu} onClose={() => setMenu(false)}>
-        <div className="flex items-center justify-between px-2">
-          <AdminBrand />
-          <IconButton label="Close menu" onClick={() => setMenu(false)}>
-            <IconX className="size-4.5" />
-          </IconButton>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <Navigation onNavigate={() => setMenu(false)} />
-        </div>
-        <Account me={me} onSignOut={() => void signOut()} />
-      </Drawer>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-black-a10 bg-white-token/90 px-3 backdrop-blur m:px-6">
-          <IconButton label="Open menu" className="l:hidden" onClick={() => setMenu(true)}>
-            <IconMenu2 className="size-5" />
-          </IconButton>
-          <Breadcrumbs />
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSearching(true)}
-              aria-keyshortcuts="Control+K Meta+K"
-              className="flex h-8.5 cursor-pointer items-center gap-2 rounded-[8px] px-2.5 text-[12.5px] text-black-a60 ring-1 ring-black-a10 hover:text-black-token"
-            >
-              <IconSearch className="size-4" aria-hidden />
-              <span className="sr-only m:not-sr-only">Search</span>
-              <kbd className="hidden rounded border border-black-a10 px-1 font-plex text-[10.5px] m:inline">Ctrl K</kbd>
-            </button>
-            <div className="hidden m:block">
+              <IconButton label="Close menu" onClick={() => setMenu(false)}>
+                <XIcon className="size-4.5" />
+              </IconButton>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <Navigation onNavigate={() => setMenu(false)} />
+            </div>
+            <div className="px-2 m:hidden">
               <ThemeSwitch theme={theme} onChange={setTheme} />
             </div>
-          </div>
-        </header>
-        <main id="admin-main" tabIndex={-1} className="mx-auto flex w-full max-w-[1500px] flex-col gap-7 px-4 py-7 outline-none m:px-8 m:py-9">
-          {children}
-        </main>
-      </div>
+            <Account me={me} onSignOut={() => void signOut()} />
+          </SheetContent>
+        </Sheet>
 
-      <CommandPalette open={searching} onClose={() => setSearching(false)} actions={actions} />
-    </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-black-a10 bg-white-token/90 px-3 backdrop-blur m:px-6">
+            <IconButton label="Open menu" className="l:hidden" onClick={() => setMenu(true)}>
+              <MenuIcon className="size-5" />
+            </IconButton>
+            <Breadcrumbs />
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSearching(true)}
+                aria-keyshortcuts="Control+K Meta+K"
+                className="flex h-8.5 cursor-pointer items-center gap-2 rounded-[8px] px-2.5 text-[12.5px] text-black-a60 ring-1 ring-black-a10 hover:text-black-token"
+              >
+                <SearchIcon className="size-4" aria-hidden />
+                <span className="sr-only m:not-sr-only">Search</span>
+                <kbd className="hidden rounded border border-black-a10 px-1 font-plex text-[10.5px] m:inline">Ctrl K</kbd>
+              </button>
+              <div className="hidden m:block">
+                <ThemeSwitch theme={theme} onChange={setTheme} />
+              </div>
+            </div>
+          </header>
+          <main id="admin-main" tabIndex={-1} className="mx-auto flex w-full max-w-[1500px] flex-col gap-7 px-4 py-7 outline-none m:px-8 m:py-9">
+            {children}
+          </main>
+        </div>
+
+        <CommandPalette open={searching} onClose={() => setSearching(false)} actions={actions} />
+      </div>
+    </TooltipProvider>
   );
 }
 

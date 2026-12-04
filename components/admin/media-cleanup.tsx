@@ -6,11 +6,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconDownload, IconRefresh } from "@tabler/icons-react";
+import { DownloadIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 import { adminFetch, errorMessage } from "@/lib/admin/api";
@@ -34,7 +34,7 @@ import {
 import { formatBytes } from "@/lib/admin/upload";
 import { toast } from "@/lib/toast";
 import { Stat } from "./stat";
-import { Badge, Button, Card, EmptyState, ErrorBanner, Input, Notice, Select, Spinner, timeAgo } from "./ui";
+import { Badge, Button, Card, Checkbox, EmptyState, ErrorBanner, Input, Notice, Select, Spinner, timeAgo } from "./ui";
 
 const PAGE = 50;
 const TONES = { "in-use": "success", draft: "warning", history: "neutral", unused: "neutral", missing: "warning" } as const;
@@ -107,10 +107,9 @@ export function MediaCleanup() {
         <Select label="Folder" value={filter.folder} onChange={(folder) => change({ folder })} options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value || "root" }))]} className="max-w-70" />
         <Select label="File type" value={filter.kind} onChange={(kind) => change({ kind: kind as AssetFilter["kind"] })} options={[{ value: "all", label: "Any type" }, { value: "image", label: "Images" }, { value: "video", label: "Videos" }, { value: "raw", label: "Other files" }]} className="max-w-40" />
         <Select label="Sort order" value={sort} onChange={(value) => setSort(value as SortKey)} options={SORT_OPTIONS} className="max-w-44" />
-        <label className="flex cursor-pointer items-center gap-2 text-[12.5px]">
-          <input type="checkbox" checked={duplicatesOnly} onChange={(e) => setDuplicatesOnly(e.target.checked)} />
+        <Checkbox checked={duplicatesOnly} onChange={setDuplicatesOnly} className="text-[12.5px]">
           Likely duplicates ({duplicates.length} group{duplicates.length === 1 ? "" : "s"})
-        </label>
+        </Checkbox>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-black-a60">
@@ -126,10 +125,10 @@ export function MediaCleanup() {
               Clear
             </Button>
           )}
-          <Button size="sm" icon={<IconDownload className="size-3.5" />} onClick={() => saveJson("cloudinary-inventory.json", data)}>
+          <Button size="sm" icon={<DownloadIcon className="size-3.5" />} onClick={() => saveJson("cloudinary-inventory.json", data)}>
             Export inventory
           </Button>
-          <Button size="sm" loading={isValidating} icon={<IconRefresh className="size-3.5" />} onClick={() => void mutate()}>
+          <Button size="sm" loading={isValidating} icon={<RefreshCwIcon className="size-3.5" />} onClick={() => void mutate()}>
             Refresh
           </Button>
         </span>
@@ -166,7 +165,7 @@ function AssetRow({ asset, checked, onToggle, duplicate }: { asset: Asset; check
   const facts = [asset.format.toUpperCase(), asset.width && asset.height ? `${asset.width}×${asset.height}` : null, asset.ratio, formatBytes(asset.bytes), asset.duration ? `${asset.duration.toFixed(1)} s` : null, asset.createdAt ? asset.createdAt.slice(0, 10) : null];
   return (
     <li className="flex items-start gap-3 px-4 py-3">
-      <input type="checkbox" className="mt-1" checked={checked} onChange={onToggle} aria-label={`Select ${asset.publicId}`} />
+      <Checkbox checked={checked} onChange={onToggle} label={`Select ${asset.publicId}`} />
       <div className="min-w-0 flex-1">
         <a href={asset.url} target="_blank" rel="noreferrer" className="block truncate text-[13px] font-medium hover:underline">
           {asset.publicId}
@@ -259,10 +258,9 @@ function Cleanup({ assets, disabled, onDone }: { assets: Asset[]; disabled: bool
         <p className="text-black-a60">
           Deletion is permanent. Files used by live pages, drafts or other applications, protected prefixes and uploads from the last day are always refused.
         </p>
-        <label className="flex cursor-pointer items-center gap-2">
-          <input type="checkbox" checked={includeHistory} onChange={(e) => { setIncludeHistory(e.target.checked); setPlan(null); }} />
+        <Checkbox checked={includeHistory} onChange={(checked) => { setIncludeHistory(checked); setPlan(null); }}>
           Also allow files that only earlier section versions use (restoring those versions would lose the image)
-        </label>
+        </Checkbox>
         <Button className="w-fit" disabled={disabled || assets.length === 0 || assets.length > PLAN_LIMIT} loading={busy === "plan"} onClick={() => void dryRun(assets.map((a) => a.publicId))}>
           Run a dry run on {assets.length} file{assets.length === 1 ? "" : "s"}
         </Button>
@@ -297,7 +295,7 @@ function Cleanup({ assets, disabled, onDone }: { assets: Asset[]; disabled: bool
                   </li>
                 </ol>
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button size="sm" icon={<IconDownload className="size-3.5" />} onClick={() => saveJson("cleanup-list.json", { assets: assets.filter((a) => eligible.some((i) => i.publicId === a.publicId)) })}>
+                  <Button size="sm" icon={<DownloadIcon className="size-3.5" />} onClick={() => saveJson("cleanup-list.json", { assets: assets.filter((a) => eligible.some((i) => i.publicId === a.publicId)) })}>
                     Save backup list
                   </Button>
                   <label className="flex items-center gap-2 text-[12.5px]">

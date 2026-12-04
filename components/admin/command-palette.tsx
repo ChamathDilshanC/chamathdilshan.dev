@@ -6,14 +6,15 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconSearch } from "@tabler/icons-react";
+import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import useSWR from "swr";
+import { Dialog, DialogContent, DialogTitle } from "@/components/admin/shadcn/dialog";
 import type { PostOut, ProjectOut, SectionSummary } from "@/lib/admin/api";
 import { ADMIN, ADMIN_NAV } from "@/lib/admin/navigation";
 import { matches } from "@/lib/admin/search";
@@ -28,27 +29,13 @@ export type Command = { id: string; label: string; hint: string; keywords?: stri
  * @param actions - Shell actions (theme, sign out) offered alongside content.
  */
 export function CommandPalette({ open, onClose, actions }: { open: boolean; onClose: () => void; actions: Command[] }) {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
   return (
-    <dialog
-      ref={ref}
-      aria-label="Search the admin"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === ref.current) onClose();
-      }}
-      className="m-auto mt-[12svh] w-[calc(100vw-32px)] max-w-150 overflow-hidden rounded-[12px] bg-white-token p-0 text-black-token shadow-2xl ring-1 ring-black-a10 backdrop:bg-black/50"
-    >
-      {open ? <Palette onClose={onClose} actions={actions} /> : null}
-    </dialog>
+    <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
+      <DialogContent showCloseButton={false} aria-describedby={undefined} className="top-[12svh] max-w-[calc(100vw-32px)] translate-y-0 gap-0 overflow-hidden rounded-[12px] p-0 shadow-2xl sm:max-w-150">
+        <DialogTitle className="sr-only">Search the admin</DialogTitle>
+        <Palette onClose={onClose} actions={actions} />
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -92,7 +79,7 @@ function Palette({ onClose, actions }: { onClose: () => void; actions: Command[]
   return (
     <div className="flex max-h-[60svh] flex-col">
       <label className="flex items-center gap-3 border-b border-black-a10 px-4">
-        <IconSearch className="size-4.5 text-black-a60" aria-hidden />
+        <SearchIcon className="size-4.5 text-black-a60" aria-hidden />
         <span className="sr-only">Search</span>
         <input
           autoFocus
@@ -123,17 +110,18 @@ function Palette({ onClose, actions }: { onClose: () => void; actions: Command[]
       </label>
       <ul id={listId} role="listbox" aria-label="Results" className="overflow-y-auto p-1.5">
         {found.map((command, i) => (
-          <li key={command.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
-            <button
-              type="button"
-              tabIndex={-1}
-              onMouseMove={() => setIndex(i)}
-              onClick={() => choose(command)}
-              className={cn("flex w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-2.5 text-left text-[13.5px]", i === active && "bg-black-a10")}
-            >
-              <span className="truncate">{command.label}</span>
-              <span className="flex-none text-[12px] text-black-a60">{command.hint}</span>
-            </button>
+          // The search box keeps focus and handles the keys; a click is the pointer's way in.
+          <li
+            key={command.id}
+            id={`${listId}-${i}`}
+            role="option"
+            aria-selected={i === active}
+            onMouseMove={() => setIndex(i)}
+            onClick={() => choose(command)}
+            className={cn("flex w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-2.5 text-left text-[13.5px]", i === active && "bg-black-a10")}
+          >
+            <span className="truncate">{command.label}</span>
+            <span className="flex-none text-[12px] text-black-a60">{command.hint}</span>
           </li>
         ))}
         {found.length === 0 ? <li className="px-3 py-6 text-center text-[13px] text-black-a60">No matches.</li> : null}

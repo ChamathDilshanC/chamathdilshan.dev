@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconArrowRight, IconExternalLink, IconPencil, IconPlus } from "@tabler/icons-react";
+import { ArrowRightIcon, ExternalLinkIcon, PencilIcon, PlusIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -27,7 +27,7 @@ function Path({ titles }: { titles: string[] }) {
     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-black-a60">
       {titles.map((title, i) => (
         <Fragment key={`${i}-${title}`}>
-          {i > 0 && <IconArrowRight aria-hidden className="size-3 flex-none" />}
+          {i > 0 && <ArrowRightIcon aria-hidden className="size-3 flex-none" />}
           <span className={i === titles.length - 1 ? "text-black-token" : undefined}>{title}</span>
         </Fragment>
       ))}
@@ -40,7 +40,7 @@ export default function ExperiencePage() {
   const visibility = useVisibility("experience", () => mutate());
 
   const addButton = (
-    <ButtonLink href={`${ADMIN}/experience/new`} variant="primary" icon={<IconPlus className="size-4" />}>
+    <ButtonLink href={`${ADMIN}/experience/new`} variant="primary" icon={<PlusIcon className="size-4" />}>
       Add company
     </ButtonLink>
   );
@@ -101,7 +101,7 @@ export default function ExperiencePage() {
                       title="View on site"
                       className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                     >
-                      <IconExternalLink className="size-4" />
+                      <ExternalLinkIcon className="size-4" />
                     </a>
                   )}
                   <Link
@@ -110,7 +110,7 @@ export default function ExperiencePage() {
                     title="Edit"
                     className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                   >
-                    <IconPencil className="size-4" />
+                    <PencilIcon className="size-4" />
                   </Link>
                 </div>
               </div>

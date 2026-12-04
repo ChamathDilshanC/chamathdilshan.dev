@@ -7,11 +7,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconDeviceFloppy, IconExternalLink, IconEyeOff, IconHistory, IconTrash, IconWorldUpload } from "@tabler/icons-react";
+import { ExternalLinkIcon, EyeOffIcon, GlobeIcon, HistoryIcon, SaveIcon, Trash2Icon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import useSWR from "swr";
 import { AdminApiError, adminFetch, errorMessage, type FieldErrors, type JsonSchemaRoot, type Revision } from "@/lib/admin/api";
@@ -209,23 +209,23 @@ export function DraftEditor<Raw>({
         description={description}
         actions={
           <>
-            <Button icon={<IconHistory className="size-4" />} onClick={() => setDialog("history")}>
+            <Button icon={<HistoryIcon className="size-4" />} onClick={() => setDialog("history")}>
               History
             </Button>
             {view && (
-              <ButtonLink href={view} external icon={<IconExternalLink className="size-4" />}>
+              <ButtonLink href={view} external icon={<ExternalLinkIcon className="size-4" />}>
                 View live
               </ButtonLink>
             )}
             {onDelete && (
-              <Button variant="danger" icon={<IconTrash className="size-4" />} onClick={() => setDialog("delete")}>
+              <Button variant="danger" icon={<Trash2Icon className="size-4" />} onClick={() => setDialog("delete")}>
                 Delete {noun}
               </Button>
             )}
-            <Button type="submit" disabled={!dirty || busy !== null} loading={busy === "draft"} icon={<IconDeviceFloppy className="size-4" />}>
+            <Button type="submit" disabled={!dirty || busy !== null} loading={busy === "draft"} icon={<SaveIcon className="size-4" />}>
               Save draft
             </Button>
-            <Button variant="primary" disabled={!publishable || busy !== null} icon={<IconWorldUpload className="size-4" />} onClick={() => setDialog("publish")}>
+            <Button variant="primary" disabled={!publishable || busy !== null} icon={<GlobeIcon className="size-4" />} onClick={() => setDialog("publish")}>
               Publish
             </Button>
           </>
@@ -261,7 +261,7 @@ export function DraftEditor<Raw>({
             </Button>
           )}
           {canUnpublish && state.published === true && (
-            <Button size="sm" variant="ghost" disabled={busy !== null} icon={<IconEyeOff className="size-4" />} onClick={() => setDialog("unpublish")}>
+            <Button size="sm" variant="ghost" disabled={busy !== null} icon={<EyeOffIcon className="size-4" />} onClick={() => setDialog("unpublish")}>
               Unpublish
             </Button>
           )}

@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconChevronRight } from "@tabler/icons-react";
+import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
@@ -48,7 +48,7 @@ export default function SectionsPage() {
                   <span className="hidden flex-none text-[12px] text-black-a60 m:block">
                     {section.updatedAt ? `Published ${timeAgo(section.updatedAt)}` : "Default content"}
                   </span>
-                  <IconChevronRight className="size-4 flex-none text-black-a60" />
+                  <ChevronRightIcon className="size-4 flex-none text-black-a60" />
                 </Link>
               </li>
             ))}

@@ -5,18 +5,18 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconArrowDown, IconArrowUp, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/shadcn/table";
+import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 import { SchemaForm } from "@/components/admin/schema-form";
 import { ADMIN } from "@/components/admin/shell";
-import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorBanner, IconButton, PageHeader, Spinner, Switch } from "@/components/admin/ui";
+import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorBanner, IconButton, IconLink, PageHeader, Spinner, Switch } from "@/components/admin/ui";
 import { AdminApiError, adminFetch, errorMessage, type ContentDraftSummary, type FieldErrors, type JsonSchemaRoot, type SkillOut } from "@/lib/admin/api";
 import { CONTENT_DRAFTS, contentPath, draftIds } from "@/lib/admin/content";
 import { defaultFor } from "@/lib/admin/schema";
@@ -110,7 +110,7 @@ export default function SkillsPage() {
   };
 
   const addButton = (
-    <Button variant="primary" icon={<IconPlus className="size-4" />} onClick={open} disabled={!schema}>
+    <Button variant="primary" icon={<PlusIcon className="size-4" />} onClick={open} disabled={!schema}>
       Add skill
     </Button>
   );
@@ -126,23 +126,23 @@ export default function SkillsPage() {
       {isLoading && <Spinner />}
       {data && data.length === 0 && <EmptyState title="No skills yet" action={addButton} />}
       {data && data.length > 0 && (
-        <div className="overflow-x-auto rounded-[8px] bg-white-token ring-1 ring-black-a10">
-          <table className="w-full min-w-150 text-left text-[13.5px]">
-            <thead>
-              <tr className="border-b border-black-a10 text-[12px] text-black-a60">
-                <th className="px-4 py-2.5 font-medium">Skill</th>
-                <th className="px-4 py-2.5 font-medium">Category</th>
-                <th className="px-4 py-2.5 font-medium">Home strip</th>
-                <th className="px-4 py-2.5 font-medium">About grid</th>
-                <th className="px-4 py-2.5 text-right font-medium">
+        <div className="overflow-hidden rounded-[10px] border bg-card">
+          <Table scrollLabel="Skills" className="min-w-150 text-[13.5px]">
+            <TableHeader>
+              <TableRow className="text-[12px] hover:bg-transparent">
+                <TableHead className="px-4 text-muted-foreground">Skill</TableHead>
+                <TableHead className="px-4 text-muted-foreground">Category</TableHead>
+                <TableHead className="px-4 text-muted-foreground">Home strip</TableHead>
+                <TableHead className="px-4 text-muted-foreground">About grid</TableHead>
+                <TableHead className="px-4 text-right">
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {data.map((skill, i) => (
-                <tr key={skill.id} className="border-b border-black-a10 last:border-0">
-                  <td className="px-4 py-2.5">
+                <TableRow key={skill.id}>
+                  <TableCell className="px-4 py-2.5">
                     <span className="flex items-center gap-3">
                       <span className="relative flex size-8 flex-none items-center justify-center overflow-hidden rounded-[6px] bg-neutral-50 ring-1 ring-black-a10 ring-inset">
                         {skill.icon ? (
@@ -154,39 +154,34 @@ export default function SkillsPage() {
                       <span className="font-medium">{skill.name}</span>
                       {pending.has(skill.id) && <Badge tone="warning">Draft waiting</Badge>}
                     </span>
-                  </td>
-                  <td className="px-4 py-2.5 text-black-a60">{skill.category || "—"}</td>
-                  <td className="px-4 py-2.5">
+                  </TableCell>
+                  <TableCell className="px-4 py-2.5 text-black-a60">{skill.category || "—"}</TableCell>
+                  <TableCell className="px-4 py-2.5">
                     <Switch checked={skill.featured} onChange={(featured) => void toggle(skill, { featured })} label={<span className="sr-only">Show {skill.name} in the home strip</span>} />
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </TableCell>
+                  <TableCell className="px-4 py-2.5">
                     <Switch checked={skill.visible} onChange={(visible) => void toggle(skill, { visible })} label={<span className="sr-only">Show {skill.name} in the about grid</span>} />
-                  </td>
-                  <td className="px-3 py-2">
+                  </TableCell>
+                  <TableCell className="px-3 py-2">
                     <span className="flex justify-end">
                       <IconButton label="Move up" disabled={i === 0} onClick={() => reorder(i, -1)}>
-                        <IconArrowUp className="size-4" />
+                        <ArrowUpIcon className="size-4" />
                       </IconButton>
                       <IconButton label="Move down" disabled={i === data.length - 1} onClick={() => reorder(i, 1)}>
-                        <IconArrowDown className="size-4" />
+                        <ArrowDownIcon className="size-4" />
                       </IconButton>
-                      <Link
-                        href={`${ADMIN}/skills/${skill.id}`}
-                        aria-label={`Edit ${skill.name}`}
-                        title={`Edit ${skill.name}`}
-                        className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
-                      >
-                        <IconPencil className="size-4" />
-                      </Link>
+                      <IconLink href={`${ADMIN}/skills/${skill.id}`} label={`Edit ${skill.name}`}>
+                        <PencilIcon className="size-4" />
+                      </IconLink>
                       <IconButton label={`Delete ${skill.name}`} onClick={() => setDeleting(skill)}>
-                        <IconTrash className="size-4" />
+                        <Trash2Icon className="size-4" />
                       </IconButton>
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 

@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconCheck, IconCloudUpload, IconPhoto, IconPlayerPlayFilled } from "@tabler/icons-react";
+import { CheckIcon, CloudUploadIcon, ImageIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import useSWR from "swr";
@@ -51,12 +51,12 @@ export function MediaThumb({
         <Image src={thumbnail(url, width)} alt={alt} fill unoptimized sizes={`${width}px`} className="object-cover" />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-white-a50">
-          <IconPhoto className="size-6" />
+          <ImageIcon className="size-6" />
         </span>
       )}
       {kind === "video" && (
         <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white">
-          <IconPlayerPlayFilled className="size-3" />
+          <PlayIcon fill="currentColor" className="size-3" />
         </span>
       )}
     </span>
@@ -193,7 +193,7 @@ export function Dropzone({
           over ? "border-black-token bg-neutral-50" : "border-black-a16 bg-white-token",
         )}
       >
-        <IconCloudUpload className="size-6 text-black-a60" />
+        <CloudUploadIcon className="size-6 text-black-a60" />
         <p className="text-[13.5px] text-black-token">
           Drop {what} here or{" "}
           <button type="button" onClick={() => input.current?.click()} className="cursor-pointer font-medium underline underline-offset-2">
@@ -281,7 +281,7 @@ export function MediaGrid({
                 <MediaThumb url={item.url} kind={item.kind} alt={item.alt} className="aspect-[4/3] w-full rounded-[6px]" />
                 {active && (
                   <span className="absolute top-1.5 right-1.5 flex size-5.5 items-center justify-center rounded-full bg-white-token text-black-token">
-                    <IconCheck className="size-3.5" />
+                    <CheckIcon className="size-3.5" />
                   </span>
                 )}
               </span>

@@ -5,11 +5,21 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconArchive, IconArchiveOff, IconArrowDown, IconArrowUp, IconCopy, IconExternalLink, IconPencil, IconPlus, IconSparkles } from "@tabler/icons-react";
+import {
+  ArchiveIcon,
+  ArchiveRestoreIcon,
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  PencilIcon,
+  PlusIcon,
+  SparklesIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
@@ -82,7 +92,7 @@ export default function ProjectsPage() {
         title="Projects"
         description="Case studies on /work. New projects and edits stay private until you publish them. Featured ones also stack up in Selected Work on the home page, in this order; featuring, ordering and archiving apply at once."
         actions={
-          <div className="flex flex-wrap gap-2"><ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>Import from GitHub</ButtonLink><ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<IconPlus className="size-4" />}>New project</ButtonLink></div>
+          <div className="flex flex-wrap gap-2"><ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<SparklesIcon className="size-4" />}>Import from GitHub</ButtonLink><ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<PlusIcon className="size-4" />}>New project</ButtonLink></div>
         }
       />
       {error && <ErrorBanner>{errorMessage(error)}</ErrorBanner>}
@@ -92,7 +102,7 @@ export default function ProjectsPage() {
           title="No projects yet"
           description="Add a thumbnail, a hero image or video and a gallery, then publish."
           action={
-            <div className="flex flex-wrap gap-2"><ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>Import from GitHub</ButtonLink><ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<IconPlus className="size-4" />}>New project</ButtonLink></div>
+            <div className="flex flex-wrap gap-2"><ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<SparklesIcon className="size-4" />}>Import from GitHub</ButtonLink><ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<PlusIcon className="size-4" />}>New project</ButtonLink></div>
           }
         />
       )}
@@ -134,10 +144,10 @@ export default function ProjectsPage() {
                 )}
                 <div className="flex items-center">
                   <IconButton label="Move up" disabled={i === 0} onClick={() => reorder(i, -1)}>
-                    <IconArrowUp className="size-4" />
+                    <ArrowUpIcon className="size-4" />
                   </IconButton>
                   <IconButton label="Move down" disabled={i === visible.length - 1} onClick={() => reorder(i, 1)}>
-                    <IconArrowDown className="size-4" />
+                    <ArrowDownIcon className="size-4" />
                   </IconButton>
                   {project.published && (
                     <a
@@ -148,14 +158,14 @@ export default function ProjectsPage() {
                       title="View on site"
                       className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                     >
-                      <IconExternalLink className="size-4" />
+                      <ExternalLinkIcon className="size-4" />
                     </a>
                   )}
                   <IconButton label="Duplicate" disabled={busy === project.id} onClick={() => void duplicate(project)}>
-                    <IconCopy className="size-4" />
+                    <CopyIcon className="size-4" />
                   </IconButton>
                   <IconButton label={project.archived ? "Restore from archive" : "Archive"} disabled={busy === project.id} onClick={() => void update(project, { archived: !project.archived, ...(project.archived ? {} : { published: false }) })}>
-                    {project.archived ? <IconArchiveOff className="size-4" /> : <IconArchive className="size-4" />}
+                    {project.archived ? <ArchiveRestoreIcon className="size-4" /> : <ArchiveIcon className="size-4" />}
                   </IconButton>
                   <Link
                     href={`${ADMIN}/projects/${project.id}`}
@@ -163,7 +173,7 @@ export default function ProjectsPage() {
                     title="Edit"
                     className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                   >
-                    <IconPencil className="size-4" />
+                    <PencilIcon className="size-4" />
                   </Link>
                 </div>
               </div>

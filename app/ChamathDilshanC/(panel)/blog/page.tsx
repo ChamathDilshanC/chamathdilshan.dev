@@ -4,11 +4,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconExternalLink, IconPencil, IconPlus, IconUpload } from "@tabler/icons-react";
+import { ExternalLinkIcon, PencilIcon, PlusIcon, UploadIcon } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
 import { MediaThumb } from "@/components/admin/media";
@@ -23,7 +23,7 @@ export default function JournalAdminPage() {
   const waiting = draftIds(useSWR<ContentDraftSummary[]>(CONTENT_DRAFTS).data, "post");
 
   const newButton = (
-    <ButtonLink href={`${ADMIN}/blog/new`} variant="primary" icon={<IconPlus className="size-4" />}>
+    <ButtonLink href={`${ADMIN}/blog/new`} variant="primary" icon={<PlusIcon className="size-4" />}>
       New article
     </ButtonLink>
   );
@@ -35,7 +35,7 @@ export default function JournalAdminPage() {
         description="Articles on /blog, newest first. The latest four also appear on the home and about pages."
         actions={
           <>
-            <ButtonLink href={`${ADMIN}/blog/import`} icon={<IconUpload className="size-4" />}>
+            <ButtonLink href={`${ADMIN}/blog/import`} icon={<UploadIcon className="size-4" />}>
               Import article
             </ButtonLink>
             {newButton}
@@ -71,7 +71,7 @@ export default function JournalAdminPage() {
                     title="View on site"
                     className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                   >
-                    <IconExternalLink className="size-4" />
+                    <ExternalLinkIcon className="size-4" />
                   </a>
                 )}
                 <Link
@@ -80,7 +80,7 @@ export default function JournalAdminPage() {
                   title="Edit"
                   className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                 >
-                  <IconPencil className="size-4" />
+                  <PencilIcon className="size-4" />
                 </Link>
               </div>
             </li>

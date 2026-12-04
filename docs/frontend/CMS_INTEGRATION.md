@@ -102,3 +102,20 @@ production API host.
 
 Real Google sign-in, email, Cloudinary, AI providers, PostgreSQL, deployed revalidation,
 field Core Web Vitals, and browsers other than Chrome.
+
+## Admin interface
+
+| Layer | Where | Rule |
+|---|---|---|
+| shadcn/ui primitives (MIT) | `components/admin/shadcn/` | Added with the shadcn CLI (`components.json` points its `ui` alias here). Local changes are listed in each header |
+| Shared controls | `components/admin/ui.tsx` | Pages use these, so a change of look happens in one place |
+| Icons | `lucide-react` | The only icon set |
+| Tokens | `styles/admin.css`, `@theme inline` in `app/globals.css` | Colour names get values only while an admin page is mounted; the public site receives none |
+| Theme | `lib/admin/theme.ts` | `html[data-admin-theme]`; `dark:` utilities follow it, not the system setting |
+
+Dialogs are Radix dialogs: confirmations use an alert dialog (an outside click does not dismiss it),
+and focus returns to the control that opened them (`lib/admin/return-focus.ts`). The select is the
+platform's own (shadcn `native-select`).
+
+Do not run `shadcn add` over an existing file without reading the diff, and replace its `cn` import
+with `@/lib/utils` if the CLI adds the separate `cn` package.

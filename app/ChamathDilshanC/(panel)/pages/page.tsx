@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconExternalLink } from "@tabler/icons-react";
+import { ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
 import { Badge, ButtonLink, Card, ErrorBanner, PageHeader, Spinner } from "@/components/admin/ui";
@@ -34,7 +34,7 @@ export default function PagesPage() {
               title={page.title}
               description={page.path}
               actions={
-                <ButtonLink href={page.path} external variant="ghost" icon={<IconExternalLink className="size-4" />}>
+                <ButtonLink href={page.path} external variant="ghost" icon={<ExternalLinkIcon className="size-4" />}>
                   View
                 </ButtonLink>
               }

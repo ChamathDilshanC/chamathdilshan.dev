@@ -4,18 +4,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-11-11
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import {
-  IconArrowDown,
-  IconArrowUp,
-  IconCloudUpload,
-  IconFileDescription,
-  IconGripVertical,
-  IconTrash,
-} from "@tabler/icons-react";
+import { ArrowDownIcon, ArrowUpIcon, CloudUploadIcon, FileTextIcon, GripVerticalIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { errorMessage, type ExperienceDocumentOut } from "@/lib/admin/api";
 import {
@@ -145,7 +138,7 @@ export function ExperienceDocumentsField({
               )}
             >
               <span className="flex size-10 flex-none items-center justify-center rounded-[6px] bg-neutral-50 text-black-a60">
-                <IconFileDescription className="size-5" />
+                <FileTextIcon className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <Input
@@ -162,15 +155,15 @@ export function ExperienceDocumentsField({
                 </p>
               </div>
               <div className="flex flex-none items-center self-end m:self-auto">
-                <IconGripVertical className="mr-1 size-4 text-black-a60" aria-hidden />
+                <GripVerticalIcon className="mr-1 size-4 text-black-a60" aria-hidden />
                 <IconButton label="Move document up" disabled={index === 0} onClick={() => shift(index, index - 1)}>
-                  <IconArrowUp className="size-3.5" />
+                  <ArrowUpIcon className="size-3.5" />
                 </IconButton>
                 <IconButton label="Move document down" disabled={index === list.length - 1} onClick={() => shift(index, index + 1)}>
-                  <IconArrowDown className="size-3.5" />
+                  <ArrowDownIcon className="size-3.5" />
                 </IconButton>
                 <IconButton label="Remove document" onClick={() => onChange(list.filter((_, itemIndex) => itemIndex !== index))}>
-                  <IconTrash className="size-3.5" />
+                  <Trash2Icon className="size-3.5" />
                 </IconButton>
               </div>
             </li>
@@ -190,7 +183,7 @@ export function ExperienceDocumentsField({
           over ? "border-black-token bg-neutral-50" : "border-black-a16 bg-white-token",
         )}
       >
-        <IconCloudUpload className="size-6 text-black-a60" />
+        <CloudUploadIcon className="size-6 text-black-a60" />
         <p className="text-[13.5px] text-black-token">
           Drop documents here or{" "}
           <button type="button" onClick={() => input.current?.click()} className="cursor-pointer font-medium underline underline-offset-2">

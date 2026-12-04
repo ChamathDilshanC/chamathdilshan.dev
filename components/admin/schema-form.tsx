@@ -10,22 +10,22 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
 import {
-  IconArrowDown,
-  IconArrowLeft,
-  IconArrowRight,
-  IconArrowUp,
-  IconChevronDown,
-  IconGripVertical,
-  IconPhotoPlus,
-  IconPlus,
-  IconTrash,
-  IconX,
-} from "@tabler/icons-react";
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  ChevronDownIcon,
+  GripVerticalIcon,
+  ImagePlusIcon,
+  PlusIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import useSWR from "swr";
 import type { RichNode } from "@/content/contracts";
@@ -432,20 +432,20 @@ function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
               {!fixed && (
                 <div className={cn("flex", !plain && "mt-6")}>
                   <IconButton label="Move up" disabled={i === 0} onClick={() => shift(i, -1)}>
-                    <IconArrowUp className="size-3.5" />
+                    <ArrowUpIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Move down" disabled={i === list.length - 1} onClick={() => shift(i, 1)}>
-                    <IconArrowDown className="size-3.5" />
+                    <ArrowDownIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Remove" disabled={!canRemove} onClick={() => remove(i)}>
-                    <IconTrash className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </IconButton>
                 </div>
               )}
             </div>
           ))}
           {canAdd && (
-            <Button size="sm" variant="ghost" icon={<IconPlus className="size-3.5" />} className="w-fit" onClick={add}>
+            <Button size="sm" variant="ghost" icon={<PlusIcon className="size-3.5" />} className="w-fit" onClick={add}>
               Add {singular.toLowerCase()}
             </Button>
           )}
@@ -482,18 +482,18 @@ function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
                   }}
                   className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 text-left"
                 >
-                  <IconChevronDown className={cn("size-4 flex-none text-black-a60 transition-transform", !expanded && "-rotate-90")} />
+                  <ChevronDownIcon className={cn("size-4 flex-none text-black-a60 transition-transform", !expanded && "-rotate-90")} />
                   <span className="w-5 flex-none text-[12px] text-black-a60 tabular-nums">{i + 1}</span>
                   <span className="truncate text-[13.5px] text-black-token">{itemLabel(item, `${singular} ${i + 1}`)}</span>
                 </button>
                 <IconButton label="Move up" disabled={i === 0} onClick={() => shift(i, -1)}>
-                  <IconArrowUp className="size-3.5" />
+                  <ArrowUpIcon className="size-3.5" />
                 </IconButton>
                 <IconButton label="Move down" disabled={i === list.length - 1} onClick={() => shift(i, 1)}>
-                  <IconArrowDown className="size-3.5" />
+                  <ArrowDownIcon className="size-3.5" />
                 </IconButton>
                 <IconButton label="Remove" disabled={!canRemove} onClick={() => remove(i)}>
-                  <IconTrash className="size-3.5" />
+                  <Trash2Icon className="size-3.5" />
                 </IconButton>
               </div>
               {expanded && (
@@ -510,7 +510,7 @@ function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
         })}
       </ol>
       {canAdd && (
-        <Button size="sm" icon={<IconPlus className="size-3.5" />} className="w-fit" onClick={add}>
+        <Button size="sm" icon={<PlusIcon className="size-3.5" />} className="w-fit" onClick={add}>
           Add {singular.toLowerCase()}
         </Button>
       )}
@@ -566,7 +566,7 @@ function TagsField({ schema, value, onChange, path, label }: NodeProps) {
               onClick={() => onChange(tags.filter((t) => t !== tag))}
               className="cursor-pointer rounded-[3px] p-0.5 text-black-a60 hover:bg-black-a10 hover:text-black-token"
             >
-              <IconX className="size-3" />
+              <XIcon className="size-3" />
             </button>
           </span>
         ))}
@@ -669,7 +669,7 @@ function MediaSlot({
           <MediaThumb url={url} kind={kind} className="aspect-[4/3] w-full" />
         ) : (
           <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1.5 border border-dashed border-black-a16 bg-white-token text-[12px] text-black-a60 group-hover:border-black-token group-hover:text-black-token">
-            <IconPhotoPlus className="size-5" />
+            <ImagePlusIcon className="size-5" />
             {pick === "video" ? "Add video" : pick === "any" ? "Add image or video" : "Add image"}
           </span>
         )}
@@ -864,7 +864,7 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
         <p className="text-[12.5px] font-semibold tracking-[-0.1px] text-black-token">
           {label} <span className="font-normal text-black-a60">({list.length})</span>
         </p>
-        <Button size="sm" icon={<IconPhotoPlus className="size-3.5" />} onClick={() => setPicking(true)} disabled={list.length >= max}>
+        <Button size="sm" icon={<ImagePlusIcon className="size-3.5" />} onClick={() => setPicking(true)} disabled={list.length >= max}>
           Add images or videos
         </Button>
       </div>
@@ -891,7 +891,7 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
               <div className="relative">
                 <MediaThumb url={item.url} kind={item.kind} alt={item.alt} className="aspect-[16/10] w-full rounded-[6px]" />
                 <span className="absolute top-1.5 left-1.5 flex h-5.5 items-center gap-1 rounded-[4px] bg-black/60 px-1.5 text-[11px] text-white">
-                  <IconGripVertical className="size-3" />
+                  <GripVerticalIcon className="size-3" />
                   {i + 1}
                 </span>
               </div>
@@ -907,13 +907,13 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
                 <span className="pl-1 text-[11.5px] text-black-a60 capitalize">{item.kind}</span>
                 <div className="flex">
                   <IconButton label="Move earlier" disabled={i === 0} onClick={() => shift(i, i - 1)}>
-                    <IconArrowLeft className="size-3.5" />
+                    <ArrowLeftIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Move later" disabled={i === list.length - 1} onClick={() => shift(i, i + 1)}>
-                    <IconArrowRight className="size-3.5" />
+                    <ArrowRightIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Remove from gallery" onClick={() => onChange(list.filter((_, j) => j !== i))}>
-                    <IconTrash className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </IconButton>
                 </div>
               </div>

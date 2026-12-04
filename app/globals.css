@@ -7,12 +7,37 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 
 @import "tailwindcss";
 @import "../styles/editorial.css";
 @import "../styles/richtext.css";
+
+/* The admin's theme switch, not the system setting, drives `dark:` utilities. */
+@custom-variant dark (&:where([data-admin-theme="dark"] *));
+
+/* shadcn/ui colour names (components/admin/shadcn). styles/admin.css gives them values. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
 
 @theme {
   /* Breakpoints match the reference's Framer breakpoints: tablet 810, desktop 1200. */
@@ -151,13 +176,6 @@
 /* ------------------------------------------------------------------------- */
 /* Admin panel (components/admin). Kept verbatim from the previous frontend.  */
 /* ------------------------------------------------------------------------- */
-
-/* Admin panel: light surfaces, so focus rings are dark. */
-.admin-shell :focus-visible {
-  outline: 2px solid #000;
-  outline-offset: 2px;
-  box-shadow: none;
-}
 
 /* Sign-in background (components/admin/auth-frame.tsx): grain over an orange/red radial. */
 .glow-gradient {

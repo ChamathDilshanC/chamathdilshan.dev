@@ -5,11 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconRefresh } from "@tabler/icons-react";
+import { RefreshCwIcon } from "lucide-react";
 import useSWR from "swr";
 import { StatusList } from "@/components/admin/status-list";
 import { Button, Card, ErrorBanner, PageHeader, Spinner, timeAgo } from "@/components/admin/ui";
@@ -25,7 +25,7 @@ export default function IntegrationsPage() {
         title="Integrations"
         description="Services the site depends on. Keys are set as environment variables on the API and never reach this browser."
         actions={
-          <Button icon={<IconRefresh className="size-4" />} loading={isValidating} onClick={() => void mutate()}>
+          <Button icon={<RefreshCwIcon className="size-4" />} loading={isValidating} onClick={() => void mutate()}>
             Check again
           </Button>
         }

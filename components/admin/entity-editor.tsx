@@ -6,12 +6,12 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
 import { useRouter } from "next/navigation";
-import { IconSparkles } from "@tabler/icons-react";
+import { SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import useSWR from "swr";
 import { adminFetch, errorMessage, type JsonSchemaRoot } from "@/lib/admin/api";
@@ -136,7 +136,7 @@ function Failed({ cfg, error }: { cfg: Config; error: unknown }) {
 function StudioLink({ exists }: { exists: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-[8px] bg-neutral-100 p-3 text-[13px]">
-      <ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>
+      <ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<SparklesIcon className="size-4" />}>
         {exists ? "Open GitHub AI Project Studio" : "Import from GitHub instead"}
       </ButtonLink>
     </div>

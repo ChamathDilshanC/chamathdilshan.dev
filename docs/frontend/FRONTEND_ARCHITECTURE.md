@@ -1,6 +1,6 @@
 # Frontend Architecture — Phase 01 editorial rebuild
 
-> **Author:** ChamathDilshanC · **Last updated:** 2026-12-03
+> **Author:** ChamathDilshanC · **Last updated:** 2026-12-05
 > **Scope:** the public site. The admin CMS (`/ChamathDilshanC`), `/api/revalidate`, `proxy.ts`
 > and the security headers are unchanged by Phase 01.
 
@@ -16,10 +16,10 @@
 | Motion | A small in-house scroll engine plus CSS keyframes | No GSAP, Lenis or `motion` at runtime (see `MOTION_SYSTEM.md`) |
 | Tests | Vitest 2 (unit and integration), Playwright 1.65 with axe-core (e2e, a11y, visual) | See `TESTING_REPORT.md` |
 
-Runtime dependencies were reduced. `three`, `@react-three/fiber`, `lenis`, `reshaped`, `radix-ui`,
-`lucide-react`, `@animate-ui/react`, `cn` and `motion` served only the removed public UI and were
-uninstalled. The admin's dependencies (`@tabler/icons-react`, `swr`, `goey-toast`, `clsx`,
-`tailwind-merge`) are kept.
+Runtime dependencies were reduced. `three`, `@react-three/fiber`, `lenis`, `reshaped`,
+`@animate-ui/react` and `motion` served only the removed public UI and were uninstalled. The admin
+uses shadcn/ui (`radix-ui`, `class-variance-authority`), `lucide-react`, Tiptap, `swr`,
+`goey-toast`, `clsx` and `tailwind-merge`; `@tabler/icons-react` was replaced by `lucide-react`.
 
 ## 2. Directory layout
 

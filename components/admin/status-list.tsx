@@ -6,19 +6,19 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconAlertTriangle, IconCircleCheck, IconCircleDashed, IconCircleOff } from "@tabler/icons-react";
+import { CircleCheckIcon, CircleDashedIcon, CircleOffIcon, TriangleAlertIcon } from "lucide-react";
 import type { Check } from "@/lib/admin/operations";
 import { cn } from "@/lib/utils";
 
 const LOOK = {
-  ok: { label: "Verified", icon: IconCircleCheck, tone: "text-emerald-600" },
-  error: { label: "Failing", icon: IconAlertTriangle, tone: "text-red-600" },
-  unverified: { label: "Not verified", icon: IconCircleDashed, tone: "text-amber-600" },
-  not_configured: { label: "Not configured", icon: IconCircleOff, tone: "text-black-a60" },
+  ok: { label: "Verified", icon: CircleCheckIcon, tone: "text-emerald-600" },
+  error: { label: "Failing", icon: TriangleAlertIcon, tone: "text-red-600" },
+  unverified: { label: "Not verified", icon: CircleDashedIcon, tone: "text-amber-600" },
+  not_configured: { label: "Not configured", icon: CircleOffIcon, tone: "text-black-a60" },
 } as const;
 
 export function StatusList({ checks }: { checks: Check[] }) {

@@ -6,11 +6,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconShieldLock } from "@tabler/icons-react";
+import { ShieldCheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAdminTheme } from "@/lib/admin/theme";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ export function AuthFrame({ step, title, description, children }: {
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-neutral-50 px-4 py-10 text-black-token">
       <div className="flex w-full max-w-104 items-center justify-between">
         <AdminBrand />
-        <IconShieldLock className="size-5 text-black-a60" aria-hidden />
+        <ShieldCheckIcon className="size-5 text-black-a60" aria-hidden />
       </div>
       <section className="w-full max-w-104 rounded-[14px] bg-white-token p-7 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)] ring-1 ring-black-a10 m:p-9">
         <div className="flex gap-1.5" aria-hidden>

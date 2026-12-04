@@ -6,11 +6,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
-import { IconChartLine, IconPhotoPlus, IconPlus, IconSparkles } from "@tabler/icons-react";
+import { ChartLineIcon, ImagePlusIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 import { ActivityList } from "@/components/admin/activity";
@@ -39,13 +39,13 @@ export default function OverviewPage() {
         description="Content, visitors and service health in one place."
         actions={
           <>
-            <ButtonLink href={`${ADMIN}/media`} icon={<IconPhotoPlus className="size-4" />}>
+            <ButtonLink href={`${ADMIN}/media`} icon={<ImagePlusIcon className="size-4" />}>
               Upload media
             </ButtonLink>
-            <ButtonLink href={`${ADMIN}/projects/studio`} icon={<IconSparkles className="size-4" />}>
+            <ButtonLink href={`${ADMIN}/projects/studio`} icon={<SparklesIcon className="size-4" />}>
               Import from GitHub
             </ButtonLink>
-            <ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<IconPlus className="size-4" />}>
+            <ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<PlusIcon className="size-4" />}>
               New project
             </ButtonLink>
           </>
@@ -70,7 +70,7 @@ export default function OverviewPage() {
       <Card
         title="Last 7 days"
         actions={
-          <ButtonLink href={`${ADMIN}/analytics`} variant="ghost" icon={<IconChartLine className="size-4" />}>
+          <ButtonLink href={`${ADMIN}/analytics`} variant="ghost" icon={<ChartLineIcon className="size-4" />}>
             Analytics
           </ButtonLink>
         }
