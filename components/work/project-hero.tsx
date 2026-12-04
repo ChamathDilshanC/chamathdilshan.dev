@@ -8,9 +8,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
-import type { Project } from "@/content/contracts";
+import type { Project, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { RevealWords } from "@/components/motion/reveal-text";
 import { HighlightLink } from "@/components/ui/highlight-link";
@@ -20,20 +20,21 @@ import { afterFirstSentence, firstSentence, shortTitle, splitLines } from "@/lib
 interface ProjectHeroProps {
   project: Project;
   variant?: "opening" | "closing";
+  text: InterfaceText["project"];
 }
 
 /** The best public link for a project: live site, then demo video, then source. */
-export function primaryLink(project: Project): { href: string; label: string } | null {
-  if (project.links.live) return { href: project.links.live, label: "Live project" };
-  if (project.links.video) return { href: project.links.video, label: "Watch the demo" };
-  if (project.links.repository) return { href: project.links.repository, label: "View the source" };
+export function primaryLink(project: Project, text: InterfaceText["project"]): { href: string; label: string } | null {
+  if (project.links.live) return { href: project.links.live, label: text.liveLink };
+  if (project.links.video) return { href: project.links.video, label: text.demoLink };
+  if (project.links.repository) return { href: project.links.repository, label: text.sourceLink };
   return null;
 }
 
-export function ProjectHero({ project, variant = "opening" }: ProjectHeroProps) {
+export function ProjectHero({ project, variant = "opening", text }: ProjectHeroProps) {
   const [top, bottom] = splitLines(shortTitle(project.title));
   const opening = variant === "opening";
-  const link = primaryLink(project);
+  const link = primaryLink(project, text);
   const TitleTag = opening ? "h1" : "p";
   // A one-sentence summary would print twice (tagline and paragraph), so the
   // tagline falls back to the category in that case.
@@ -62,7 +63,7 @@ export function ProjectHero({ project, variant = "opening" }: ProjectHeroProps) 
         {opening ? (
           <>
             <p className="enter flex items-center gap-3 text-label font-semibold text-lime uppercase" style={vars({ "--enter-delay": "0.2s" })}>
-              Indx <span aria-hidden="true" className="h-px w-8 bg-white/70" />
+              {text.index} <span aria-hidden="true" className="h-px w-8 bg-white/70" />
             </p>
             <p className="enter mt-2 text-body font-semibold tracking-[-0.05em]" style={vars({ "--enter-delay": "0.3s" })}>
               {tagline}
@@ -100,7 +101,7 @@ export function ProjectHero({ project, variant = "opening" }: ProjectHeroProps) 
             {project.category}
           </p>
           <p className="absolute top-[64%] right-6 hidden text-right text-small font-semibold m:block">
-            Released <span className="block font-normal opacity-80">{project.year}</span>
+            {text.released} <span className="block font-normal opacity-80">{project.year}</span>
           </p>
           <p aria-hidden="true" className="absolute right-6 -bottom-[0.18em] text-[clamp(6rem,4rem+10vw,17rem)] leading-none font-bold tracking-[-0.08em] text-white/15">
             {project.year}

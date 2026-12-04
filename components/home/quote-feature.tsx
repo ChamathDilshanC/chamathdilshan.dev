@@ -7,9 +7,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
-import type { HomeContent, MediaAsset, Project } from "@/content/contracts";
+import type { HomeContent, MediaAsset, Project, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { RevealWords } from "@/components/motion/reveal-text";
 import { PlayCircle } from "@/components/ui/icons";
@@ -19,9 +19,10 @@ interface QuoteFeatureProps {
   portrait: MediaAsset;
   /** A project with a demo video, or null to omit the feature row. */
   feature: Project | null;
+  text: InterfaceText["home"];
 }
 
-export function QuoteFeature({ quote, portrait, feature }: QuoteFeatureProps) {
+export function QuoteFeature({ quote, portrait, feature, text }: QuoteFeatureProps) {
   return (
     <section aria-label="Quote" className="grid gap-12 bg-lime px-6 py-16 text-ink m:grid-cols-2 m:gap-6 m:py-[3.75rem]">
       <figure className="flex flex-col justify-center m:pl-[6%]">
@@ -38,7 +39,7 @@ export function QuoteFeature({ quote, portrait, feature }: QuoteFeatureProps) {
             <span className="flex items-center gap-4">
               <PlayCircle className="size-9 shrink-0 text-ink transition-transform duration-500 ease-editorial group-hover:scale-110" />
               <span className="text-[clamp(1.25rem,1rem+0.6vw,1.75rem)] leading-none font-bold tracking-[-0.05em] uppercase">
-                {feature.title} — product demo
+                {feature.title} — {text.demoCaption}
               </span>
             </span>
             <span aria-hidden="true" className="mt-3 block h-2 bg-ink" />

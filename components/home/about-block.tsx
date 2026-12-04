@@ -7,20 +7,21 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
-import type { HomeContent, Profile } from "@/content/contracts";
+import type { HomeContent, Profile, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { RevealWords } from "@/components/motion/reveal-text";
 import { HighlightLink } from "@/components/ui/highlight-link";
 import { SocialIcon } from "@/components/ui/icons";
 
 interface AboutBlockProps {
+  text: InterfaceText["home"];
   about: HomeContent["about"];
   profile: Profile;
 }
 
-export function AboutBlock({ about, profile }: AboutBlockProps) {
+export function AboutBlock({ about, profile, text }: AboutBlockProps) {
   return (
     <section id="about-me" aria-labelledby="about-title" className="bg-ink px-6 pt-24 pb-24 text-fog m:pt-[5.5rem]">
       <div className="grid gap-12 m:grid-cols-[1fr_minmax(0,30%)_1fr] m:gap-[4%]">
@@ -60,7 +61,7 @@ export function AboutBlock({ about, profile }: AboutBlockProps) {
           </p>
           <p className="mt-6 font-plex text-label leading-[1.3] uppercase">{about.practice.note}</p>
           <span aria-hidden="true" className="mt-8 block h-1 bg-steel" />
-          <p className="mt-6 text-label font-semibold uppercase">Socials</p>
+          <p className="mt-6 text-label font-semibold uppercase">{text.socials}</p>
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
             {profile.socials.map((social) => (
               <li key={social.href}>
@@ -80,7 +81,7 @@ export function AboutBlock({ about, profile }: AboutBlockProps) {
           <div className="flex gap-4">
             <span aria-hidden="true" className="w-1.5 bg-graphite" />
             <div>
-              <p className="text-label font-semibold text-ash uppercase">Things I do</p>
+              <p className="text-label font-semibold text-ash uppercase">{text.services}</p>
               <ul className="mt-2 text-[1.25rem] leading-[1.05] font-bold tracking-[-0.05em] uppercase">
                 {about.services.map((service) => (
                   <li key={service}>{service}</li>
@@ -88,7 +89,7 @@ export function AboutBlock({ about, profile }: AboutBlockProps) {
               </ul>
             </div>
           </div>
-          <HighlightLink href="/work" label="View the work" className="mt-10" />
+          <HighlightLink href="/work" label={text.workLink} className="mt-10" />
         </div>
       </div>
     </section>

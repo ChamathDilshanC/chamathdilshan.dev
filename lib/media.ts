@@ -8,9 +8,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-11-05
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
-
+import type { MediaAsset, Project } from "@/content/contracts";
 import type { ImageLoaderProps } from "next/image";
 
 const CLOUDINARY = "https://res.cloudinary.com/";
@@ -97,4 +97,15 @@ export function thumbnail(src: string, width = 320): string {
   if (!isCloudinary(src)) return src;
   if (src.includes("/video/upload/")) return videoPoster(src)?.replace("w_1600", `w_${width}`) ?? src;
   return cloudinaryLoader({ src, width, quality: undefined });
+}
+
+/**
+ * The picture a project card shows: the owner's thumbnail, else the hero media.
+ *
+ * @param project - A project.
+ * @returns The asset to draw on cards.
+ * @example <MediaImage asset={cardImage(project)} sizes="250px" />
+ */
+export function cardImage(project: Pick<Project, "cover" | "thumbnail">): MediaAsset {
+  return project.thumbnail ?? project.cover;
 }

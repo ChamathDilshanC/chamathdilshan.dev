@@ -8,9 +8,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
-import type { Article, ArticleSection } from "@/content/contracts";
+import type { Article, ArticleSection, MediaAsset, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { ArticleCover } from "@/components/thoughts/article-cover";
 import { inlineMarkdown } from "@/components/thoughts/inline-markdown";
@@ -19,13 +19,13 @@ import { formatDate } from "@/lib/format";
 import { videoPoster, videoSrc } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
-export function ArticleHeader({ article }: { article: Article }) {
+export function ArticleHeader({ article, text }: { article: Article; text: InterfaceText["article"] }) {
   return (
     <header className="grid gap-8 px-6 pt-24 pb-14 m:grid-cols-[13.8%_1fr] m:gap-10 m:pt-[6.25rem]">
       <div className="flex items-center gap-4 m:block">
         <MediaImage asset={article.author.avatar} alt="" sizes="200px" frameClassName="aspect-[200/250] w-20 m:w-full" className="object-[50%_20%]" />
         <p className="text-small font-semibold m:mt-4">
-          <span className="block text-smoke">Written by</span>
+          <span className="block text-smoke">{text.writtenBy}</span>
           {article.author.name}
         </p>
         <div aria-hidden="true" className="tex-hlines mt-6 hidden h-60 [--line-gap:11px] m:block" />
@@ -38,11 +38,11 @@ export function ArticleHeader({ article }: { article: Article }) {
         <span aria-hidden="true" className="mt-4 block h-2 bg-graphite" />
         <p className="mt-5 max-w-[56rem] text-heading-3 font-bold uppercase">{article.excerpt}</p>
         <p className="mt-6 text-small font-semibold">
-          <span className="text-smoke">Reading time</span> {article.readingMinutes} minute{article.readingMinutes === 1 ? "" : "s"}
+          <span className="text-smoke">{text.readingTime}</span> {article.readingMinutes} {article.readingMinutes === 1 ? text.minute : text.minutes}
         </p>
         {article.tags?.length ? (
           <p className="mt-1 text-small font-semibold">
-            <span className="text-smoke">Tags</span> {article.tags.join(", ")}
+            <span className="text-smoke">{text.tags}</span> {article.tags.join(", ")}
           </p>
         ) : null}
       </div>
@@ -76,6 +76,23 @@ function ClassicSections({ sections: all }: { sections: ArticleSection[] }) {
               <p key={index}>{inlineMarkdown(paragraph)}</p>
             ))}
           </div>
+          {opening.images.length + opening.videos.length > 0 ? (
+            // One full-width picture, or two side by side, as the editor promises.
+            <div className="mt-14 grid gap-6 m:grid-cols-2 m:px-8">
+              {opening.images.map((image) => (
+                <MediaImage
+                  key={image.src}
+                  asset={image}
+                  sizes={opening.images.length > 1 ? "(min-width: 810px) 50vw, 100vw" : "100vw"}
+                  tone="natural"
+                  frameClassName={cn("w-full bg-paper", opening.images.length > 1 ? "aspect-square" : "aspect-[16/9] m:col-span-2")}
+                />
+              ))}
+              {opening.videos.map((video) => (
+                <SectionVideo key={video.src} video={video} title={opening.title} />
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -105,16 +122,7 @@ function ClassicSections({ sections: all }: { sections: ArticleSection[] }) {
                   />
                 ))}
                 {section.videos.map((video) => (
-                  <video
-                    key={video.src}
-                    controls
-                    playsInline
-                    preload="none"
-                    src={videoSrc(video.src)}
-                    poster={video.poster ?? videoPoster(video.src)}
-                    aria-label={video.alt || `${section.title} — video`}
-                    className="aspect-video w-full bg-ink"
-                  />
+                  <SectionVideo key={video.src} video={video} title={section.title} />
                 ))}
               </div>
             ) : null}
@@ -122,5 +130,19 @@ function ClassicSections({ sections: all }: { sections: ArticleSection[] }) {
         );
       })}
     </>
+  );
+}
+
+function SectionVideo({ video, title }: { video: MediaAsset; title: string }) {
+  return (
+    <video
+      controls
+      playsInline
+      preload="none"
+      src={videoSrc(video.src)}
+      poster={video.poster ?? videoPoster(video.src)}
+      aria-label={video.alt || `${title} — video`}
+      className="aspect-video w-full bg-ink"
+    />
   );
 }

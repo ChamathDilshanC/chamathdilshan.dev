@@ -6,8 +6,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
+import { cardImage } from "@/lib/media";
 import Link from "next/link";
 import type { Project } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
@@ -17,7 +18,7 @@ import { firstSentence, shortTitle } from "@/lib/text";
 export function ProjectCompactRow({ project }: { project: Project }) {
   return (
     <article className="group relative grid gap-5 py-10 m:grid-cols-[17.4%_1fr_auto] m:items-center m:gap-8 l:grid-cols-[17.4%_1fr_18rem]">
-      <MediaImage asset={project.cover} alt="" sizes="(min-width: 810px) 250px, 100vw" frameClassName="aspect-[250/140] w-full" />
+      <MediaImage asset={cardImage(project)} alt="" sizes="(min-width: 810px) 250px, 100vw" frameClassName="aspect-[250/140] w-full" />
       <div>
         <h3 className="text-heading-2 font-bold uppercase [overflow-wrap:anywhere]">
           <Link href={`/work/${project.slug}`} className="after:absolute after:inset-0">

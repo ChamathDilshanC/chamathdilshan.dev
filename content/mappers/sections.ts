@@ -9,12 +9,13 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type {
   AboutPageContent,
   ChatContent,
   HomeContent,
+  InterfaceText,
   LegalDocument,
   MediaAsset,
   Navigation,
@@ -33,6 +34,7 @@ export interface EditorialContent {
   seo: SeoContent;
   legal: Record<LegalDocument["slug"], LegalDocument>;
   chat: ChatContent;
+  ui: InterfaceText;
 }
 
 /** An image as the CMS stores it. */
@@ -136,6 +138,7 @@ export function toSections(content: EditorialContent): Sections {
     },
     "v2.navigation": content.navigation,
     "v2.chat": content.chat,
+    "v2.interface": content.ui,
     "v2.seo": { ...content.seo, socialImage: content.seo.socialImage ? toImage(content.seo.socialImage) : null },
     "v2.about": { ...content.about, videos: content.about.videos.map(toVideo) },
     "v2.page.work": content.pages.work,
@@ -200,8 +203,16 @@ export function fromSections(sections: Sections, fallback: EditorialContent): Ed
   const legal = (slug: LegalDocument["slug"], key: string): LegalDocument =>
     read<LegalDocument>(key, fallback.legal[slug], (data) => ({ ...(data as unknown as LegalDocument), slug }));
 
+  // Merged word by word, so a label added after the section was saved still shows.
+  const ui = read<InterfaceText>("v2.interface", fallback.ui, (data) =>
+    Object.fromEntries(
+      Object.entries(fallback.ui).map(([group, words]) => [group, { ...words, ...(isObject(data[group]) ? (data[group] as Json) : {}) }]),
+    ) as unknown as InterfaceText,
+  );
+
   return {
     profile,
+    ui,
     navigation: read<Navigation>("v2.navigation", fallback.navigation),
     home: home as unknown as HomeContent,
     about: read<AboutPageContent>("v2.about", fallback.about, (data) => ({

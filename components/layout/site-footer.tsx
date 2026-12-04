@@ -6,15 +6,16 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import Link from "next/link";
-import type { Navigation, Profile } from "@/content/contracts";
+import type { Navigation, Profile, InterfaceText } from "@/content/contracts";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { FitText } from "@/components/ui/fit-text";
 import { RollText } from "@/components/ui/roll-text";
 
 interface SiteFooterProps {
+  text: InterfaceText["footer"];
   profile: Profile;
   navigation: Navigation;
 }
@@ -22,7 +23,7 @@ interface SiteFooterProps {
 // min-h-6 keeps each link a 24px target (WCAG 2.2, 2.5.8).
 const linkClass = "block min-h-6 w-fit text-body leading-[1.4] font-bold tracking-[-0.04em] uppercase";
 
-export function SiteFooter({ profile, navigation }: SiteFooterProps) {
+export function SiteFooter({ profile, navigation, text }: SiteFooterProps) {
   const year = new Date().getUTCFullYear();
   const external = profile.socials.filter((social) => social.network !== "email");
 
@@ -85,7 +86,7 @@ export function SiteFooter({ profile, navigation }: SiteFooterProps) {
               ))}
               <li>
                 <Link href="/404" className={linkClass}>
-                  <RollText text="404" />
+                  <RollText text={text.notFoundLink} />
                 </Link>
               </li>
             </ul>
@@ -99,9 +100,9 @@ export function SiteFooter({ profile, navigation }: SiteFooterProps) {
 
       <div className="flex items-center justify-between gap-4 border-t border-ink/90 px-6 py-3 text-small font-semibold">
         <p>
-          © {year} {profile.name}. All work, all rights.
+          © {year} {profile.name}. {text.rights}
         </p>
-        <BackToTop />
+        <BackToTop label={text.backToTop} />
         <p className="hidden m:block">
           {profile.location} — {profile.availability}
         </p>

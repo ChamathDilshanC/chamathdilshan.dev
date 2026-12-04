@@ -11,7 +11,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import { draftMode } from "next/headers";
 import { connection } from "next/server";
@@ -28,7 +28,12 @@ export async function PublicChrome({ children }: { children: ReactNode }) {
   await connection();
   const previewing = (await draftMode()).isEnabled;
   const repository = getRepository();
-  const [profile, navigation, chat] = await Promise.all([repository.getProfile(), repository.getNavigation(), repository.getChatContent()]);
+  const [profile, navigation, chat, text] = await Promise.all([
+    repository.getProfile(),
+    repository.getNavigation(),
+    repository.getChatContent(),
+    repository.getInterfaceText(),
+  ]);
 
   return (
     <div className="bg-ink text-white">
@@ -43,8 +48,8 @@ export async function PublicChrome({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1} className="outline-none">
         {children}
       </main>
-      <SiteFooter profile={profile} navigation={navigation} />
-      {API_URL && chat.enabled && chat.showLauncher ? <ChatLauncher content={chat} endpoint={`${API_URL}/api/chat`} /> : null}
+      <SiteFooter profile={profile} navigation={navigation} text={text.footer} />
+      {API_URL && chat.enabled && chat.showLauncher ? <ChatLauncher content={chat} text={text.assistant} endpoint={`${API_URL}/api/chat`} /> : null}
       {previewing && <PreviewBanner />}
       {/* Draft previews are the owner looking at their own work: not a visit. */}
       {API_URL && !previewing ? <AnalyticsTracker endpoint={`${API_URL}/api/analytics/collect`} /> : null}

@@ -7,14 +7,15 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import type { ExperienceDocument } from "@/content/contracts";
+import type { ExperienceDocument, InterfaceText } from "@/content/contracts";
 
 interface ProtectedDocumentsProps {
+  text: InterfaceText["about"];
   /** The API's base address. */
   apiUrl: string;
   experienceId: number;
@@ -72,7 +73,7 @@ function Viewer({ url, label, watermark }: { url: string; label: string; waterma
   );
 }
 
-export function ProtectedDocuments({ apiUrl, experienceId, company, documents, watermark }: ProtectedDocumentsProps) {
+export function ProtectedDocuments({ apiUrl, experienceId, company, documents, watermark, text }: ProtectedDocumentsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<ExperienceDocument | null>(null);
 
@@ -93,7 +94,7 @@ export function ProtectedDocuments({ apiUrl, experienceId, company, documents, w
         {documents.map((item) => (
           <li key={item.id}>
             <button type="button" onClick={() => setOpen(item)} aria-haspopup="dialog" className="min-h-9 border border-white/30 px-3 py-2 text-left font-plex text-label uppercase transition-colors hover:border-lime hover:bg-lime hover:text-ink">
-              View — {item.label}
+              {text.viewDocument} {item.label}
             </button>
           </li>
         ))}

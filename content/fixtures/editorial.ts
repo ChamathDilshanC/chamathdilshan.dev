@@ -5,10 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type { EditorialContent } from "../mappers/sections";
 import { home } from "./home";
+import { interfaceText } from "./interface";
 import { aboutPage, chatContent, legalDocuments, pageContent, seoContent } from "./pages";
 import { navigation, profile } from "./profile";
 
@@ -21,4 +22,5 @@ export const editorialFallback: EditorialContent = {
   seo: seoContent,
   legal: legalDocuments,
   chat: chatContent,
+  ui: interfaceText,
 };

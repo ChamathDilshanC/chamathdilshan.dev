@@ -8,10 +8,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
+import { cardImage } from "@/lib/media";
 import Link from "next/link";
-import type { Project } from "@/content/contracts";
+import type { Project, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { firstSentence, shortTitle } from "@/lib/text";
 
@@ -19,14 +20,15 @@ interface ProjectRowProps {
   project: Project;
   /** The first row's image is above the fold. */
   eager?: boolean;
+  text: InterfaceText["project"];
 }
 
-export function ProjectRow({ project, eager = false }: ProjectRowProps) {
+export function ProjectRow({ project, eager = false, text }: ProjectRowProps) {
   const title = shortTitle(project.title);
   return (
     <article className="relative grid h-[100svh] min-h-[560px] overflow-hidden bg-paper text-ink m:sticky m:top-0 m:grid-cols-[44.7%_7%_1fr]">
       <MediaImage
-        asset={project.cover}
+        asset={cardImage(project)}
         alt=""
         eager={eager}
         sizes="(min-width: 810px) 49vw, 100vw"
@@ -37,7 +39,7 @@ export function ProjectRow({ project, eager = false }: ProjectRowProps) {
       <div aria-hidden="true" className="tex-hlines order-2 hidden m:mt-[60px] m:block" />
 
       <div className="relative order-1 flex flex-col px-5 pt-[8.5rem] pb-8 text-white m:px-6 m:pt-[8.5rem] m:text-ink">
-        <p className="text-label font-semibold opacity-70">(Project)</p>
+        <p className="text-label font-semibold opacity-70">({text.overview})</p>
         <h2 className="mt-8 text-display-l font-bold uppercase [overflow-wrap:anywhere]">
           <Link href={`/work/${project.slug}`} className="after:absolute after:inset-0 hover:text-steel max-m:hover:text-lime">
             {title}

@@ -131,6 +131,10 @@ export interface Project {
   /** Flat technology list, most relevant first. */
   tech: string[];
   cover: MediaAsset;
+  /** The card picture, when the owner chose one apart from the hero media. */
+  thumbnail?: MediaAsset;
+  /** Headline figures of the case study. */
+  results?: Array<{ label: string; value: string }>;
   gallery: MediaAsset[];
   links: {
     live: string | null;
@@ -445,6 +449,130 @@ export interface PageContent {
   work: WorkPageContent;
   thoughts: ThoughtsPageContent;
   contact: ContactPageContent;
+}
+
+/**
+ * Fixed words of the page templates: labels, headings and buttons that belong to
+ * a layout rather than to one record. Edited in the CMS as "Interface text".
+ */
+export interface InterfaceText {
+  /** Footer. */
+  footer: {
+    rights: string;
+    backToTop: string;
+    notFoundLink: string;
+  };
+  /** Assistant buttons. */
+  assistant: {
+    launcher: string;
+    close: string;
+    questionLabel: string;
+    send: string;
+    stop: string;
+    retry: string;
+    thinking: string;
+  };
+  /** Home page labels. */
+  home: {
+    socials: string;
+    services: string;
+    workLink: string;
+    shippedIn: string;
+    caseStudyLink: string;
+    technologies: string;
+    phasePrefix: string;
+    modulePrefix: string;
+    demoCaption: string;
+  };
+  /** About page headings. */
+  about: {
+    title: string;
+    principles: string;
+    principlesAccent: string;
+    process: string;
+    step: string;
+    experience: string;
+    rangeJoiner: string;
+    present: string;
+    viewDocument: string;
+    education: string;
+    recognition: string;
+    videos: string;
+    skills: string;
+    toolbox: string;
+    contactLink: string;
+  };
+  /** Work list and project pages. */
+  project: {
+    overview: string;
+    exploreFirst: string;
+    exploreSecond: string;
+    liveLink: string;
+    demoLink: string;
+    sourceLink: string;
+    index: string;
+    released: string;
+    typeOfWork: string;
+    builtWith: string;
+    source: string;
+    openSource: string;
+    privateSource: string;
+    introduction: string;
+    audience: string;
+    challenge: string;
+    solution: string;
+    results: string;
+    architecture: string;
+    architectureHeading: string;
+    part: string;
+    achievements: string;
+    features: string;
+    stack: string;
+    technologies: string;
+    gallery: string;
+    more: string;
+  };
+  /** Article list and article pages. */
+  article: {
+    by: string;
+    minRead: string;
+    writtenBy: string;
+    readingTime: string;
+    minute: string;
+    minutes: string;
+    tags: string;
+    previous: string;
+    next: string;
+    neighbourBy: string;
+    more: string;
+  };
+  /** Contact form. */
+  contact: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    message: string;
+    topic: string;
+    topicPlaceholder: string;
+    submit: string;
+    sending: string;
+    success: string;
+    privacyNote: string;
+    privacyLink: string;
+  };
+  /** Legal pages. */
+  legal: {
+    updated: string;
+  };
+  /** Page not found (404). */
+  notFound: {
+    pageTitle: string;
+    heading: string;
+    headingSecond: string;
+    code: string;
+    message: string;
+    link: string;
+  };
 }
 
 export interface LegalSection {

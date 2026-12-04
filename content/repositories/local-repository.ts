@@ -12,6 +12,7 @@ import type { Article, ArticleRecord, ExperienceEntry, Project, Skill } from "@/
 import articleRecords from "@/content/fixtures/articles.json";
 import experienceRecords from "@/content/fixtures/experience.json";
 import { home } from "@/content/fixtures/home";
+import { interfaceText } from "@/content/fixtures/interface";
 import { aboutPage, chatContent, legalDocuments, pageContent, seoContent } from "@/content/fixtures/pages";
 import { navigation, profile } from "@/content/fixtures/profile";
 import projectRecords from "@/content/fixtures/projects.json";
@@ -69,6 +70,10 @@ export class LocalPortfolioRepository implements PortfolioContentRepository {
 
   async getChatContent() {
     return clone(chatContent);
+  }
+
+  async getInterfaceText() {
+    return clone(interfaceText);
   }
 
   async getHomeContent() {

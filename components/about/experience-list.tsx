@@ -6,21 +6,22 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
-import type { ExperienceEntry } from "@/content/contracts";
+import type { ExperienceEntry, InterfaceText } from "@/content/contracts";
 import { ProtectedDocuments } from "@/components/about/protected-documents";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { formatMonthYear } from "@/lib/format";
 
 interface ExperienceListProps {
+  text: InterfaceText["about"];
   entries: ExperienceEntry[];
   /** The API's base address; documents are offered only when one is set. */
   apiUrl: string;
   watermark: string;
 }
 
-export function ExperienceList({ entries, apiUrl, watermark }: ExperienceListProps) {
+export function ExperienceList({ entries, apiUrl, watermark, text }: ExperienceListProps) {
   return (
     <ol className="border-t border-white/20">
       {entries.map((entry) => (
@@ -40,7 +41,7 @@ export function ExperienceList({ entries, apiUrl, watermark }: ExperienceListPro
             <p className="mt-2 font-plex text-label text-ash uppercase">{entry.location}</p>
             {apiUrl && entry.id !== undefined && entry.documents?.length ? (
               <div className="mt-5">
-                <ProtectedDocuments apiUrl={apiUrl} experienceId={entry.id} company={entry.company} documents={entry.documents} watermark={watermark} />
+                <ProtectedDocuments apiUrl={apiUrl} experienceId={entry.id} company={entry.company} documents={entry.documents} watermark={watermark} text={text} />
               </div>
             ) : null}
           </div>
@@ -50,8 +51,8 @@ export function ExperienceList({ entries, apiUrl, watermark }: ExperienceListPro
                 <p className="text-[1.5rem] leading-none font-bold tracking-[-0.05em] uppercase">{role.title}</p>
                 <p className="mt-2 font-plex text-label text-fog/80 uppercase">
                   {role.employmentType} —{" "}
-                  <time dateTime={role.start}>{formatMonthYear(role.start)}</time> to{" "}
-                  {role.end ? <time dateTime={role.end}>{formatMonthYear(role.end)}</time> : "Present"}
+                  <time dateTime={role.start}>{formatMonthYear(role.start)}</time> {text.rangeJoiner}{" "}
+                  {role.end ? <time dateTime={role.end}>{formatMonthYear(role.end)}</time> : text.present}
                 </p>
               </li>
             ))}

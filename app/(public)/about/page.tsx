@@ -8,7 +8,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type { Metadata } from "next";
 import { ExperienceList } from "@/components/about/experience-list";
@@ -22,24 +22,28 @@ import { FitText } from "@/components/ui/fit-text";
 import { HighlightLink } from "@/components/ui/highlight-link";
 import { getRepository } from "@/content/repositories";
 import { API_URL } from "@/lib/api";
-import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, JsonLd } from "@/lib/seo";
+import { siteMetadata } from "@/lib/site-metadata";
 import { vars } from "@/lib/style";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { about } = await getRepository().getSeoContent();
-  return pageMetadata({ ...about, path: "/about" });
+  return siteMetadata({ ...about, path: "/about" });
 }
 
 export default async function AboutPage() {
   const repository = getRepository();
-  const [profile, about, home, experience, skills, chat] = await Promise.all([
+  const [profile, about, home, experience, skills, chat, text] = await Promise.all([
     repository.getProfile(),
     repository.getAboutContent(),
     repository.getHomeContent(),
     repository.getExperience(),
     repository.getSkills(),
     repository.getChatContent(),
+    repository.getInterfaceText(),
   ]);
+  const words = text.about;
+  const title = words.title.toUpperCase();
   const skillGroups = Object.entries(
     skills.reduce<Record<string, string[]>>((groups, skill) => {
       (groups[skill.category] ??= []).push(skill.name);
@@ -67,8 +71,10 @@ export default async function AboutPage() {
 
       <section aria-labelledby="about-heading" className="bg-ink px-6 pt-32 pb-20 text-fog m:pt-[8.5rem]">
         <h1 id="about-heading">
-          <span className="sr-only">About {profile.name}</span>
-          <FitText text="ABOUT" em={ABOUT_EM} className="enter text-lime [--enter:from-bottom]" decorative />
+          <span className="sr-only">
+            {words.title} {profile.name}
+          </span>
+          <FitText text={title} em={ABOUT_EM * (title.length / "ABOUT".length)} className="enter text-lime [--enter:from-bottom]" decorative />
         </h1>
         <p className="mt-6 flex items-center gap-2 font-plex text-label uppercase">
           <span className="shrink-0">{profile.name}</span>
@@ -85,7 +91,7 @@ export default async function AboutPage() {
         </div>
         <div className="px-6 pt-20 pb-24 m:pt-24">
           <h2 id="principles-heading" className="text-display-l font-bold uppercase">
-            How I <span className="text-smoke">work</span>
+            {words.principles} <span className="text-smoke">{words.principlesAccent}</span>
           </h2>
           <span aria-hidden="true" className="mt-4 block h-2 bg-graphite" />
           <InView as="ul" className="mt-12 space-y-12">
@@ -106,13 +112,15 @@ export default async function AboutPage() {
 
       <section aria-labelledby="process-heading" className="bg-paper px-6 py-24 text-ink">
         <h2 id="process-heading" className="text-display-l font-bold uppercase">
-          Process
+          {words.process}
         </h2>
         <ol className="mt-12 border-t border-ink/15">
           {about.process.map((step) => (
             <li key={step.number} className="grid gap-8 border-b border-ink/15 py-12 m:grid-cols-[minmax(0,45%)_1fr]">
               <div>
-                <p className="font-plex text-label text-steel uppercase">Step — {step.number}</p>
+                <p className="font-plex text-label text-steel uppercase">
+                  {words.step} {step.number}
+                </p>
                 <h3 className="mt-3 text-heading-1 font-bold uppercase">{step.title}</h3>
               </div>
               <div className="border-l-8 border-graphite pl-6">
@@ -130,29 +138,29 @@ export default async function AboutPage() {
 
       <section aria-labelledby="experience-heading" className="bg-ink px-6 py-24 text-fog">
         <h2 id="experience-heading" className="text-display-l font-bold uppercase">
-          Experience
+          {words.experience}
         </h2>
         <div className="mt-12">
-          <ExperienceList entries={experience} apiUrl={API_URL} watermark={profile.name} />
+          <ExperienceList entries={experience} apiUrl={API_URL} watermark={profile.name} text={words} />
         </div>
       </section>
 
-      <RecordList id="education" title="Education" entries={about.education} />
-      <RecordList id="recognition" title="Recognition" entries={about.recognition} />
-      <VideoList videos={about.videos} />
+      <RecordList id="education" title={words.education} entries={about.education} />
+      <RecordList id="recognition" title={words.recognition} entries={about.recognition} />
+      <VideoList title={words.videos} videos={about.videos} />
 
       {API_URL && chat.enabled && chat.showOnAbout ? (
         <section aria-labelledby="assistant-heading" className="grid gap-10 bg-ink px-6 py-24 text-fog l:grid-cols-[minmax(0,40%)_1fr]">
           <h2 id="assistant-heading" className="min-w-0 text-display-l font-bold uppercase">
             {chat.heading}
           </h2>
-          <ChatPanel content={chat} endpoint={`${API_URL}/api/chat`} className="h-[32rem] max-h-[80svh] border border-white/20" />
+          <ChatPanel content={chat} text={text.assistant} endpoint={`${API_URL}/api/chat`} className="h-[32rem] max-h-[80svh] border border-white/20" />
         </section>
       ) : null}
 
       <section aria-labelledby="skills-heading" className="bg-lime px-6 py-24 text-ink">
         <h2 id="skills-heading" className="text-display-l font-bold uppercase">
-          Skills &amp; tools
+          {words.skills}
         </h2>
         <div className="mt-12 grid gap-10 m:grid-cols-2 l:grid-cols-4">
           {skillGroups.map(([category, names]) => (
@@ -166,7 +174,7 @@ export default async function AboutPage() {
             </div>
           ))}
           <div>
-            <h3 className="font-plex text-label uppercase">Toolbox</h3>
+            <h3 className="font-plex text-label uppercase">{words.toolbox}</h3>
             <ul className="mt-3 border-t-8 border-ink pt-4">
               {about.toolbox.map((tool) => (
                 <li key={tool.name} className="flex items-baseline justify-between gap-4 text-[1.5rem] leading-[1.05] font-bold tracking-[-0.05em] uppercase">
@@ -177,7 +185,7 @@ export default async function AboutPage() {
             </ul>
           </div>
         </div>
-        <HighlightLink href="/contact" label="Start a conversation" tone="ink" className="mt-20" />
+        <HighlightLink href="/contact" label={words.contactLink} tone="ink" className="mt-20" />
       </section>
     </>
   );

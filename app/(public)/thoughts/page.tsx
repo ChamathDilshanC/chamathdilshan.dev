@@ -5,22 +5,28 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type { Metadata } from "next";
 import { ArticleFeatureRow } from "@/components/thoughts/article-feature-row";
 import { FitText } from "@/components/ui/fit-text";
 import { getRepository } from "@/content/repositories";
-import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, JsonLd } from "@/lib/seo";
+import { siteMetadata } from "@/lib/site-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { thoughts } = await getRepository().getPageContent();
-  return pageMetadata({ ...thoughts.meta, path: "/thoughts" });
+  return siteMetadata({ ...thoughts.meta, path: "/thoughts" });
 }
 
 export default async function ThoughtsPage() {
   const repository = getRepository();
-  const [articles, { thoughts }] = await Promise.all([repository.getArticles(), repository.getPageContent()]);
+  const [articles, { thoughts }, text, seo] = await Promise.all([
+    repository.getArticles(),
+    repository.getPageContent(),
+    repository.getInterfaceText(),
+    repository.getSeoContent(),
+  ]);
   const heading = thoughts.heading.toUpperCase();
   return (
     <>
@@ -28,7 +34,7 @@ export default async function ThoughtsPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "Blog",
-          name: "Thoughts — Chamath Dilshan",
+          name: `${thoughts.meta.title} — ${seo.siteName}`,
           url: absoluteUrl("/thoughts"),
           blogPost: articles.map((article) => ({
             "@type": "BlogPosting",
@@ -62,7 +68,7 @@ export default async function ThoughtsPage() {
         </section>
         <div className="divide-y divide-ink/10">
           {articles.map((article, index) => (
-            <ArticleFeatureRow key={article.slug} article={article} eager={index === 0} />
+            <ArticleFeatureRow key={article.slug} article={article} eager={index === 0} text={text.article} />
           ))}
         </div>
       </div>

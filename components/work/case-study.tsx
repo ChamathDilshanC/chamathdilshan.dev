@@ -9,9 +9,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
-import type { Project } from "@/content/contracts";
+import type { InterfaceText, Project } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { InView } from "@/components/motion/in-view";
 import { RevealChars } from "@/components/motion/reveal-text";
@@ -19,19 +19,22 @@ import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { DoubleArrow } from "@/components/ui/icons";
 import { primaryLink } from "@/components/work/project-hero";
 import { indexLabel } from "@/lib/format";
+import { videoPoster, videoSrc } from "@/lib/media";
 import { vars } from "@/lib/style";
 import { afterFirstSentence, breakAfterSlashes, firstSentence, shortTitle } from "@/lib/text";
+
+type Words = { project: Project; text: InterfaceText["project"] };
 
 function SectionLabel({ children }: { children: string }) {
   return <p className="text-label font-semibold opacity-60">({children})</p>;
 }
 
 /** White intro: title line, tagline, dotted rule, statement and the primary action. */
-export function CaseIntro({ project }: { project: Project }) {
-  const link = primaryLink(project);
+export function CaseIntro({ project, text }: Words) {
+  const link = primaryLink(project, text);
   return (
     <section aria-label="Overview" className="bg-white px-6 pt-28 pb-6 text-ink">
-      <SectionLabel>Project</SectionLabel>
+      <SectionLabel>{text.overview}</SectionLabel>
       <p className="mt-10 text-display-l font-bold uppercase [overflow-wrap:anywhere]">{shortTitle(project.title)}</p>
       <p className="mt-10 text-body font-semibold uppercase">{project.category}</p>
       <hr className="rule-dotted mt-16 border-0 text-ink/40" />
@@ -50,9 +53,9 @@ export function CaseIntro({ project }: { project: Project }) {
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <p className="text-label font-semibold uppercase">
-              Explore the
+              {text.exploreFirst}
               <br />
-              full experience
+              {text.exploreSecond}
             </p>
           </div>
         ) : null}
@@ -62,12 +65,12 @@ export function CaseIntro({ project }: { project: Project }) {
 }
 
 /** Four-up facts row: value over hairline over label. */
-export function CaseMeta({ project }: { project: Project }) {
+export function CaseMeta({ project, text }: Words) {
   const facts = [
-    { label: "Type of work", value: [project.category] },
-    { label: "Built with", value: project.tech.slice(0, 3) },
-    { label: "Source", value: [project.links.repository ? "Open source on GitHub" : "Private repository"] },
-    { label: "Released", value: [project.year] },
+    { label: text.typeOfWork, value: [project.category] },
+    { label: text.builtWith, value: project.tech.slice(0, 3) },
+    { label: text.source, value: [project.links.repository ? text.openSource : text.privateSource] },
+    { label: text.released, value: [project.year] },
   ];
   return (
     <section aria-label="Project facts" className="bg-white text-ink">
@@ -92,11 +95,11 @@ export function CaseMeta({ project }: { project: Project }) {
 }
 
 /** Dark grain panel whose introduction reveals letter by letter while pinned. */
-export function CaseIntroduction({ project }: { project: Project }) {
+export function CaseIntroduction({ project, text }: Words) {
   return (
-    <ScrollProgress as="section" aria-label="Introduction" start={0} end={1} className="tex-grain relative bg-gradient-to-b from-ink to-[#2a2a2a] text-paper m:h-[230svh]">
+    <ScrollProgress as="section" aria-label={text.introduction} start={0} end={1} className="tex-grain relative bg-gradient-to-b from-ink to-[#2a2a2a] text-paper m:h-[230svh]">
       <div className="relative z-[1] flex flex-col justify-center px-6 py-24 m:sticky m:top-0 m:h-[100svh]">
-        <SectionLabel>Introduction</SectionLabel>
+        <SectionLabel>{text.introduction}</SectionLabel>
         <RevealChars driven text={project.introduction} className="mt-10 text-heading-1 font-bold uppercase m:ml-[6.7%] m:max-w-[80rem]" floor={0.14} />
       </div>
     </ScrollProgress>
@@ -136,23 +139,45 @@ function StoryBlock({ label, text, image, align = "left" }: StoryBlockProps) {
 }
 
 /** Purpose, challenge and approach, then architecture and features. */
-export function CaseStory({ project }: { project: Project }) {
+export function CaseStory({ project, text }: Words) {
+  const results = project.results ?? [];
+  // The first gallery picture illustrates the challenge; the rest get their own grid.
+  const gallery = project.challenge ? project.gallery.slice(1) : project.gallery;
   return (
     <>
-      {project.audience ? <StoryBlock label="Audience" text={project.audience} /> : null}
-      {project.challenge ? <StoryBlock label="Challenge" text={project.challenge} image={project.gallery[0] ?? project.cover} align="right" /> : null}
-      {project.approach ? <StoryBlock label="Solution" text={project.approach} /> : null}
+      {project.audience ? <StoryBlock label={text.audience} text={project.audience} /> : null}
+      {project.challenge ? <StoryBlock label={text.challenge} text={project.challenge} image={project.gallery[0] ?? project.cover} align="right" /> : null}
+      {project.approach ? <StoryBlock label={text.solution} text={project.approach} /> : null}
+
+      {results.length > 0 ? (
+        <section aria-labelledby="results-title" className="bg-ink px-6 py-24 text-fog">
+          <h2 id="results-title" className="text-label font-semibold opacity-70">
+            ({text.results})
+          </h2>
+          <dl className="mt-12 grid gap-x-6 gap-y-12 m:grid-cols-2 l:grid-cols-4">
+            {results.map((result) => (
+              // Label first in the DOM (valid <dl> order); shown under the value.
+              <div key={result.label} className="flex min-w-0 flex-col-reverse justify-end">
+                <dt className="mt-3 border-t border-white/30 pt-5 text-label font-semibold uppercase">{result.label}</dt>
+                <dd className="text-display-m font-bold uppercase [overflow-wrap:anywhere]">{result.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       {project.architecture.length > 0 ? (
         <section aria-labelledby="architecture-title" className="bg-paper px-6 py-24 text-ink">
-          <SectionLabel>Architecture</SectionLabel>
+          <SectionLabel>{text.architecture}</SectionLabel>
           <h2 id="architecture-title" className="mt-10 text-display-m font-bold uppercase">
-            How it fits together
+            {text.architectureHeading}
           </h2>
           <InView as="ol" className="mt-16 grid gap-12 l:grid-cols-3 l:gap-6">
             {project.architecture.map((part, index) => (
               <li key={part.title} className="inview-item min-w-0" style={vars({ "--i": index })}>
-                <p className="font-plex text-label text-steel uppercase">Part — {indexLabel(index + 1, 2)}</p>
+                <p className="font-plex text-label text-steel uppercase">
+                  {text.part} {indexLabel(index + 1, 2)}
+                </p>
                 <span aria-hidden="true" className="relative mt-2 block h-1 bg-graphite/20">
                   <span className="absolute inset-y-0 left-0 w-2.5 bg-ink" />
                 </span>
@@ -168,9 +193,9 @@ export function CaseStory({ project }: { project: Project }) {
         <section aria-labelledby="features-title" className="grid gap-16 bg-white px-6 py-24 text-ink m:grid-cols-2 m:gap-6">
           {project.features.length > 0 ? (
             <div>
-              <SectionLabel>Achievements</SectionLabel>
+              <SectionLabel>{text.achievements}</SectionLabel>
               <h2 id="features-title" className="mt-10 text-heading-2 font-bold uppercase">
-                What it does
+                {text.features}
               </h2>
               <ul className="mt-10 divide-y divide-ink/15 border-y border-ink/15">
                 {project.features.map((feature) => (
@@ -182,13 +207,13 @@ export function CaseStory({ project }: { project: Project }) {
             </div>
           ) : (
             <h2 id="features-title" className="sr-only">
-              Technology
+              {text.technologies}
             </h2>
           )}
           <div className="m:pl-6">
-            <SectionLabel>Stack</SectionLabel>
+            <SectionLabel>{text.stack}</SectionLabel>
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 [overflow-wrap:break-word]">
-              {(project.techStack.length > 0 ? project.techStack : [{ group: "Technologies", items: project.tech }]).map((group) => (
+              {(project.techStack.length > 0 ? project.techStack : [{ group: text.technologies, items: project.tech }]).map((group) => (
                 <div key={group.group}>
                   <dt className="font-plex text-label text-steel uppercase">{group.group}</dt>
                   <dd className="mt-2 border-t-4 border-graphite pt-3 text-body leading-[1.25] font-semibold">
@@ -202,6 +227,33 @@ export function CaseStory({ project }: { project: Project }) {
               ))}
             </dl>
           </div>
+        </section>
+      ) : null}
+
+      {gallery.length > 0 ? (
+        <section aria-labelledby="gallery-title" className="bg-paper px-6 py-24 text-ink">
+          <h2 id="gallery-title" className="text-label font-semibold opacity-70">
+            ({text.gallery})
+          </h2>
+          <ul className="mt-12 grid gap-6 m:grid-cols-2">
+            {gallery.map((item, index) => (
+              <li key={`${item.src}-${index}`} className="min-w-0">
+                {item.kind === "video" ? (
+                  <video
+                    controls
+                    playsInline
+                    preload="none"
+                    src={videoSrc(item.src)}
+                    poster={item.poster ?? videoPoster(item.src)}
+                    aria-label={item.alt}
+                    className="aspect-[3/2] w-full bg-ink"
+                  />
+                ) : (
+                  <MediaImage asset={item} sizes="(min-width: 810px) 50vw, 100vw" tone="natural" frameClassName="aspect-[3/2] w-full bg-white" />
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
     </>

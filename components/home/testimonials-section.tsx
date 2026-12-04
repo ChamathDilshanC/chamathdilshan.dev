@@ -7,8 +7,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
+import { cardImage } from "@/lib/media";
 import type { HomeContent, Project } from "@/content/contracts";
 import { TestimonialCarousel, type TestimonialSlide } from "./testimonial-carousel";
 
@@ -27,7 +28,7 @@ export function TestimonialsSection({ content, projects }: TestimonialsSectionPr
         quote: item.quote,
         name: item.name,
         title: [item.role, item.company].filter(Boolean).join(" — "),
-        project: project ? { slug: project.slug, title: project.title, cover: project.cover } : null,
+        project: project ? { slug: project.slug, title: project.title, cover: cardImage(project) } : null,
       };
     });
   if (slides.length === 0) return null;

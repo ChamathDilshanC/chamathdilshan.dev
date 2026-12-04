@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/contact-form";
@@ -14,16 +14,17 @@ import { MediaImage } from "@/components/media/media-image";
 import { SocialIcon } from "@/components/ui/icons";
 import { getRepository } from "@/content/repositories";
 import { API_URL } from "@/lib/api";
-import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, JsonLd } from "@/lib/seo";
+import { siteMetadata } from "@/lib/site-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { contact } = await getRepository().getPageContent();
-  return pageMetadata({ ...contact.meta, path: "/contact" });
+  return siteMetadata({ ...contact.meta, path: "/contact" });
 }
 
 export default async function ContactPage() {
   const repository = getRepository();
-  const [profile, { contact }] = await Promise.all([repository.getProfile(), repository.getPageContent()]);
+  const [profile, { contact }, text] = await Promise.all([repository.getProfile(), repository.getPageContent(), repository.getInterfaceText()]);
   return (
     <>
       <JsonLd
@@ -76,7 +77,7 @@ export default async function ContactPage() {
               </a>
               .
             </p>
-            <ContactForm endpoint={API_URL ? `${API_URL}/api/contact` : null} email={profile.email} categories={contact.categories} />
+            <ContactForm text={text.contact} endpoint={API_URL ? `${API_URL}/api/contact` : null} email={profile.email} categories={contact.categories} />
           </div>
         </div>
       </section>

@@ -6,8 +6,9 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
+import { cardImage } from "@/lib/media";
 import Link from "next/link";
 import type { Project } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
@@ -44,7 +45,7 @@ export function FloatingGallery({ projects }: { projects: Project[] }) {
               <Parallax speed={frame.speed}>
                 <Link href={`/work/${project.slug}`} className="group block">
                   <MediaImage
-                    asset={project.cover}
+                    asset={cardImage(project)}
                     alt=""
                     sizes="(min-width: 810px) 24vw, 50vw"
                     frameClassName={cn(frame.aspect, "w-full bg-graphite")}

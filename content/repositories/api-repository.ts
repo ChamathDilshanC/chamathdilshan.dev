@@ -111,6 +111,10 @@ export class ApiPortfolioRepository implements PortfolioContentRepository {
     return structuredClone((await this.editorial()).chat);
   }
 
+  async getInterfaceText() {
+    return structuredClone((await this.editorial()).ui);
+  }
+
   async getHomeContent() {
     return structuredClone((await this.editorial()).home);
   }

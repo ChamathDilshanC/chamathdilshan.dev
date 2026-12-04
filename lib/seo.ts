@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -43,6 +43,8 @@ export interface PageMetadataInput {
   image?: string | null;
   type?: "website" | "article";
   publishedTime?: string;
+  /** The site's name on social cards; the CMS's value when known. */
+  siteName?: string;
 }
 
 /**
@@ -51,7 +53,7 @@ export interface PageMetadataInput {
  * @param input - Title, description, path and optional social image.
  * @returns Metadata merged by Next.js over the root layout's defaults.
  */
-export function pageMetadata({ title, description, path, image, type = "website", publishedTime }: PageMetadataInput): Metadata {
+export function pageMetadata({ title, description, path, image, type = "website", publishedTime, siteName: name = siteName }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const images = image ? [absoluteUrl(image)] : undefined;
   return {
@@ -63,7 +65,7 @@ export function pageMetadata({ title, description, path, image, type = "website"
       title,
       description,
       url,
-      siteName,
+      siteName: name,
       ...(images ? { images } : {}),
       ...(type === "article" && publishedTime ? { publishedTime } : {}),
     },

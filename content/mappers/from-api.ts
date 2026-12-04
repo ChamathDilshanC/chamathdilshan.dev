@@ -47,6 +47,7 @@ export interface ApiProject {
   discover: string;
   explore: string;
   gallery: ApiMedia[];
+  results?: Array<{ label: string; value: string }>;
   tech: string[];
   liveUrl: string | null;
   repoUrl: string | null;
@@ -213,6 +214,8 @@ export function mapProject(source: ApiProject): Project {
     techStack: techGroups(studio.techStack),
     tech: source.tech,
     cover: media(source.hero?.url ? source.hero : source.thumbnail, coverAlt),
+    ...(source.thumbnail?.url ? { thumbnail: media(source.thumbnail, coverAlt) } : {}),
+    results: (source.results ?? []).filter((item) => item.label && item.value),
     gallery: [...source.gallery.map((item) => media(item, coverAlt)), ...galleryFromSections],
     links: { live: source.liveUrl, repository: source.repoUrl, video },
     featured: source.featured,

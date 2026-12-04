@@ -7,12 +7,13 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type {
   AboutPageContent,
   Article,
   ChatContent,
+  InterfaceText,
   ExperienceEntry,
   HomeContent,
   LegalDocument,
@@ -39,6 +40,8 @@ export interface PortfolioContentRepository {
   getPageContent(): Promise<PageContent>;
   getSeoContent(): Promise<SeoContent>;
   getChatContent(): Promise<ChatContent>;
+  /** Labels, headings and buttons built into the page templates. */
+  getInterfaceText(): Promise<InterfaceText>;
 
   /** All projects, featured first, then newest first. */
   getProjects(): Promise<Project[]>;

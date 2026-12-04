@@ -8,19 +8,20 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import Link from "next/link";
-import type { HomeContent, Project } from "@/content/contracts";
+import type { HomeContent, Project, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { RollText } from "@/components/ui/roll-text";
 
 interface SpotlightSectionProps {
+  text: InterfaceText["home"];
   spotlight: HomeContent["spotlight"];
   project: Project;
 }
 
-export function SpotlightSection({ spotlight, project }: SpotlightSectionProps) {
+export function SpotlightSection({ spotlight, project, text }: SpotlightSectionProps) {
   const detail = project.gallery[0] ?? project.cover;
   return (
     <section aria-labelledby="spotlight-title" className="relative bg-paper text-ink">
@@ -33,13 +34,13 @@ export function SpotlightSection({ spotlight, project }: SpotlightSectionProps) 
           <span aria-hidden="true" className="mt-4 block h-1 bg-graphite" />
           <p className="mt-4 max-w-[38rem] text-lead font-semibold text-graphite/85 uppercase">{project.summary}</p>
           <div className="mt-10 m:mt-auto">
-            <p className="text-small font-semibold text-steel">Shipped in {project.year}</p>
+            <p className="text-small font-semibold text-steel">{text.shippedIn} {project.year}</p>
             <p className="text-[1.25rem] font-bold tracking-[-0.05em] uppercase">{project.category}</p>
             <Link
               href={`/work/${project.slug}`}
               className="mt-4 inline-flex border border-ink px-5 py-3 text-small font-bold uppercase transition-colors duration-300 hover:bg-ink hover:text-paper"
             >
-              <RollText text="Read the case study" />
+              <RollText text={text.caseStudyLink} />
             </Link>
           </div>
         </div>
@@ -66,7 +67,7 @@ export function SpotlightSection({ spotlight, project }: SpotlightSectionProps) 
             <p className="mt-6 flex items-center gap-4 text-[1.75rem] font-semibold tracking-[-0.05em]">
               <span>{project.year}</span>
               <span aria-hidden="true" className="h-px w-10 shrink bg-current m:w-24" />
-              <span>{project.tech.length} technologies</span>
+              <span>{project.tech.length} {text.technologies}</span>
             </p>
             <div className="mt-16 grid gap-8 m:grid-cols-[minmax(0,38%)_1fr]">
               <MediaImage asset={detail} alt="" sizes="(min-width: 810px) 30vw, 100vw" frameClassName="aspect-[4/5] w-full" />

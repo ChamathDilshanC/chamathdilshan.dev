@@ -5,17 +5,17 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type { MediaAsset } from "@/content/contracts";
 
-export function VideoList({ videos }: { videos: MediaAsset[] }) {
+export function VideoList({ title, videos }: { title: string; videos: MediaAsset[] }) {
   const playable = videos.filter((video) => video.kind === "video" && video.src);
   if (playable.length === 0) return null;
   return (
     <section aria-labelledby="videos-heading" className="bg-ink px-6 py-24 text-fog">
       <h2 id="videos-heading" className="text-display-l font-bold uppercase">
-        Videos
+        {title}
       </h2>
       <ul className="mt-12 grid gap-8 m:grid-cols-2">
         {playable.map((video) => (
@@ -27,7 +27,7 @@ export function VideoList({ videos }: { videos: MediaAsset[] }) {
                 playsInline
                 preload="none"
                 poster={video.poster ?? posterFor(video.src)}
-                aria-label={video.alt || "Video"}
+                aria-label={video.alt || title}
                 className="aspect-video w-full bg-graphite"
               >
                 <source src={video.src} />

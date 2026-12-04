@@ -5,18 +5,18 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import type { Project } from "@/content/contracts";
 import { FitText } from "@/components/ui/fit-text";
 import { ProjectCompactRow } from "@/components/work/project-compact-row";
 
-export function MoreProjects({ projects }: { projects: Project[] }) {
+export function MoreProjects({ title, projects }: { title: string; projects: Project[] }) {
   if (projects.length === 0) return null;
   return (
     <section aria-labelledby="more-projects-title" className="bg-paper pt-24 text-ink">
       <h2 id="more-projects-title" className="px-6 text-mist">
-        <FitText text="More projects" em={MORE_PROJECTS_EM} className="uppercase" />
+        <FitText text={title} em={MORE_PROJECTS_EM * (title.length / "More projects".length)} className="uppercase" />
       </h2>
       <div aria-hidden="true" className="tex-vlines mt-6 h-24" />
       <div className="divide-y divide-ink/15 px-6 pb-16">

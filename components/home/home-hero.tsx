@@ -11,14 +11,15 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import type { CSSProperties } from "react";
-import type { HomeContent, Profile } from "@/content/contracts";
+import type { HomeContent, Profile, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { LevelGlyph } from "@/components/ui/icons";
 
 interface HomeHeroProps {
+  text: InterfaceText["home"];
   profile: Profile;
   hero: HomeContent["hero"];
 }
@@ -33,7 +34,7 @@ const ROWS = [
   { from: "from-bottom", left: "53.6%", top: "67%" },
 ] as const;
 
-export function HomeHero({ profile, hero }: HomeHeroProps) {
+export function HomeHero({ profile, hero, text }: HomeHeroProps) {
   const [first, second, third] = hero.slogan;
 
   return (
@@ -65,9 +66,9 @@ export function HomeHero({ profile, hero }: HomeHeroProps) {
             <span aria-hidden="true" className="enter-draw-y mt-2 ml-px w-px flex-1 bg-white/25" style={{ "--enter-delay": `${0.45 + index * 0.08}s` } as CSSProperties} />
             <span
               className="enter-type mt-2 font-plex text-[0.6875rem] tracking-[-0.04em] uppercase m:text-label"
-              style={{ "--chars": phase.label.length + 6, "--enter-delay": `${0.8 + index * 0.1}s` } as CSSProperties}
+              style={{ "--chars": phase.label.length + text.phasePrefix.length, "--enter-delay": `${0.8 + index * 0.1}s` } as CSSProperties}
             >
-              <span className="max-m:hidden">Phase/</span>
+              <span className="max-m:hidden">{text.phasePrefix}</span>
               <span className="text-lime">{phase.label}</span>
             </span>
             <LevelGlyph className="mt-1 text-white" />

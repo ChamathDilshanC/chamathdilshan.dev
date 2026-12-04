@@ -6,19 +6,20 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import Link from "next/link";
-import type { Article } from "@/content/contracts";
+import type { Article, InterfaceText } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { formatDate } from "@/lib/format";
 
 interface ArticleFeatureRowProps {
+  text: InterfaceText["article"];
   article: Article;
   eager?: boolean;
 }
 
-export function ArticleFeatureRow({ article, eager = false }: ArticleFeatureRowProps) {
+export function ArticleFeatureRow({ article, eager = false, text }: ArticleFeatureRowProps) {
   return (
     <article className="group relative grid gap-10 px-6 py-16 m:grid-cols-[minmax(0,48.3%)_1fr] m:gap-6 m:py-0">
       <div className="flex flex-col m:min-h-[115svh] m:py-14">
@@ -35,7 +36,7 @@ export function ArticleFeatureRow({ article, eager = false }: ArticleFeatureRowP
         <div className="mt-12 m:mt-auto">
           <MediaImage asset={article.author.avatar} alt="" sizes="52px" frameClassName="h-16 w-[3.25rem]" className="object-[50%_20%]" />
           <p className="mt-4 text-small font-semibold text-steel uppercase">
-            By {article.author.name} · {article.readingMinutes} min read
+            {text.by} {article.author.name} · {article.readingMinutes} {text.minRead}
           </p>
         </div>
       </div>

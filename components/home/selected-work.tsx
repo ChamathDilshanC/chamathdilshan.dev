@@ -7,10 +7,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 "use client";
 
+import { cardImage } from "@/lib/media";
 import Link from "next/link";
 import { useState } from "react";
 import type { HomeContent, Project } from "@/content/contracts";
@@ -61,7 +62,7 @@ export function SelectedWork({ content, projects }: SelectedWorkProps) {
                 onFocus={() => setActive(index)}
               >
                 <MediaImage
-                  asset={project.cover}
+                  asset={cardImage(project)}
                   alt=""
                   sizes="88px"
                   frameClassName={cn(
@@ -85,8 +86,8 @@ export function SelectedWork({ content, projects }: SelectedWorkProps) {
         {projects.map((project, index) => (
           <MediaImage
             key={project.slug}
-            asset={project.cover}
-            alt={index === active ? project.cover.alt : ""}
+            asset={cardImage(project)}
+            alt={index === active ? cardImage(project).alt : ""}
             sizes="(min-width: 810px) 48vw, 100vw"
             frameClassName={cn("absolute inset-0 transition-opacity duration-700 ease-editorial", index === active ? "opacity-100" : "opacity-0")}
           />

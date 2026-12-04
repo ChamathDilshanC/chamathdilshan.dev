@@ -6,12 +6,12 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import type { ChatContent } from "@/content/contracts";
+import type { ChatContent, InterfaceText } from "@/content/contracts";
 import { DoubleArrow } from "@/components/ui/icons";
 import { QUESTION_MAX, streamChat, type ChatTurn } from "@/lib/chat";
 import { cn } from "@/lib/utils";
@@ -84,13 +84,14 @@ function useConversation(endpoint: string) {
 }
 
 interface ChatPanelProps {
+  text: InterfaceText["assistant"];
   content: ChatContent;
   /** The API's `/api/chat` URL. */
   endpoint: string;
   className?: string;
 }
 
-export function ChatPanel({ content, endpoint, className }: ChatPanelProps) {
+export function ChatPanel({ content, endpoint, className, text }: ChatPanelProps) {
   const id = useId();
   const [draft, setDraft] = useState("");
   const log = useRef<HTMLDivElement>(null);
@@ -138,7 +139,7 @@ export function ChatPanel({ content, endpoint, className }: ChatPanelProps) {
             ) : (
               <li key={message.id} className="max-w-[92%] border-l-4 border-lime pl-3 break-words">
                 <span className="sr-only">Assistant: </span>
-                {message.content ? <AnswerText text={message.content} /> : <span className="font-plex text-label uppercase">Thinking…</span>}
+                {message.content ? <AnswerText text={message.content} /> : <span className="font-plex text-label uppercase">{text.thinking}</span>}
               </li>
             ),
           )}
@@ -150,7 +151,7 @@ export function ChatPanel({ content, endpoint, className }: ChatPanelProps) {
           <span>{error}</span>
           {failed ? (
             <button type="button" onClick={() => void ask(failed)} className="min-h-6 font-plex text-label uppercase underline underline-offset-4">
-              Try again
+              {text.retry}
             </button>
           ) : null}
         </div>
@@ -158,7 +159,7 @@ export function ChatPanel({ content, endpoint, className }: ChatPanelProps) {
 
       <form onSubmit={submit} className="border-t border-current/20 px-5 pt-3 pb-4">
         <label htmlFor={`${id}-question`} className="sr-only">
-          Your question
+          {text.questionLabel}
         </label>
         <div className="flex items-end gap-3">
           <textarea
@@ -174,11 +175,11 @@ export function ChatPanel({ content, endpoint, className }: ChatPanelProps) {
           />
           {busy ? (
             <button type="button" onClick={stop} className="btn-highlight min-h-9 text-[1.125rem]" data-tone="lime">
-              Stop
+              {text.stop}
             </button>
           ) : (
             <button type="submit" disabled={!draft.trim()} className="btn-highlight min-h-9 text-[1.125rem] disabled:opacity-50" data-tone="lime">
-              Ask <DoubleArrow />
+              {text.send} <DoubleArrow />
             </button>
           )}
         </div>

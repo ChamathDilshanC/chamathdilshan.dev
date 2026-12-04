@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -14,7 +14,8 @@ import { ArticleNeighbours, MoreThoughts } from "@/components/thoughts/article-n
 import { getRepository } from "@/content/repositories";
 import { videoPoster } from "@/lib/media";
 import { relatedArticles } from "@/lib/related";
-import { absoluteUrl, JsonLd, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, JsonLd } from "@/lib/seo";
+import { siteMetadata } from "@/lib/site-metadata";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   const { slug } = await params;
   const article = await getRepository().getArticleBySlug(slug);
   if (!article) return { title: "Article not found" };
-  return pageMetadata({
+  return siteMetadata({
     title: article.title,
     description: article.excerpt,
     path: `/thoughts/${article.slug}`,
@@ -44,7 +45,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const repository = getRepository();
   const article = await repository.getArticleBySlug(slug);
   if (!article) notFound();
-  const [adjacent, all] = await Promise.all([repository.getAdjacentArticles(slug), repository.getArticles()]);
+  const [adjacent, all, text] = await Promise.all([repository.getAdjacentArticles(slug), repository.getArticles(), repository.getInterfaceText()]);
   const more = relatedArticles(article, all);
 
   return (
@@ -65,11 +66,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         }}
       />
       <article className="bg-white text-ink">
-        <ArticleHeader article={article} />
+        <ArticleHeader article={article} text={text.article} />
         <ArticleContent article={article} />
       </article>
-      <ArticleNeighbours adjacent={adjacent} />
-      <MoreThoughts articles={more} />
+      <ArticleNeighbours adjacent={adjacent} text={text.article} />
+      <MoreThoughts articles={more} text={text.article} />
     </>
   );
 }
