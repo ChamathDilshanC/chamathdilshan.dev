@@ -249,7 +249,7 @@ export function CaseStory({ project, text }: Words) {
                     className="aspect-[3/2] w-full bg-ink"
                   />
                 ) : (
-                  <MediaImage asset={item} sizes="(min-width: 810px) 50vw, 100vw" tone="natural" frameClassName="aspect-[3/2] w-full bg-white" />
+                  <MediaImage asset={item} sizes="(min-width: 810px) 50vw, 100vw" tone="natural" frameClassName="aspect-[3/2] w-full bg-white" className="object-top" />
                 )}
               </li>
             ))}

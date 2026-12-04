@@ -461,10 +461,7 @@ Page: /about. Endpoint: `GET /api/content`; `/api/admin/sections/{key}`.
 | /about | Recognition › Period | text | `recognition[].period` | `sections.data` → `recognition[].period` | — | Yes | Yes | Yes | Verified on page (marker) |
 | /about | Recognition › Detail | text | `recognition[].detail` | `sections.data` → `recognition[].detail` | — | Yes | Yes | Yes | Verified on page (marker) |
 | /about | Recognition › Link | text | `recognition[].link` | `sections.data` → `recognition[].link` | — | Yes | Yes | Yes | Verified on page (marker) |
-| /about | Videos › Kind | choice | `videos[].kind` | `sections.data` → `videos[].kind` | — | Yes | Yes | Yes | Setting (not visible text) |
-| /about | Videos › Url | text | `videos[].url` | `sections.data` → `videos[].url` | — | Yes | Yes | Yes | Verified on page (marker) |
-| /about | Videos › Alt | text | `videos[].alt` | `sections.data` → `videos[].alt` | — | Yes | Yes | Yes | Verified on page (marker) |
-| /about | Videos › Poster | text | `videos[].poster` | `sections.data` → `videos[].poster` | — | Yes | Yes | Yes | Verified on page (marker) |
+| /about | Videos | video | `videos[]` | `sections.data` → `videos[]` | `video.landscape`: 1920×1080, 16:9; min 1280×720; mp4/webm; ≤ 100 MB | Yes | Yes | Yes | Verified on page (marker) |
 
 ### Work page (`v2.page.work`)
 
@@ -539,7 +536,7 @@ Page: /, /work, /work/[slug]. Endpoint: `GET /api/projects`; `/api/admin/content
 | /, /work, /work/[slug] | Category | text | `category` | `projects.category` | — | Yes | Yes | Yes | Verified on page (marker) |
 | /, /work, /work/[slug] | Year | text | `year` | `projects.year` | — | Yes | Yes | Yes | Verified on page (value left unchanged by the audit) |
 | /, /work, /work/[slug] | Summary | text | `summary` | `projects.summary` | — | Yes | Yes | Yes | Verified on page (marker) |
-| /, /work, /work/[slug] | Thumbnail | image | `thumbnail` | `projects.thumbnail` | `project.cover`: 2560×1440, 16:9; min 1600×900; jpg/png/webp/avif; ≤ 10 MB | Yes | Yes | Yes | Verified on page (marker) |
+| /, /work, /work/[slug] | Thumbnail | image | `thumbnail` | `projects.thumbnail` | `project.thumbnail`: 2000×2000, 1:1; min 1000×1000; jpg/png/webp/avif; ≤ 10 MB | Yes | Yes | Yes | Verified on page (marker) |
 | /, /work, /work/[slug] | Hero media | image or video | `hero` | `projects.hero` | `project.cover`: 2560×1440, 16:9; min 1600×900; jpg/png/webp/avif; ≤ 10 MB | Yes | Yes | Yes | Verified on page (marker) |
 | /, /work, /work/[slug] | Intro | text | `intro` | `projects.intro` | — | Yes | Yes | Yes | Verified on page (marker) |
 | /, /work, /work/[slug] | Discover | text | `discover` | `projects.discover` | — | Yes | Yes | Yes | Verified on page (marker) |

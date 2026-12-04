@@ -76,9 +76,18 @@ themes. Admin styles are scoped to the admin (`styles/admin.css`).
 ## Media fields
 
 Each upload field shows the registry entry from `GET /api/admin/media/specs`, split into
-enforced and recommended. Files are checked before upload; uploads can be cancelled and
-retried. New-site images add a framed preview and a focal point. Specifications are listed
-in the backend's `docs/MEDIA_REQUIREMENTS.md`.
+enforced and recommended. Fields that take an image or a video (article covers, project hero
+and gallery) show both entries, because videos there are checked against
+`video.landscape`. Files are checked in the browser before anything is signed, and again by
+the API against what Cloudinary measured; uploads can be cancelled and retried. New-site
+images add a framed preview and a focal point. Specifications are listed in the backend's
+`docs/MEDIA_REQUIREMENTS.md`.
+
+On 2026-12-05 every image and video frame of the public pages was measured at 1440, 900 and
+390 px and compared with its entry. The card image now has its own entry
+(`project.thumbnail`, 1:1) because cards crop it to shapes between 9:16 and 16:9, and the
+crops of tall panels on phones and tablets are stated. Recommended sizes stay at 2K or above
+(for example 2560×1440 for full-screen images), so originals are not downscaled.
 
 ## Charts
 

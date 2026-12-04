@@ -19,7 +19,7 @@ import { ACCEPT, rejectReason, uploadToCloudinary } from "@/lib/admin/upload";
 import { thumbnail } from "@/lib/media";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { MediaRequirements, useMediaSpec, useMediaSpecs } from "./media-requirements";
+import { MediaRequirements, useMediaSpec, useMediaSpecs, VIDEO_FALLBACK } from "./media-requirements";
 import { Button, Dialog, EmptyState, Select, Spinner } from "./ui";
 
 export type MediaKind = keyof typeof ACCEPT;
@@ -70,7 +70,7 @@ type Job = { id: string; file: File; kind: MediaKind; progress: number; error: s
 /** Videos dropped on an image-and-video field answer to the video requirements. */
 function specFor(file: File, spec: MediaSpec | undefined): string | undefined {
   if (!spec) return undefined;
-  return file.type.startsWith("video/") && !spec.kinds.includes("video") ? "video.landscape" : spec.key;
+  return file.type.startsWith("video/") && !spec.kinds.includes("video") ? VIDEO_FALLBACK : spec.key;
 }
 
 export function useUploader(onUploaded: (items: MediaOut[]) => void, folder?: string, specKey?: string) {
