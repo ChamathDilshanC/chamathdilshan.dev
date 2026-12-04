@@ -94,30 +94,30 @@ crops of tall panels on phones and tablets are stated. Recommended sizes stay at
 `components/admin/charts/line-chart.tsx` is adapted from `@spell/chart` (MIT, no runtime
 dependencies, attribution in the file header).
 
-## Verified on 2026-12-04 (local machine)
+## Verified on 2026-12-05 (local machine)
 
-Production build against a local API with an isolated SQLite database and an in-memory
-Cloudinary stand-in; the browser ran with CSP bypassed only because the policy names the
-production API host.
+Production build against a local API on a throwaway PostgreSQL 18.2 cluster, with an
+in-memory Cloudinary stand-in and a stand-in mailer. The browser ran with its normal
+security policies; the site's CSP lists the local API origin for this build, so nothing was
+bypassed.
 
-- 32 of 32 scripted checks passed: access refused without a session, admin screens, draft
-  privacy, preview, publish and revalidation, restore, upload rejection and acceptance,
-  draft project preview, duplicate and archive, media details, guarded cleanup of a test
-  asset, analytics collection and chart, dark theme and palette, axe (WCAG 2 A/AA, no
-  serious findings) on five public and five admin pages.
-- No horizontal overflow at 390, 900 or 1440 px on 11 routes; no page errors.
-- Unthrottled local timings, not field data: LCP 140 to 260 ms, CLS 0, interaction 24 to
-  176 ms.
-- Playwright suite on the fixtures build: 56 passed, 24 skipped (opt-in and
-  project-specific), 2 failed in the parallel run with `ERR_INSUFFICIENT_RESOURCES`; the
-  page specs then passed 26 of 26 with one worker.
+- Integration suites, all passing: restored features 9/9, drafts and publishing 12/12, rich
+  text 9/9, charts 6/6, admin interactions 9/9, interface text 2/2, storage inventory 3/3,
+  analytics 4/4, security 11/11, and an admin tour of 116 screens (light and dark, desktop
+  and phone) with no console errors. Details are in `TESTING_REPORT.md §4`.
+- Playwright on the fixtures build: 58 passed, 0 skipped. Visual regression (`VISUAL=1`):
+  20 passed.
+- Lighthouse (lab, simulated throttling): see `PERFORMANCE_REPORT.md`. CLS is 0 everywhere;
+  mobile simulated LCP is 2.76–3.15 s, above the 2.5 s target, for the reasons given there.
 - Axe on the public pages was measured with reduced motion; mid-animation text is faint by
   design.
 
 ## Not verified
 
-Real Google sign-in, email, Cloudinary, AI providers, PostgreSQL, deployed revalidation,
-field Core Web Vitals, and browsers other than Chrome.
+Real Google sign-in, email codes and contact delivery (Resend), Cloudinary uploads and
+deletion, AI providers and their fallback, Redis, revalidation on a deployed site, field Core
+Web Vitals, and browsers other than Chrome. Each needs credentials or a deployment that was
+not available; none of them is reported as passed.
 
 ## Admin interface
 
