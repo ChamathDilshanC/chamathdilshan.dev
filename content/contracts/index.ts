@@ -145,6 +145,21 @@ export interface Project {
  * Articles (Thoughts)
  * ------------------------------------------------------------------------ */
 
+/** A formatting mark on a run of rich text. */
+export interface RichMark {
+  type: string;
+  attrs?: Record<string, unknown>;
+}
+
+/** A node of an article's rich body: the editor's JSON tree, never HTML. */
+export interface RichNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: RichNode[];
+  text?: string;
+  marks?: RichMark[];
+}
+
 export interface ArticleSection {
   title: string;
   paragraphs: string[];
@@ -170,6 +185,8 @@ export interface Article {
   readingMinutes: number;
   author: Author;
   sections: ArticleSection[];
+  /** Rich text body. When present it is shown instead of `sections`. */
+  body?: RichNode | null;
 }
 
 /** An article as stored (fixtures) or served (API): the byline is added by the repository. */

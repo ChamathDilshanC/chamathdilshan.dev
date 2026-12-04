@@ -75,9 +75,10 @@ const CONFIG: Record<Kind, Config> = {
     folder: "journal",
     groups: [
       { title: "Basics", fields: ["title", "slug", "category", "date", "excerpt", "tags", "cover"] },
+      { title: "Body", description: "Rich text with headings, lists, tables, code, images and video.", fields: ["body"] },
       {
-        title: "Body",
-        description: "Each part has a heading, paragraphs, up to two images and up to two videos. Paragraphs accept **bold**, *italic*, `code` and [links](https://…).",
+        title: "Classic sections",
+        description: "Shown only while the body above is empty. Each part has a heading, paragraphs, up to two images and up to two videos. Paragraphs accept **bold**, *italic*, `code` and [links](https://…).",
         fields: ["sections"],
       },
     ],

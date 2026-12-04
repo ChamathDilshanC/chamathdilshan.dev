@@ -2,18 +2,21 @@
  * @file article-body.tsx
  * @description Article layout (reference "Article"): a byline column with
  * portrait and ruled lines beside the date, title, rule, dek and reading
- * time; the cover; opening paragraphs set large and uppercase; then sections
- * that alternate text and offset images across two columns.
+ * time; the cover; then either the rich text body, or the classic sections:
+ * opening paragraphs set large and uppercase, followed by sections that
+ * alternate text and offset media across two columns.
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
  * @lastModified 2026-12-04
  */
-import type { Article } from "@/content/contracts";
+import type { Article, ArticleSection } from "@/content/contracts";
 import { MediaImage } from "@/components/media/media-image";
 import { ArticleCover } from "@/components/thoughts/article-cover";
 import { inlineMarkdown } from "@/components/thoughts/inline-markdown";
+import { RichBody } from "@/components/thoughts/rich-body";
 import { formatDate } from "@/lib/format";
+import { videoPoster, videoSrc } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 export function ArticleHeader({ article }: { article: Article }) {
@@ -48,13 +51,21 @@ export function ArticleHeader({ article }: { article: Article }) {
 }
 
 export function ArticleContent({ article }: { article: Article }) {
-  const [opening, ...sections] = article.sections;
   return (
     <div className="pb-24">
       <div className="px-6">
         <ArticleCover asset={article.cover} label={`${article.title} — cover video`} />
       </div>
 
+      {article.body ? <RichBody document={article.body} /> : <ClassicSections sections={article.sections} />}
+    </div>
+  );
+}
+
+function ClassicSections({ sections: all }: { sections: ArticleSection[] }) {
+  const [opening, ...sections] = all;
+  return (
+    <>
       {opening ? (
         <section aria-labelledby="section-0" className="px-6 pt-20">
           <h2 id="section-0" className="text-label font-semibold text-steel uppercase">
@@ -82,7 +93,7 @@ export function ArticleContent({ article }: { article: Article }) {
                 ))}
               </div>
             </div>
-            {section.images.length > 0 ? (
+            {section.images.length + section.videos.length > 0 ? (
               <div className={cn("space-y-6", flip ? "m:order-1" : "m:pt-0")}>
                 {section.images.map((image, imageIndex) => (
                   <MediaImage
@@ -93,11 +104,23 @@ export function ArticleContent({ article }: { article: Article }) {
                     frameClassName={cn("aspect-square w-full bg-paper m:w-1/2", imageIndex % 2 === 1 && "m:ml-auto")}
                   />
                 ))}
+                {section.videos.map((video) => (
+                  <video
+                    key={video.src}
+                    controls
+                    playsInline
+                    preload="none"
+                    src={videoSrc(video.src)}
+                    poster={video.poster ?? videoPoster(video.src)}
+                    aria-label={video.alt || `${section.title} — video`}
+                    className="aspect-video w-full bg-ink"
+                  />
+                ))}
               </div>
             ) : null}
           </section>
         );
       })}
-    </div>
+    </>
   );
 }

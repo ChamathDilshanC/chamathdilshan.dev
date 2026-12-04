@@ -58,6 +58,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   problems to the owner instead of silently editing them (`docs/frontend/CONTENT_MODEL.md`).
 - The contact form posts to the backend's `/api/contact`. It reports success only after the API
   accepts the message; never claim a message was sent otherwise.
+- Rich article bodies are JSON, never HTML. Keep `lib/richtext.ts` and the API's allow-list
+  (`app/schemas/richtext.py` in the backend) in step, and do not render them with
+  `dangerouslySetInnerHTML`.
 - Testimonials come only from the CMS. Never add placeholder or invented quotes.
 - Protected experience documents are served by the API. Never put a storage address for them in
   markup, content or logs.

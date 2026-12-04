@@ -220,6 +220,8 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // The editor uses Ctrl+K for links while it has focus.
+      if (event.defaultPrevented) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setSearching((current) => !current);

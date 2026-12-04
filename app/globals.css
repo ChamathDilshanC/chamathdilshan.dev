@@ -12,6 +12,7 @@
 
 @import "tailwindcss";
 @import "../styles/editorial.css";
+@import "../styles/richtext.css";
 
 @theme {
   /* Breakpoints match the reference's Framer breakpoints: tablet 810, desktop 1200. */

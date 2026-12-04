@@ -12,6 +12,7 @@
  * @created 2026-12-03
  * @lastModified 2026-12-04
  */
+import { cleanDocument, richText } from "@/lib/richtext";
 import type {
   ArticleRecord,
   ArticleSection,
@@ -73,6 +74,7 @@ export interface ApiPost {
   tags?: string[];
   cover: ApiMedia;
   sections: Array<{ title: string; paragraphs: string[]; images: ApiMedia[]; videos?: ApiMedia[] }>;
+  body?: unknown;
 }
 
 export interface ApiExperience {
@@ -226,7 +228,10 @@ export function mapArticle(source: ApiPost): ArticleRecord {
     images: section.images.map((image) => media(image, "")),
     videos: (section.videos ?? []).map((item) => media({ ...item, kind: "video" }, "")),
   }));
-  const words = countWords(source.excerpt, ...sections.flatMap((section) => [section.title, ...section.paragraphs]));
+  const body = cleanDocument(source.body);
+  const words = body
+    ? countWords(source.excerpt, richText(body))
+    : countWords(source.excerpt, ...sections.flatMap((section) => [section.title, ...section.paragraphs]));
 
   return {
     slug: source.slug,
@@ -238,6 +243,7 @@ export function mapArticle(source: ApiPost): ArticleRecord {
     cover: media(source.cover, `${source.title} — cover`),
     readingMinutes: readingMinutes(words),
     sections,
+    body,
   };
 }
 

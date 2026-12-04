@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 .admin-shell {
   color-scheme: light;
@@ -28,6 +28,28 @@ html[data-admin-theme="dark"] .admin-shell {
   --color-white-a50: #17181b99;
   --color-white-a16: #0000002e;
   --color-white-a10: #0000001f;
+  /* Status colours: tinted grounds with light text, so they keep their contrast. */
+  --color-red-50: #f871711f;
+  --color-red-200: #f8717159;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-amber-50: #fbbf241a;
+  --color-amber-200: #fbbf2459;
+  --color-amber-600: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-amber-950: #fef3c7;
+  --color-emerald-50: #34d3991a;
+  --color-emerald-200: #34d39959;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+}
+
+/* A preview shows the public page, which has no dark theme. */
+html[data-admin-theme="dark"] .admin-shell .light-preview {
+  color-scheme: light;
+  --color-black-token: #000;
+  --color-white-token: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {

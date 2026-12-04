@@ -9,9 +9,7 @@
  * @lastModified 2026-12-04
  */
 import type { ReactNode } from "react";
-
-const TOKEN = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\s](?:[^*\n]*[^*\s])?\*)|(\[[^\]\n]+\]\([^()\s]+\))/g;
-const SAFE_HREF = /^(https?:\/\/|mailto:|\/(?!\/)|#)/i;
+import { MARKDOWN_TOKEN, safeHref } from "@/lib/richtext";
 
 /**
  * @param text - One paragraph.
@@ -21,7 +19,7 @@ const SAFE_HREF = /^(https?:\/\/|mailto:|\/(?!\/)|#)/i;
 export function inlineMarkdown(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let last = 0;
-  for (const match of text.matchAll(TOKEN)) {
+  for (const match of text.matchAll(MARKDOWN_TOKEN)) {
     const [token, code, strong, emphasis, link] = match;
     if (match.index > last) parts.push(text.slice(last, match.index));
     last = match.index + token.length;
@@ -32,8 +30,8 @@ export function inlineMarkdown(text: string): ReactNode[] {
     else if (link) {
       const split = link.indexOf("](");
       const label = link.slice(1, split);
-      const href = link.slice(split + 2, -1);
-      if (!SAFE_HREF.test(href)) parts.push(label);
+      const href = safeHref(link.slice(split + 2, -1));
+      if (!href) parts.push(label);
       else {
         const external = /^https?:/i.test(href);
         parts.push(

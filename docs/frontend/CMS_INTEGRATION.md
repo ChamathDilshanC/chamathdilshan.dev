@@ -3,7 +3,7 @@
 @description How the new site and admin use the API, and what was verified.
 @author ChamathDilshanC
 @created 2026-12-04
-@lastModified 2026-12-04
+@lastModified 2026-12-05
 -->
 
 # CMS integration and admin
@@ -35,6 +35,23 @@ deletion. Turning a hidden item visible from a list asks first if it has unpubli
 
 Leaving with unsaved edits warns on reload, tab close, admin links, search commands and sign
 out. The browser's Back button inside the admin is not intercepted.
+
+## Article editor
+
+Articles are written in a Tiptap editor (`components/admin/rich-text/`): headings, bold,
+italic, underline, strikethrough, inline and highlighted code blocks, lists, quotes, links,
+tables, library images and videos, YouTube embeds, undo and redo, keyboard shortcuts and a
+preview that uses the public renderer. Tiptap, lowlight and Lucide are MIT or ISC licensed.
+
+- Storage is the editor's JSON tree (`posts.body`), cleaned by `lib/richtext.ts` and checked
+  again by the API. The page builds React elements from it and never parses HTML.
+- Classic articles are unchanged. "Convert classic sections" copies their headings,
+  Markdown paragraphs, images and videos into the editor; the sections are kept, and
+  removing the body brings them back.
+- While a body exists the new site shows it instead of the sections. The current production
+  frontend shows sections only.
+- Pasting HTML with event handlers makes the browser report a blocked inline handler while
+  the editor's inert parser reads the clipboard. Nothing runs and the handler is dropped.
 
 ## Admin map (`/ChamathDilshanC`)
 

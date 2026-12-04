@@ -28,8 +28,10 @@ import {
 } from "@tabler/icons-react";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import useSWR from "swr";
+import type { RichNode } from "@/content/contracts";
 import { fetcher, type FieldErrors, type JsonSchema, type JsonSchemaRoot, type ProjectOut } from "@/lib/admin/api";
 import { defaultFor, itemLabel, joinPath, labelFor, resolve, siblingValue, typeOf } from "@/lib/admin/schema";
+import type { ClassicSection } from "@/lib/richtext";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { BrandIconField } from "./brand-icon-field";
@@ -38,6 +40,7 @@ import { FocalImageEditor, type FocalValue } from "./focal-image-editor";
 import { Dropzone, MediaPicker, MediaThumb, type MediaKind } from "./media";
 import { MediaRequirements } from "./media-requirements";
 import { ProjectContentField, ProjectTemplateField, type LegacyProjectContent } from "./project-presentation-field";
+import { RichTextField } from "./rich-text-field";
 import { Button, Card, Field, IconButton, Input, Select, Switch, Textarea } from "./ui";
 
 /** `values` is the whole top-level value, for widgets that read a sibling field. */
@@ -127,6 +130,7 @@ const WIDE_WIDGETS = new Set([
   "documents",
   "project-template",
   "project-content",
+  "richtext",
 ]);
 
 function FieldCell({ schema, children }: { schema: JsonSchema; children: ReactNode }) {
@@ -164,6 +168,18 @@ function Node(props: NodeProps) {
       return <GalleryField {...p} />;
     case "tags":
       return <TagsField {...p} />;
+    case "richtext":
+      return (
+        <RichTextField
+          value={(p.value as RichNode | null) ?? null}
+          onChange={p.onChange}
+          label={p.label}
+          description={schema.description}
+          error={context.errors[p.path]}
+          sections={Array.isArray(context.values.sections) ? (context.values.sections as ClassicSection[]) : []}
+          uploadFolder={context.uploadFolder}
+        />
+      );
     case "paragraphs":
       return <ParagraphsField {...p} />;
     case "project-ref":
