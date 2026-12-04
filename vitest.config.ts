@@ -10,5 +10,9 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
     environment: "node",
+    // Unit tests read the bundled content, never a live API: CI sets
+    // NEXT_PUBLIC_API_URL for the build, and a slow production response must
+    // not decide whether a test passes.
+    env: { NEXT_PUBLIC_API_URL: "" },
   },
 });
