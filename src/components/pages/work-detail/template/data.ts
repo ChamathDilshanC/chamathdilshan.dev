@@ -6,10 +6,11 @@
  *              to show is left out.
  * @author ChamathDilshanC
  * @created 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
-import type { Project, Testimonial } from "@/content/contracts";
+import type { Project, Skill, Testimonial } from "@/content/contracts";
+import { sentences } from "@/content/site";
 
 export { sentences } from "@/content/site";
 
@@ -21,6 +22,8 @@ export interface WorkProps {
   more: Project[];
   /** A visible testimonial linked to this project, if any. */
   testimonial: Testimonial | null;
+  /** The owner's skills; an icon picked there is the logo of that technology. */
+  skills?: Skill[];
 }
 
 /**
@@ -41,6 +44,22 @@ export const purposeText = (p: Project): string => p.purpose || p.introduction |
 
 /** Text of the solution block: the architecture notes, joined. */
 export const solutionText = (p: Project): string => p.architecture.map((a) => a.body).filter(Boolean).join(" ");
+
+/**
+ * Headline and paragraph of the Solution block. The headline sits in a
+ * fixed-height column sized for a few words, so it is the first architecture
+ * note's title; only without titles does it fall back to the first sentence
+ * of the notes. Every note's body stays in the paragraph.
+ *
+ * @param p - The project.
+ * @returns `[headline, paragraph]`.
+ * @example
+ * solutionCopy(project); // ["Authentication and Integration API Routes", "Backend endpoints located in …"]
+ */
+export function solutionCopy(p: Project): [string, string] {
+  const title = p.architecture.find((a) => a.title.trim())?.title.trim();
+  return title ? [title, solutionText(p)] : sentences(solutionText(p));
+}
 
 /** The project's public link: live site, else repository. */
 export const projectLink = (p: Project): string | null => p.links.live || p.links.repository || null;

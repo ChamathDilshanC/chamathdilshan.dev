@@ -231,6 +231,8 @@ export interface ExperienceEntry {
 export interface Skill {
   name: string;
   category: string;
+  /** theSVG icon URL picked in the admin, if any. */
+  icon?: string | null;
 }
 
 /* --------------------------------------------------------------------------
