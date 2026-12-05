@@ -5,7 +5,7 @@
  *              are left out (see docs/frontend/CMS_MAPPING.md).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import type { WorkProps } from "./data";
@@ -32,6 +32,7 @@ const PAGE_CLASS = "framer-2WIPV framer-HOb5R framer-sIbgx framer-SjGrE framer-e
  * @param props.project - The project shown.
  * @param props.more - Other projects for “More projects”.
  * @param props.testimonial - A visible testimonial linked to the project, or null.
+ * @param props.skills - The owner's skills, for the tech stack logos (optional).
  * @returns {React.JSX.Element} The page body.
  * @example
  * <WorkDetailPage project={project} more={others} testimonial={null} />

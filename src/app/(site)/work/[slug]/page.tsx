@@ -6,7 +6,7 @@
  *              the admin publishes.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import type { Metadata } from "next";
@@ -65,16 +65,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function Page({ params }: { params: Promise<Params> }): Promise<React.JSX.Element> {
   const { slug } = await params;
   const repository = getRepository();
-  const [project, projects, home] = await Promise.all([
+  const [project, projects, home, skills] = await Promise.all([
     repository.getProjectBySlug(slug),
     repository.getProjects(),
     repository.getHomeContent(),
+    // Only for the logos of the tech stack; the page still renders without them.
+    repository.getSkills().catch(() => []),
   ]);
   if (!project) notFound();
   const testimonial = home.testimonials.items.find((t) => t.visible && t.projectSlug === slug) ?? null;
   return (
     <>
-      <WorkDetailPage project={project} more={projects.filter((p) => p.slug !== slug)} testimonial={testimonial} />
+      <WorkDetailPage project={project} more={projects.filter((p) => p.slug !== slug)} testimonial={testimonial} skills={skills} />
       <EffectsRuntime data={fx as unknown as FxData} />
     </>
   );

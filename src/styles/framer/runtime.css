@@ -232,3 +232,75 @@ video:not([controls])::-webkit-media-controls {
   --framer-font-family-bold-italic: var(--font-stack-sans), "Inter", sans-serif;
   --framer-font-family-italic: var(--font-stack-sans), "Inter", "Inter Placeholder", sans-serif;
 }
+
+/* Case study tech stack marquee (TechMarquee.tsx). The row is drawn twice
+   and moved by half its width, so the loop has no seam. Logos are greyed to
+   match the monochrome page and come to full strength on hover. */
+.tech-marquee {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.tech-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: tech-marquee var(--tech-marquee-duration, 24s) linear infinite;
+}
+.tech-marquee:hover .tech-marquee-track { animation-play-state: paused; }
+.tech-marquee-item {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  white-space: nowrap;
+  opacity: .55;
+  transition: opacity .2s ease;
+}
+.tech-marquee-item:hover { opacity: 1; }
+/* The logo comes first, so the name would get Framer's paragraph spacing. */
+.tech-marquee .tech-marquee-item p.framer-text { margin: 0; white-space: nowrap; }
+.tech-marquee-icon {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: grayscale(1);
+}
+@keyframes tech-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+/* Reduced motion: no scrolling; every name shows, wrapped, once. */
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee { -webkit-mask-image: none; mask-image: none; }
+  .tech-marquee-track { flex-wrap: wrap; row-gap: 12px; width: 100%; animation: none; }
+  .tech-marquee-item[data-copy] { display: none; }
+  .tech-marquee-item { padding: 0 20px 0 0; }
+}
+
+/* Case studies: the Approach (desktop) and Final Product blocks were fixed at
+   the template's height (100vh / 60vh / 80vh) and clipped CMS text longer
+   than the template's sample copy, more so on short laptop screens. They now
+   keep that height as a minimum and grow with their text. The columns that
+   filled the fixed height with `height:100%` stretch instead, so short copy
+   lays out exactly as before. Doubled classes outrank work-detail.css, which
+   loads after this file. */
+@media (min-width: 1200px) {
+  .framer-2WIPV .framer-6l6a87.framer-6l6a87 { height: auto; min-height: 100vh; }
+  .framer-2WIPV .framer-6l6a87 > .framer-1ngelp1.framer-1ngelp1,
+  .framer-2WIPV .framer-6l6a87 > .framer-vft9co.framer-vft9co { height: auto; align-self: stretch; }
+  .framer-2WIPV .framer-913fcd.framer-913fcd { height: auto; min-height: 100vh; }
+}
+@media (min-width: 810px) and (max-width: 1199.98px) {
+  .framer-2WIPV .framer-913fcd.framer-913fcd { height: auto; min-height: 60vh; }
+}
+@media (max-width: 809.98px) {
+  .framer-2WIPV .framer-913fcd.framer-913fcd { height: auto; min-height: 80vh; }
+}

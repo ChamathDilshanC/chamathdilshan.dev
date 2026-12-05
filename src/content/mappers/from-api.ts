@@ -13,6 +13,7 @@
  * @lastModified 2026-12-06
  */
 import { cleanDocument, richText } from "@/lib/richtext";
+import { parseIconUrl } from "@/lib/thesvg";
 import type {
   ArticleRecord,
   ArticleSection,
@@ -91,6 +92,7 @@ export interface ApiExperience {
 export interface ApiSkill {
   name: string;
   category: string;
+  icon?: string | null;
   visible?: boolean;
 }
 
@@ -273,7 +275,17 @@ export function mapExperience(source: ApiExperience): ExperienceEntry {
   };
 }
 
-/** Maps API skills, dropping the ones hidden in the admin panel. */
+/**
+ * Maps API skills, dropping the ones hidden in the admin panel. An icon is
+ * kept only when it is a theSVG icon URL (the admin's icon picker).
+ *
+ * @param source - Skills as the API serves them.
+ * @returns Visible skills with their icon, if any.
+ * @example
+ * mapSkills([{ name: "Go", category: "Backend", icon: null }]); // [{ name: "Go", category: "Backend", icon: null }]
+ */
 export function mapSkills(source: readonly ApiSkill[]): Skill[] {
-  return source.filter((skill) => skill.visible !== false).map(({ name, category }) => ({ name, category }));
+  return source
+    .filter((skill) => skill.visible !== false)
+    .map(({ name, category, icon }) => ({ name, category, icon: parseIconUrl(icon) ? icon : null }));
 }

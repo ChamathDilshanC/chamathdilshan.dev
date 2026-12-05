@@ -3,13 +3,15 @@
  * @description Work case-study template — “Section 6 - Solution” section (all breakpoints).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import { Media } from "@/components/media/Media";
 import { Words } from "@/components/framer/Words";
 import { galleryImage } from "@/content/site";
-import { type WorkProps, galleryCaption, purposeText, sentences, solutionText } from "../data";
+import { type WorkProps, galleryCaption, purposeText, solutionCopy } from "../data";
+import { TechMarquee } from "../TechMarquee";
+import { techLogos } from "@/lib/tech-icons";
 
 /**
  * Work case-study template — “Section 6 - Solution” section (all breakpoints).
@@ -19,11 +21,18 @@ import { type WorkProps, galleryCaption, purposeText, sentences, solutionText } 
  * Class names are stable hashes styled by the global and per-route
  * stylesheets; `data-fx*` attributes are read by the effects runtime.
  *
+ * Headline and paragraph come from the architecture notes (`solutionCopy`);
+ * the bottom of the left column shows the tech stack marquee.
+ *
+ * @param props.project - The project shown.
+ * @param props.skills - The owner's skills, for their logos (optional).
  * @returns {React.JSX.Element} The rendered markup.
  * @example
- * <Solution />
+ * <Solution project={project} more={more} testimonial={null} skills={skills} />
  */
-export function Solution({ project }: WorkProps): React.JSX.Element {
+export function Solution({ project, skills = [] }: WorkProps): React.JSX.Element {
+  const [headline, body] = solutionCopy(project);
+  const stack = techLogos(project.tech, skills);
   return (
     <section className="framer-1ua0qix" data-framer-name="Section 6 - Solution">
       <div className="framer-r1ikxn" data-framer-name="Image Gallery">
@@ -38,40 +47,36 @@ export function Solution({ project }: WorkProps): React.JSX.Element {
               <div className="ssr-variant hidden-oabn1r hidden-10d7mb8">
                 <div className="framer-1or7kiz" data-framer-name="Headline" data-framer-component-type="RichTextContainer" style={{"transform":"none"}} data-fx="framer-1or7kiz">
                   <h3 className="framer-text framer-styles-preset-10mvyb6" data-styles-preset="qtEwElFg_" style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}}>
-                    <Words text={sentences(solutionText(project))[0]} style={{"display":"inline-block","opacity":"0.001","transform":"translateX(0px) translateY(40px) scale(1) rotate(0deg) skewX(0deg) skewY(0deg)"}} />
+                    <Words text={headline} style={{"display":"inline-block","opacity":"0.001","transform":"translateX(0px) translateY(40px) scale(1) rotate(0deg) skewX(0deg) skewY(0deg)"}} />
                   </h3>
                 </div>
               </div>
               <div className="ssr-variant hidden-1yhvz1a">
                 <div className="framer-1or7kiz" data-framer-name="Headline" data-framer-component-type="RichTextContainer" style={{"transform":"none"}} data-fx="framer-1or7kiz">
                   <h3 className="framer-text framer-styles-preset-10mvyb6" data-styles-preset="qtEwElFg_" style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}}>
-                    {sentences(solutionText(project))[0]}
+                    {headline}
                   </h3>
                 </div>
               </div>
               <div className="ssr-variant hidden-oabn1r hidden-10d7mb8">
                 <div className="framer-utuxb4" data-framer-name="Description" data-framer-component-type="RichTextContainer" style={{"transform":"none"}} data-fx="framer-utuxb4">
                   <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}}>
-                    <Words text={sentences(solutionText(project))[1]} style={{"display":"inline-block","opacity":"0.001","transform":"translateX(0px) translateY(40px) scale(1) rotate(0deg) skewX(0deg) skewY(0deg)"}} />
+                    <Words text={body} style={{"display":"inline-block","opacity":"0.001","transform":"translateX(0px) translateY(40px) scale(1) rotate(0deg) skewX(0deg) skewY(0deg)"}} />
                   </p>
                 </div>
               </div>
               <div className="ssr-variant hidden-1yhvz1a">
                 <div className="framer-utuxb4" data-framer-name="Description" data-framer-component-type="RichTextContainer" style={{"transform":"none"}} data-fx="framer-utuxb4">
                   <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}}>
-                    {sentences(solutionText(project))[1]}
+                    {body}
                   </p>
                 </div>
               </div>
             </div>
             <div className="framer-9i6enh" data-framer-name="Type of work">
-              <div className="framer-mlzi1c" data-framer-name="Type of work" data-framer-component-type="RichTextContainer" style={{"transform":"none"}}>
-                <p className="framer-text framer-styles-preset-v1zc9k" data-styles-preset="bJtpQ5zjx">
-                  <span style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}} className="framer-text">
-                    {"Photography Series\nMotion Still Experiments\nConcept Development\nStudio Production"}
-                  </span>
-                </p>
-              </div>
+              {/* The template's fixed "type of work" list is replaced by the
+                  project's own stack (CMS: project → Tech). */}
+              <TechMarquee items={stack} />
             </div>
           </div>
           <div className="framer-1m5fyhr" data-framer-name="Image 5">
