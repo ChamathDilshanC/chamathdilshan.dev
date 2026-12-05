@@ -4,11 +4,13 @@
  *              every successful admin mutation. See CACHING.md §8.3 and §10.
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { getRepository } from "@/content/repositories";
+import { detailPaths, warmPages } from "@/lib/warm";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,16 @@ function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/**
+ * Drops the cached data and pages the backend names, then rebuilds the
+ * affected pages in the background (`after`).
+ *
+ * @param req - JSON `{ tags, paths }` with the `x-revalidate-secret` header.
+ * @returns `{ revalidated, tags, paths, at }`; 403 on a wrong secret, 400 on bad JSON,
+ *          500 when no secret is configured.
+ * @example
+ * // POST /api/revalidate  { "tags": ["content"], "paths": ["/"] }
+ */
 export async function POST(req: NextRequest) {
   if (!SECRET) {
     return NextResponse.json({ error: "not_configured" }, { status: 500 });
@@ -46,6 +58,22 @@ export async function POST(req: NextRequest) {
   // second argument.)
   for (const tag of tags) revalidateTag(tag, { expire: 0 });
   for (const path of paths) revalidatePath(path);
+
+  // Rebuild the affected pages now, after the response is sent, so the first
+  // visitor gets a stored page instead of waiting for the rebuild (1-2 s).
+  const origin = req.nextUrl.origin;
+  after(async () => {
+    let details: string[] = [];
+    try {
+      const repository = getRepository();
+      const [projects, articles] = await Promise.all([repository.getProjects(), repository.getArticles()]);
+      details = detailPaths(tags, { projects: projects.map((p) => p.slug), articles: articles.map((a) => a.slug) });
+    } catch {
+      // Lists unavailable: warm the paths the backend named only.
+    }
+    await warmPages(origin, [...paths, ...details]);
+  });
+
 
   return NextResponse.json(
     { revalidated: true, tags, paths, at: Date.now() },
