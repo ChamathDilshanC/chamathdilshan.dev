@@ -320,6 +320,8 @@ export interface HomeContent {
   gallery: {
     /** Project slugs shown as floating frames, in order. */
     projectSlugs: string[];
+    /** Stand-in media for spots no project fills yet (one per frame). */
+    placeholders?: MediaAsset[];
   };
   principles: {
     image: MediaAsset;
@@ -349,6 +351,8 @@ export interface HomeContent {
     statement: [string, string];
     body: string;
     projectSlugs: string[];
+    /** Stand-in media for spots no project fills yet (three thumbnails, then the cover and the detail image). */
+    placeholders?: MediaAsset[];
   };
   archive: {
     word: string;
@@ -387,6 +391,8 @@ export interface HomeContent {
     label: [string, string];
     heading: [string, string];
     code: string;
+    /** Stand-in media for spots no project fills yet (the cover, then the media panel). */
+    placeholders?: MediaAsset[];
   };
   testimonials: {
     heading: [string, string];

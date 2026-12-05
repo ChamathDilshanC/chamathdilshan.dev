@@ -7,7 +7,7 @@
  */
 
 import { Media } from "@/components/media/Media";
-import { getHomeData, projectImage, stackLabel } from "@/content/site";
+import { getHomeData, orPlaceholder, projectImage, stackLabel } from "@/content/site";
 
 /**
  * Image Gallery section — tablet layout (810px – 1199.98px).
@@ -20,7 +20,8 @@ import { getHomeData, projectImage, stackLabel } from "@/content/site";
  * @returns {React.JSX.Element} The rendered markup.
  */
 export async function ImageGalleryTablet(): Promise<React.JSX.Element> {
-  const { gallery } = await getHomeData();
+  const { home, gallery } = await getHomeData();
+  const placeholders = home.gallery.placeholders ?? [];
   return (
     <section className="framer-ud9ern" data-framer-name="Image Gallery">
       <div className="framer-humczn" data-framer-name="Top" style={{"willChange":"transform","opacity":"1","transform":"scale(0.9)"}} data-fx="framer-humczn">
@@ -35,7 +36,7 @@ export async function ImageGalleryTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={projectImage(gallery[0])}
+              image={orPlaceholder(projectImage(gallery[0]), placeholders[0])}
               imageFilters={{"brightness":100,"grayscale":0}}
               loop={true}
               mediaType="image"
@@ -74,7 +75,7 @@ export async function ImageGalleryTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={projectImage(gallery[1])}
+              image={orPlaceholder(projectImage(gallery[1]), placeholders[1])}
               imageFilters={{"brightness":100,"grayscale":100}}
               loop={true}
               mediaType="image"
@@ -113,7 +114,7 @@ export async function ImageGalleryTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={projectImage(gallery[2])}
+              image={orPlaceholder(projectImage(gallery[2]), placeholders[2])}
               imageFilters={{"brightness":100,"grayscale":0}}
               loop={true}
               mediaType="image"
@@ -153,7 +154,7 @@ export async function ImageGalleryTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={projectImage(gallery[3])}
+              image={orPlaceholder(projectImage(gallery[3]), placeholders[3])}
               imageFilters={{"brightness":100,"grayscale":100}}
               loop={true}
               mediaType="image"
@@ -192,7 +193,7 @@ export async function ImageGalleryTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={projectImage(gallery[4])}
+              image={orPlaceholder(projectImage(gallery[4]), placeholders[4])}
               imageFilters={{"brightness":100,"grayscale":100}}
               loop={true}
               mediaType="image"
@@ -231,7 +232,7 @@ export async function ImageGalleryTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={projectImage(gallery[5])}
+              image={orPlaceholder(projectImage(gallery[5]), placeholders[5])}
               imageFilters={{"brightness":100,"grayscale":100}}
               loop={true}
               mediaType="image"
