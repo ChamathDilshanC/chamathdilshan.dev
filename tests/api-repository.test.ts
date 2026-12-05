@@ -5,11 +5,12 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { editorialFallback } from "../src/content/fixtures/editorial";
+import { mapProject, type ApiProject } from "../src/content/mappers/from-api";
 import { fromSections, toSections, type Sections } from "../src/content/mappers/sections";
 import { ApiPortfolioRepository } from "../src/content/repositories/api-repository";
 import type { apiGet } from "../src/lib/api";
@@ -94,6 +95,32 @@ describe("section mapping", () => {
     expect(home.gallery.placeholders).toEqual([{ kind: "image", src: image.url, alt: "A", poster: null }]);
     expect(home.spotlight.placeholders).toEqual([]);
     expect((toSections(fromSections(sections, editorialFallback))["v2.home.gallery"] as { placeholders: unknown }).placeholders).toEqual([image]);
+  });
+});
+
+describe("project mapping", () => {
+  it("maps a project published without images to empty frames", () => {
+    const source = {
+      slug: "docmind",
+      title: "DocMind",
+      category: "AI",
+      year: "2026",
+      summary: "Answers questions about documents.",
+      thumbnail: null,
+      hero: null,
+      intro: "",
+      discover: "",
+      explore: "",
+      gallery: [],
+      tech: [],
+      liveUrl: null,
+      repoUrl: null,
+      featured: false,
+    } as unknown as ApiProject;
+    const project = mapProject(source);
+    expect(project.cover).toMatchObject({ kind: "image", src: "" });
+    expect(project.thumbnail).toBeUndefined();
+    expect(project.gallery).toEqual([]);
   });
 });
 

@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 "use client";
 
@@ -691,7 +691,7 @@ export function GitHubProjectStudio() {
                 <Checkbox checked={publish} onChange={setPublish} className="flex-1 text-[12.5px]">
                   Publish after review{" "}
                   {selectedMedia.length === 0 && (
-                    <span className="text-black-a60">(add media first)</span>
+                    <span className="text-black-a60">(no images yet; add them to the project later)</span>
                   )}
                 </Checkbox>
                 <Button

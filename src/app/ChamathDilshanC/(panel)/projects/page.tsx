@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 "use client";
 
@@ -100,7 +100,7 @@ export default function ProjectsPage() {
       {data && data.length === 0 && (
         <EmptyState
           title="No projects yet"
-          description="Add a thumbnail, a hero image or video and a gallery, then publish."
+          description="Import a repository or start from scratch. Images are optional: add a thumbnail, hero and gallery whenever you are ready."
           action={
             <div className="flex flex-wrap gap-2"><ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<SparklesIcon className="size-4" />}>Import from GitHub</ButtonLink><ButtonLink href={`${ADMIN}/projects/new`} variant="primary" icon={<PlusIcon className="size-4" />}>New project</ButtonLink></div>
           }
