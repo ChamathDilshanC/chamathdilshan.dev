@@ -40,12 +40,16 @@ export async function HeroDesktop(): Promise<React.JSX.Element> {
           controls={false}
           disableHover={true}
           hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-          image={toImage(profile.portraits.hero, `Portrait of ${profile.name}`)}
+          // The owner's hero is usually a 4:5 portrait. Covering the whole screen
+          // zoomed it in, so it fills the height and sits on the right, leaving
+          // the left dark for the giant name, as in the template's landscape
+          // photo. A wider photo is cropped from the left instead.
+          image={{ ...toImage(profile.portraits.hero, `Portrait of ${profile.name}`), positionX: "right" }}
           imageFilters={{"brightness":100,"grayscale":0}}
           loop={true}
           mediaType="image"
           muted={true}
-          objectFit="cover"
+          objectFit="fit-height"
           overlay={{"blendMode":"difference","blur":0,"color":"rgba(0, 0, 0, 0)"}}
           playInCanvas={true}
           radius={0}
