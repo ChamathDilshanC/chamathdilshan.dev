@@ -6,7 +6,7 @@
  *              that trails the cursor, and in-view video autoplay.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 "use client";
@@ -70,6 +70,12 @@ export interface MediaProps {
   subtitleMaxWidth?: number;
   subtitleFont?: MediaFont;
   variantId?: string;
+  /**
+   * Show one half of a picture shared by two stacked frames of equal height:
+   * the image is laid out twice the frame's height and anchored to its top
+   * or bottom, so a "top" and a "bottom" frame together show it whole.
+   */
+  slice?: "top" | "bottom";
 }
 
 /** Spring used when the caption trails the cursor. */
@@ -86,6 +92,8 @@ const PARALLAX_SPRING = { damping: 25, stiffness: 150, mass: 0.5 };
  * - Hover: `zoom` scales the media; `parallax` shifts it ±4% following the
  *   pointer (smoothed by a spring).
  * - Caption: when `caption`/`subtitle` exist a bubble follows the pointer.
+ * - Slice: `slice` shows the top or bottom half of the image, for one
+ *   picture split across two stacked frames (images only).
  * - Video: plays while ≥10% visible, pauses otherwise. Nothing is
  *   downloaded until the video comes within one screen of the viewport;
  *   it then buffers, so it is ready to play the moment it scrolls in.
@@ -127,6 +135,7 @@ export function Media({
   subtitleMaxWidth = 250,
   subtitleFont = { fontSize: 16, fontWeight: 400 },
   variantId = "default",
+  slice,
 }: MediaProps): React.JSX.Element {
   const reduced = useReducedMotion() ?? false;
   const isVideo = mediaType === "video";
@@ -270,6 +279,9 @@ export function Media({
   const bgImage: CSSProperties = {
     width: "100%",
     height: "100%",
+    // A slice is the top or bottom half of a box twice the frame's height, so
+    // cover and the focal point apply to the whole picture, not to each half.
+    ...(slice ? { position: "absolute", left: 0, height: "200%", [slice]: 0 } : {}),
     backgroundImage: `url(${src})`,
     backgroundSize: bgSize,
     backgroundPosition: position,

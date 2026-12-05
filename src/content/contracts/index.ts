@@ -9,7 +9,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 /* --------------------------------------------------------------------------
@@ -350,12 +350,13 @@ export interface HomeContent {
     label: [string, string];
     statement: [string, string];
     body: string;
-    /** The owner's own right-hand image (top); empty means the first project's cover. */
+    /**
+     * The owner's own right-side image, split across the section's top and
+     * bottom frames; empty means the first project's cover.
+     */
     coverImage?: MediaAsset | null;
-    /** The owner's own right-hand image (bottom); empty means the first project's first gallery image. */
-    detailImage?: MediaAsset | null;
     projectSlugs: string[];
-    /** Stand-in media for spots no project fills yet (three thumbnails, then the cover and the detail image). */
+    /** Stand-in media for spots no project fills yet (three thumbnails, then the right-side image; a fifth is unused). */
     placeholders?: MediaAsset[];
   };
   archive: {
