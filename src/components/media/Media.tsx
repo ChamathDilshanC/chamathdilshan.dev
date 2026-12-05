@@ -87,7 +87,8 @@ const PARALLAX_SPRING = { damping: 25, stiffness: 150, mass: 0.5 };
  *   pointer (smoothed by a spring).
  * - Caption: when `caption`/`subtitle` exist a bubble follows the pointer.
  * - Video: plays while ≥10% visible, pauses otherwise. Nothing is
- *   downloaded until the video is first scrolled into view.
+ *   downloaded until the video comes within one screen of the viewport;
+ *   it then buffers, so it is ready to play the moment it scrolls in.
  *
  * State: hover flag for the caption and a one-shot "revealed" flag.
  * Side effects: IntersectionObservers and video play/pause.
@@ -152,12 +153,20 @@ export function Media({
   const posX = isPos(image.positionX, ["left", "right"]) ? image.positionX : "center";
   const posY = isPos(image.positionY, ["top", "bottom"]) ? image.positionY : "center";
   const position = `${posX} ${posY}`;
-  const filter = `brightness(${imageFilters.brightness}%) grayscale(${imageFilters.grayscale}%)`;
+  // An identity filter still sends every frame through a filter pass (and
+  // keeps a video off the compositor's fast path), so only real filters are set.
+  const filter =
+    imageFilters.brightness === 100 && imageFilters.grayscale === 0
+      ? undefined
+      : `brightness(${imageFilters.brightness}%) grayscale(${imageFilters.grayscale}%)`;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
   const inViewForVideo = useInView(rootRef, { amount: 0.1 });
+  // One screen ahead in either direction: start buffering before the video
+  // is seen, instead of when it already is (a stall while scrolling).
+  const nearView = useInView(rootRef, { margin: "100% 0px", once: true });
   const revealInView = useInView(revealRef, {
     once: !reveal.replay,
     amount: reveal.start === "top" ? 0.1 : reveal.start === "center" ? 0.5 : 0.8,
@@ -198,6 +207,15 @@ export function Media({
     py.set(0);
     setHovered(false);
   };
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !isVideo || !nearView || v.preload !== "none") return;
+    v.preload = "auto";
+    // Browsers that suspended the fetch for preload="none" pick the new value
+    // up on load(); it has not played yet, so nothing visible is reset.
+    if (v.readyState === HTMLMediaElement.HAVE_NOTHING && v.paused) v.load();
+  }, [nearView, isVideo]);
 
   useEffect(() => {
     const v = videoRef.current;

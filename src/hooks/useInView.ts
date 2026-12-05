@@ -3,7 +3,7 @@
  * @description React hook reporting whether an element is in the viewport.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 
 import { useEffect, useState, type RefObject } from "react";
@@ -14,6 +14,11 @@ export interface UseInViewOptions {
   amount?: number;
   /** Stop observing after the first time the element becomes visible. */
   once?: boolean;
+  /**
+   * Grows (or shrinks) the viewport used for the test, as a CSS margin
+   * (`rootMargin`), e.g. `"100% 0px"` to report one screen early.
+   */
+  margin?: string;
 }
 
 /**
@@ -29,8 +34,9 @@ export interface UseInViewOptions {
  * @example
  * const ref = useRef<HTMLDivElement>(null);
  * const visible = useInView(ref, { amount: 0.1, once: true });
+ * const soon = useInView(ref, { margin: "100% 0px", once: true });
  */
-export function useInView(ref: RefObject<Element | null>, { amount = 0, once = false }: UseInViewOptions = {}): boolean {
+export function useInView(ref: RefObject<Element | null>, { amount = 0, once = false, margin = "0px" }: UseInViewOptions = {}): boolean {
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -41,10 +47,10 @@ export function useInView(ref: RefObject<Element | null>, { amount = 0, once = f
         setInView(visible);
         if (visible && once) io.disconnect();
       },
-      { threshold: [0, amount, 1].filter((v, i, a) => a.indexOf(v) === i) },
+      { threshold: [0, amount, 1].filter((v, i, a) => a.indexOf(v) === i), rootMargin: margin },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [ref, amount, once]);
+  }, [ref, amount, once, margin]);
   return inView;
 }
