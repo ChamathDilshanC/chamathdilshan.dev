@@ -1,16 +1,29 @@
+/**
+ * @file entity-editor.tsx
+ * @description Create and edit projects, articles and companies from the API
+ * schemas. New records start hidden; existing ones are edited as drafts and
+ * published explicitly.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-05
+ */
 "use client";
 
 import { useRouter } from "next/navigation";
-import { IconSparkles } from "@tabler/icons-react";
-import { useState, type ReactNode } from "react";
+import { SparklesIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import useSWR from "swr";
 import { adminFetch, errorMessage, type JsonSchemaRoot } from "@/lib/admin/api";
+import { contentPath, readState, VISIBILITY_FIELDS } from "@/lib/admin/content";
 import { defaultFor, withDefaults } from "@/lib/admin/schema";
 import { toast } from "@/lib/toast";
+import { DraftEditor, omit, withoutFields } from "./draft-editor";
 import { FormEditor } from "./form-editor";
 import type { FieldGroup } from "./schema-form";
 import { ADMIN } from "./shell";
-import { Badge, ButtonLink, ErrorBanner, PageHeader, Spinner } from "./ui";
+import { Badge, ButtonLink, ErrorBanner, Notice, PageHeader, Spinner } from "./ui";
+import { useContentState } from "./use-content-state";
 
 type Kind = "project" | "post" | "experience";
 
@@ -26,10 +39,10 @@ type Config = {
   titleKey?: string;
   /** Badge labels for published / not published. */
   badge?: [string, string];
+  /** The folder uploads go to. */
+  folder: string;
   /** Header text for records without a slug. */
   intro?: string;
-  /** The API reorders what is saved, so reload the form from the saved record. */
-  reloadOnSave?: boolean;
 };
 
 const CONFIG: Record<Kind, Config> = {
@@ -38,7 +51,8 @@ const CONFIG: Record<Kind, Config> = {
     list: `${ADMIN}/projects`,
     listLabel: "Projects",
     noun: "project",
-    site: "/projects",
+    site: "/work",
+    folder: "projects",
     groups: [
       { title: "Basics", fields: ["title", "slug", "category", "year", "summary"] },
       {
@@ -49,7 +63,7 @@ const CONFIG: Record<Kind, Config> = {
       { title: "Story", fields: ["intro", "discover", "explore", "results"] },
       { title: "Details", fields: ["tech", "liveUrl", "repoUrl", "youtubeUrl"] },
       { title: "Studio presentation", description: "AI-generated content stays editable here. Evidence is retained with the project.", fields: ["template", "templateConfig", "studioContent", "seo", "repositories"] },
-      { title: "Visibility", fields: ["published", "featured"] },
+      { title: "Home page", fields: ["featured"] },
     ],
   },
   post: {
@@ -57,15 +71,16 @@ const CONFIG: Record<Kind, Config> = {
     list: `${ADMIN}/blog`,
     listLabel: "Journal",
     noun: "article",
-    site: "/blog",
+    site: "/thoughts",
+    folder: "journal",
     groups: [
-      { title: "Basics", fields: ["title", "slug", "category", "date", "excerpt", "cover"] },
+      { title: "Basics", fields: ["title", "slug", "category", "date", "excerpt", "tags", "cover"] },
+      { title: "Body", description: "Rich text with headings, lists, tables, code, images and video.", fields: ["body"] },
       {
-        title: "Body",
-        description: "Each part has a heading, paragraphs, up to two images and up to two videos.",
+        title: "Classic sections",
+        description: "Shown only while the body above is empty. Each part has a heading, paragraphs, up to two images and up to two videos. Paragraphs accept **bold**, *italic*, `code` and [links](https://…).",
         fields: ["sections"],
       },
-      { title: "Visibility", fields: ["published"] },
     ],
   },
   experience: {
@@ -74,10 +89,10 @@ const CONFIG: Record<Kind, Config> = {
     listLabel: "Experience",
     noun: "company",
     site: "/about",
+    folder: "experience",
     titleKey: "company",
     badge: ["Visible", "Hidden"],
     intro: "Shown on /about. Roles are listed newest first, joined into one path.",
-    reloadOnSave: true,
     groups: [
       { title: "Company", fields: ["company", "location", "companyUrl", "logo"] },
       { title: "Roles", fields: ["roles"] },
@@ -86,7 +101,6 @@ const CONFIG: Record<Kind, Config> = {
         description: "Upload one or more view-only service letters, employment letters or certificates. The label becomes the public button text.",
         fields: ["documents"],
       },
-      { title: "Visibility", fields: ["published"] },
     ],
   },
 };
@@ -98,100 +112,138 @@ export function toInput(record: Record<string, unknown>): Record<string, unknown
   return Object.fromEntries(Object.entries(record).filter(([key]) => !META.has(key)));
 }
 
+/**
+ * Chooses the editor for a record.
+ *
+ * @param kind - The collection.
+ * @param id - The record, or null to create one.
+ * @param imported - Starting values for a new record, e.g. an imported article.
+ * @param aside - Extra content shown above the form.
+ */
 export function EntityEditor({ kind, id, imported, aside }: { kind: Kind; id: number | null; imported?: Record<string, unknown>; aside?: ReactNode }) {
+  return id ? <ExistingEntity kind={kind} id={id} aside={aside} /> : <NewEntity kind={kind} imported={imported} aside={aside} />;
+}
+
+function Failed({ cfg, error }: { cfg: Config; error: unknown }) {
+  return (
+    <>
+      <PageHeader title={`Edit ${cfg.noun}`} back={{ href: cfg.list, label: cfg.listLabel }} />
+      <ErrorBanner>{errorMessage(error)}</ErrorBanner>
+    </>
+  );
+}
+
+function StudioLink({ exists }: { exists: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-[8px] bg-neutral-100 p-3 text-[13px]">
+      <ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<SparklesIcon className="size-4" />}>
+        {exists ? "Open GitHub AI Project Studio" : "Import from GitHub instead"}
+      </ButtonLink>
+    </div>
+  );
+}
+
+/** A record that does not exist yet. It is created hidden from the site. */
+function NewEntity({ kind, imported, aside }: { kind: Kind; imported?: Record<string, unknown>; aside?: ReactNode }) {
   const cfg = CONFIG[kind];
   const router = useRouter();
   const schema = useSWR<JsonSchemaRoot>(`/api/admin/schemas/${kind}`, { revalidateOnFocus: false });
-  const record = useSWR<Record<string, unknown>>(id ? `${cfg.api}/${id}` : null, { revalidateOnFocus: false });
-  // Bumped after a save when the API reorders what it stores, to remount the form from the saved record.
-  const [saves, setSaves] = useState(0);
 
-  const back = { href: cfg.list, label: cfg.listLabel };
-  const failure = schema.error ?? record.error;
-  if (failure)
-    return (
-      <>
-        <PageHeader title={`Edit ${cfg.noun}`} back={back} />
-        <ErrorBanner>{errorMessage(failure)}</ErrorBanner>
-      </>
-    );
-  if (!schema.data || (id && !record.data)) return <Spinner />;
+  if (schema.error) return <Failed cfg={cfg} error={schema.error} />;
+  if (!schema.data) return <Spinner />;
 
   const root = schema.data;
-  const initial = (
-    record.data
-      ? withDefaults(toInput(record.data), root, root)
-      : withDefaults(
-          imported ?? {
-            ...(defaultFor(root, root) as Record<string, unknown>),
-            ...(kind === "post" ? { date: new Date().toISOString().slice(0, 10) } : {}),
-          },
-          root,
-          root,
-        )
-  ) as Record<string, unknown>;
-
-  const slug = typeof record.data?.slug === "string" ? record.data.slug : null;
-  const published = record.data?.published === true;
-  const name = record.data?.[cfg.titleKey ?? "title"];
-  const [shown, hidden] = cfg.badge ?? ["Published", "Draft"];
-  const page = slug ? `${cfg.site}/${slug}` : cfg.intro && record.data ? cfg.site : null;
+  const hidden = VISIBILITY_FIELDS[kind];
+  const initial = omit(
+    withDefaults(
+      imported ?? {
+        ...(defaultFor(root, root) as Record<string, unknown>),
+        ...(kind === "post" ? { date: new Date().toISOString().slice(0, 10) } : {}),
+      },
+      root,
+      root,
+    ) as Record<string, unknown>,
+    hidden,
+  );
 
   return (
     <FormEditor
-      key={`${id ?? "new"}-${saves}`}
-      back={back}
-      title={
-        <span className="flex flex-wrap items-center gap-3">
-          {(typeof name === "string" && name) || `New ${cfg.noun}`}
-          {record.data && <Badge tone={published ? "success" : "neutral"}>{published ? shown : hidden}</Badge>}
-        </span>
-      }
-      description={
-        cfg.intro ??
-        (kind === "project"
-          ? slug
-            ? `${cfg.site}/${slug} · Draft projects stay private until Published is enabled.`
-            : "Fill in the basics and save. New projects stay private until Published is enabled."
-          : slug
-            ? `${cfg.site}/${slug}`
-            : "Fill in the basics and save. It stays a draft until you publish it.")
-      }
-      schema={root}
+      back={{ href: cfg.list, label: cfg.listLabel }}
+      title={`New ${cfg.noun}`}
+      description={`Fill in the basics and save. A new ${cfg.noun} stays off the site until you publish it.`}
+      schema={withoutFields(root, hidden)}
       initial={initial}
       aside={
-        kind === "project" ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-[8px] bg-neutral-100 p-3 text-[13px]">
-            <ButtonLink href={`${ADMIN}/projects/studio`} variant="secondary" icon={<IconSparkles className="size-4" />}>
-              {id ? "Open GitHub AI Project Studio" : "Import from GitHub instead"}
-            </ButtonLink>
-            {aside}
-          </div>
-        ) : aside
+        <>
+          {kind === "project" && <StudioLink exists={false} />}
+          {aside}
+        </>
       }
       groups={cfg.groups}
-      uploadFolder={`${kind === "post" ? "journal" : kind === "project" ? "projects" : "experience"}/${id ?? "draft"}`}
-      saveLabel={id ? "Save changes" : `Create ${cfg.noun}`}
-      viewHref={page && published ? page : null}
-      deleteLabel={`Delete ${cfg.noun}`}
+      uploadFolder={`${cfg.folder}/draft`}
+      saveLabel={`Create ${cfg.noun}`}
+      savedMessage="Nothing is on the site yet. Publish when it is ready."
       onSave={async (value) => {
-        if (id) {
-          const saved = await adminFetch<Record<string, unknown>>(`${cfg.api}/${id}`, { method: "PUT", body: value });
-          await record.mutate(saved, { revalidate: false });
-          if (cfg.reloadOnSave) setSaves((n) => n + 1);
-        } else {
-          const created = await adminFetch<{ id: number }>(cfg.api, { method: "POST", body: value });
-          router.replace(`${cfg.list}/${created.id}`);
-        }
+        const created = await adminFetch<{ id: number }>(cfg.api, { method: "POST", body: { ...value, published: false } });
+        router.replace(`${cfg.list}/${created.id}`);
       }}
-      onDelete={
-        id
-          ? async () => {
-              await adminFetch(`${cfg.api}/${id}`, { method: "DELETE" });
-              toast.success(`Deleted the ${cfg.noun}`);
-              router.replace(cfg.list);
-            }
-          : undefined
+    />
+  );
+}
+
+/** An existing record, edited through drafts. */
+function ExistingEntity({ kind, id, aside }: { kind: Kind; id: number; aside?: ReactNode }) {
+  const cfg = CONFIG[kind];
+  const router = useRouter();
+  const schema = useSWR<JsonSchemaRoot>(`/api/admin/schemas/${kind}`, { revalidateOnFocus: false });
+  const record = useContentState(kind, id);
+
+  const failure = schema.error ?? record.error;
+  if (failure) return <Failed cfg={cfg} error={failure} />;
+  if (!schema.data || !record.state) return <Spinner />;
+
+  const state = record.state;
+  const archived = state.live.archived === true;
+  const [shown, hidden] = cfg.badge ?? ["Published", "Not published"];
+  const text = (value: Record<string, unknown>, key: string) => (typeof value[key] === "string" ? (value[key] as string) : "");
+  const slug = (value: Record<string, unknown>) => text(value, "slug") || text(state.live, "slug");
+  /** The public page of a version: records without a slug share one page. */
+  const page = (value: Record<string, unknown>) => (kind === "experience" ? cfg.site : slug(value) ? `${cfg.site}/${slug(value)}` : null);
+
+  return (
+    <DraftEditor
+      endpoint={contentPath(kind, id)}
+      schema={schema.data}
+      record={state}
+      read={readState}
+      onRecord={record.adopt}
+      noun={cfg.noun}
+      back={{ href: cfg.list, label: cfg.listLabel }}
+      title={(value, current) => (
+        <span className="flex flex-wrap items-center gap-3">
+          {text(value, cfg.titleKey ?? "title") || `Untitled ${cfg.noun}`}
+          <Badge tone={current.published ? "success" : "neutral"}>{archived ? "Archived" : current.published ? shown : hidden}</Badge>
+        </span>
+      )}
+      description={cfg.intro ?? (slug(state.live) ? `${cfg.site}/${slug(state.live)}` : undefined)}
+      groups={cfg.groups}
+      hidden={VISIBILITY_FIELDS[kind]}
+      uploadFolder={`${cfg.folder}/${id}`}
+      previewPath={(value) => (archived ? null : page(value))}
+      previewUnavailable={archived ? "Archived projects cannot be previewed." : undefined}
+      viewHref={(current) => (current.published ? page(current.live) : null)}
+      canUnpublish
+      onDelete={async () => {
+        await adminFetch(`${cfg.api}/${id}`, { method: "DELETE" });
+        toast.success(`Deleted the ${cfg.noun}`);
+        router.replace(cfg.list);
+      }}
+      aside={
+        <>
+          {archived && <Notice>This project is archived. Publishing it takes it out of the archive.</Notice>}
+          {kind === "project" && <StudioLink exists />}
+          {aside}
+        </>
       }
     />
   );

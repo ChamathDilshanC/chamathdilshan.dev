@@ -1,7 +1,12 @@
 /**
- * The single server-side entry point to the FastAPI backend.
+ * @file api.ts
+ * @description The single server-side entry point to the FastAPI backend.
  * Every read goes through here so cache tags and revalidate windows stay
  * consistent.  See CACHING.md §8.1.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-04
  */
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
@@ -23,13 +28,15 @@ type CacheOpts = {
   tags?: string[];
   /** Bypass Next.js data and route caches for rapidly changing public data. */
   cache?: RequestCache;
+  /** Extra request headers (the draft preview pass). Combine with `cache: "no-store"`. */
+  headers?: Record<string, string>;
 };
 
 /** Cached public read. Never use for authenticated data. */
 export async function apiGet<T>(path: string, cache: CacheOpts = {}): Promise<T> {
   if (!API_URL) throw new Error("NEXT_PUBLIC_API_URL is not set");
   const res = await fetch(`${API_URL}${path}`, {
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", ...cache.headers },
     ...(cache.cache
       ? { cache: cache.cache }
       : { next: { revalidate: cache.revalidate ?? 3600, tags: cache.tags ?? [] } }),

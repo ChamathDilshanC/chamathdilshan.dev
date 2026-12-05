@@ -1,14 +1,25 @@
+/**
+ * @file media.tsx
+ * @description Admin media building blocks: thumbnails, the upload zone with
+ * requirements, progress, cancel and retry, the library grid and the picker.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-05
+ */
 "use client";
 
-import { IconCheck, IconCloudUpload, IconPhoto, IconPlayerPlayFilled } from "@tabler/icons-react";
+import { CheckIcon, CloudUploadIcon, ImageIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import useSWR from "swr";
 import { errorMessage, fetcher, type MediaOut } from "@/lib/admin/api";
-import { ACCEPT, LIMITS, formatBytes, rejectReason, uploadToCloudinary } from "@/lib/admin/upload";
+import { acceptFor, checkMedia, formatOf, readFacts, type MediaSpec } from "@/lib/admin/media-specs";
+import { ACCEPT, rejectReason, uploadToCloudinary } from "@/lib/admin/upload";
 import { thumbnail } from "@/lib/media";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { MediaRequirements, useMediaSpec, useMediaSpecs, VIDEO_FALLBACK } from "./media-requirements";
 import { Button, Dialog, EmptyState, Select, Spinner } from "./ui";
 
 export type MediaKind = keyof typeof ACCEPT;
@@ -40,12 +51,12 @@ export function MediaThumb({
         <Image src={thumbnail(url, width)} alt={alt} fill unoptimized sizes={`${width}px`} className="object-cover" />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-white-a50">
-          <IconPhoto className="size-6" />
+          <ImageIcon className="size-6" />
         </span>
       )}
       {kind === "video" && (
-        <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white-token">
-          <IconPlayerPlayFilled className="size-3" />
+        <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white">
+          <PlayIcon fill="currentColor" className="size-3" />
         </span>
       )}
     </span>
@@ -54,50 +65,88 @@ export function MediaThumb({
 
 /* --- upload --------------------------------------------------------------- */
 
-type Pending = { id: string; name: string; progress: number };
+type Job = { id: string; file: File; kind: MediaKind; progress: number; error: string | null; controller: AbortController };
 
-export function useUploader(onUploaded: (items: MediaOut[]) => void, folder?: string) {
-  const [pending, setPending] = useState<Pending[]>([]);
+/** Videos dropped on an image-and-video field answer to the video requirements. */
+function specFor(file: File, spec: MediaSpec | undefined): string | undefined {
+  if (!spec) return undefined;
+  return file.type.startsWith("video/") && !spec.kinds.includes("video") ? VIDEO_FALLBACK : spec.key;
+}
+
+export function useUploader(onUploaded: (items: MediaOut[]) => void, folder?: string, specKey?: string) {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const { data: specs } = useMediaSpecs();
+
+  const patch = useCallback((id: string, change: Partial<Job>) => setJobs((list) => list.map((j) => (j.id === id ? { ...j, ...change } : j))), []);
+  const dismiss = useCallback((id: string) => setJobs((list) => list.filter((j) => j.id !== id)), []);
+
+  const run = useCallback(
+    async (job: Job): Promise<MediaOut | null> => {
+      const chosen = specFor(
+        job.file,
+        specs?.find((spec) => spec.key === specKey),
+      );
+      try {
+        const item = await uploadToCloudinary(job.file, (progress) => patch(job.id, { progress }), {
+          folder,
+          spec: chosen,
+          signal: job.controller.signal,
+        });
+        dismiss(job.id);
+        if (item.warnings?.length) toast.warning(`Uploaded with advice: ${job.file.name}`, { description: item.warnings.join(" ") });
+        return item;
+      } catch (err) {
+        if (job.controller.signal.aborted) dismiss(job.id);
+        else patch(job.id, { error: errorMessage(err), progress: 0 });
+        return null;
+      }
+    },
+    [dismiss, folder, patch, specKey, specs],
+  );
 
   const upload = useCallback(
     async (files: File[], kind: MediaKind) => {
-      const accepted: File[] = [];
+      const accepted: Job[] = [];
       for (const file of files) {
         const reason = rejectReason(file, kind);
-        if (reason) toast.error("Cannot upload", { description: reason });
-        else accepted.push(file);
+        const spec = specs?.find((entry) => entry.key === specFor(file, specs.find((s) => s.key === specKey)));
+        const problems = reason ? [reason] : spec ? checkMedia(spec, await readFacts(file)).errors : [];
+        if (problems.length) toast.error(`Cannot upload ${file.name}`, { description: problems.join(" ") });
+        else accepted.push({ id: `${file.name}-${file.size}-${crypto.randomUUID()}`, file, kind, progress: 0, error: null, controller: new AbortController() });
       }
       if (accepted.length === 0) return;
-
-      const jobs = accepted.map((file) => ({ id: `${file.name}-${file.size}-${Math.random()}`, file }));
-      setPending((list) => [...list, ...jobs.map(({ id, file }) => ({ id, name: file.name, progress: 0 }))]);
-
-      const done: MediaOut[] = [];
-      await Promise.all(
-        jobs.map(async ({ id, file }) => {
-          try {
-            const item = await uploadToCloudinary(
-              file,
-              (progress) => setPending((list) => list.map((p) => (p.id === id ? { ...p, progress } : p))),
-              folder,
-            );
-            done.push(item);
-          } catch (err) {
-            toast.error(`Upload failed: ${file.name}`, { description: errorMessage(err) });
-          } finally {
-            setPending((list) => list.filter((p) => p.id !== id));
-          }
-        }),
-      );
+      setJobs((list) => [...list, ...accepted]);
+      const done = (await Promise.all(accepted.map(run))).filter((item): item is MediaOut => item !== null);
       if (done.length) {
         toast.success(done.length === 1 ? "Uploaded" : `Uploaded ${done.length} files`);
         onUploaded(done);
       }
     },
-    [folder, onUploaded],
+    [onUploaded, run, specKey, specs],
   );
 
-  return { pending, upload };
+  const retry = useCallback(
+    async (id: string) => {
+      const job = jobs.find((j) => j.id === id);
+      if (!job) return;
+      const fresh = { ...job, error: null, progress: 0, controller: new AbortController() };
+      patch(id, fresh);
+      const item = await run(fresh);
+      if (item) onUploaded([item]);
+    },
+    [jobs, onUploaded, patch, run],
+  );
+
+  const cancel = useCallback(
+    (id: string) => {
+      const job = jobs.find((j) => j.id === id);
+      job?.controller.abort();
+      dismiss(id);
+    },
+    [dismiss, jobs],
+  );
+
+  return { jobs, upload, retry, cancel };
 }
 
 export function Dropzone({
@@ -106,16 +155,20 @@ export function Dropzone({
   onUploaded,
   compact,
   folder,
+  spec: specKey,
 }: {
   kind?: MediaKind;
   multiple?: boolean;
   onUploaded: (items: MediaOut[]) => void;
   compact?: boolean;
   folder?: string;
+  /** Media requirements key for the field being filled. */
+  spec?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const { pending, upload } = useUploader(onUploaded, folder);
+  const { jobs, upload, retry, cancel } = useUploader(onUploaded, folder, specKey);
+  const spec = useMediaSpec(specKey);
 
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
@@ -140,23 +193,18 @@ export function Dropzone({
           over ? "border-black-token bg-neutral-50" : "border-black-a16 bg-white-token",
         )}
       >
-        <IconCloudUpload className="size-6 text-black-a60" />
+        <CloudUploadIcon className="size-6 text-black-a60" />
         <p className="text-[13.5px] text-black-token">
           Drop {what} here or{" "}
           <button type="button" onClick={() => input.current?.click()} className="cursor-pointer font-medium underline underline-offset-2">
             browse
           </button>
         </p>
-        <p className="text-[12px] text-black-a60">
-          {kind !== "video" && `Images up to ${formatBytes(LIMITS.image)}`}
-          {kind === "any" && " · "}
-          {kind !== "image" && `Videos up to ${formatBytes(LIMITS.video)}`} · stored on Cloudinary
-        </p>
         <input
           ref={input}
           type="file"
           hidden
-          accept={ACCEPT[kind]}
+          accept={spec && kind !== "any" ? acceptFor(spec) : ACCEPT[kind]}
           multiple={multiple}
           onChange={(e) => {
             void upload(Array.from(e.target.files ?? []), kind);
@@ -164,15 +212,31 @@ export function Dropzone({
           }}
         />
       </div>
-      {pending.length > 0 && (
-        <ul className="flex flex-col gap-1.5">
-          {pending.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-[6px] bg-neutral-50 px-3 py-2 text-[12.5px]">
-              <span className="min-w-0 flex-1 truncate">{p.name}</span>
-              <span className="h-1 w-28 overflow-hidden rounded-full bg-black-a10">
-                <span className="block h-full bg-black-token transition-[width]" style={{ width: `${Math.round(p.progress * 100)}%` }} />
-              </span>
-              <span className="w-9 text-right text-black-a60 tabular-nums">{Math.round(p.progress * 100)}%</span>
+      <MediaRequirements specKey={specKey} kind={kind} />
+      {jobs.length > 0 && (
+        <ul className="flex flex-col gap-1.5" aria-live="polite">
+          {jobs.map((job) => (
+            <li key={job.id} className="flex flex-wrap items-center gap-3 rounded-[6px] bg-neutral-50 px-3 py-2 text-[12.5px]">
+              <span className="min-w-0 flex-1 truncate">{job.file.name}</span>
+              {job.error ? (
+                <>
+                  <span className="w-full text-red-600">{job.error}</span>
+                  <Button size="sm" onClick={() => void retry(job.id)}>
+                    Retry
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => cancel(job.id)}>
+                    Dismiss
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <progress className="h-1.5 w-28" max={1} value={job.progress} aria-label={`Uploading ${job.file.name}`} />
+                  <span className="w-9 text-right text-black-a60 tabular-nums">{Math.round(job.progress * 100)}%</span>
+                  <Button size="sm" variant="ghost" onClick={() => cancel(job.id)}>
+                    Cancel
+                  </Button>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -217,7 +281,7 @@ export function MediaGrid({
                 <MediaThumb url={item.url} kind={item.kind} alt={item.alt} className="aspect-[4/3] w-full rounded-[6px]" />
                 {active && (
                   <span className="absolute top-1.5 right-1.5 flex size-5.5 items-center justify-center rounded-full bg-white-token text-black-token">
-                    <IconCheck className="size-3.5" />
+                    <CheckIcon className="size-3.5" />
                   </span>
                 )}
               </span>
@@ -240,6 +304,7 @@ export function MediaPicker({
   onSelect,
   title,
   folder,
+  spec: specKey,
 }: {
   open: boolean;
   onClose: () => void;
@@ -248,11 +313,14 @@ export function MediaPicker({
   onSelect: (items: MediaOut[]) => void;
   title?: string;
   folder?: string;
+  spec?: string;
 }) {
+  const spec = useMediaSpec(specKey);
   const { data, error, isLoading, mutate } = useMedia();
   const [selected, setSelected] = useState<Map<number, MediaOut>>(new Map());
   const [filter, setFilter] = useState<"all" | "image" | "video">("all");
-  const [folderFilter, setFolderFilter] = useState(folder ?? "all");
+  // A slot's files live in its own folder, but any library file may be reused.
+  const [folderFilter, setFolderFilter] = useState(specKey ? "all" : (folder ?? "all"));
 
   const close = () => {
     setSelected(new Map());
@@ -264,7 +332,20 @@ export function MediaPicker({
     close();
   };
 
+  /** Library files must meet the same mandatory rules as new uploads. */
+  const allowed = (item: MediaOut) => {
+    if (!spec || !spec.kinds.includes(item.kind)) return true;
+    const report = checkMedia(spec, { ...item, format: item.format || formatOf(item.url) });
+    if (report.errors.length) {
+      toast.error("This file does not fit here", { description: report.errors.join(" ") });
+      return false;
+    }
+    if (report.warnings.length) toast.warning("Check this choice", { description: report.warnings.join(" ") });
+    return true;
+  };
+
   const toggle = (item: MediaOut) => {
+    if (!selected.has(item.id) && !allowed(item)) return;
     if (!multiple) return finish([item]);
     setSelected((current) => {
       const next = new Map(current);
@@ -307,6 +388,7 @@ export function MediaPicker({
           multiple={multiple}
           compact
           folder={folder}
+          spec={specKey}
           onUploaded={(uploaded) => {
             void mutate();
             if (!multiple) finish(uploaded.slice(0, 1));
@@ -329,6 +411,7 @@ export function MediaPicker({
         )}
         {folders.length > 0 && (
           <Select
+            label="Folder"
             value={folderFilter}
             onChange={setFolderFilter}
             options={[{ value: "all", label: "All folders" }, ...folders.map((value) => ({ value, label: value }))]}

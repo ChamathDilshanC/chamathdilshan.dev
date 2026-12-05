@@ -1,22 +1,33 @@
+/**
+ * @file github-project-studio.tsx
+ * @description GitHub AI Project Studio: pick a repository, analyse it, review
+ * the generated case study and save it to Projects.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-05
+ */
 "use client";
 
 import {
-  IconArrowRight,
-  IconCheck,
-  IconExternalLink,
-  IconRefresh,
-  IconShieldLock,
-  IconSparkles,
-} from "@tabler/icons-react";
+  ArrowRightIcon,
+  CheckIcon,
+  ExternalLinkIcon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ADMIN } from "@/components/admin/shell";
 import {
   Badge,
   Button,
+  Checkbox,
   ErrorBanner,
   Input,
   PageHeader,
+  Select,
   Spinner,
   Textarea,
 } from "@/components/admin/ui";
@@ -98,7 +109,8 @@ export function GitHubProjectStudio() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  const load = async () => {
+  /** `changed` carries a filter that was set in this same event. */
+  const load = async (changed: { sort?: string; visibility?: string } = {}) => {
     setBusy("Loading repositories");
     setError("");
     try {
@@ -110,6 +122,7 @@ export function GitHubProjectStudio() {
         visibility,
         includeForks: String(includeForks),
         includeArchived: String(includeArchived),
+        ...changed,
       });
       setPage(
         await adminFetch<RepositoryPage>(
@@ -250,7 +263,7 @@ export function GitHubProjectStudio() {
           <Button
             variant="secondary"
             onClick={() => void load()}
-            icon={<IconRefresh className="size-4" />}
+            icon={<RefreshCwIcon className="size-4" />}
           >
             Refresh
           </Button>
@@ -271,38 +284,40 @@ export function GitHubProjectStudio() {
                 placeholder="name or description"
               />
             </label>
-            <label className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
-              Visibility
-              <select
-                className="h-10 rounded-[6px] border border-black-a15 bg-white-token px-3 text-[13px] text-black-token"
+            <div className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
+              <span aria-hidden>Visibility</span>
+              <Select
+                label="Visibility"
                 value={visibility}
-                onChange={(event) => {
-                  setVisibility(event.target.value);
-                  void load();
+                onChange={(value) => {
+                  setVisibility(value);
+                  void load({ visibility: value });
                 }}
-              >
-                <option value="all">All</option>
-                <option value="public">Public</option>
-                <option value="private">Private</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
-              Sort
-              <select
-                className="h-10 rounded-[6px] border border-black-a15 bg-white-token px-3 text-[13px] text-black-token"
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "public", label: "Public" },
+                  { value: "private", label: "Private" },
+                ]}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
+              <span aria-hidden>Sort</span>
+              <Select
+                label="Sort"
                 value={sort}
-                onChange={(event) => {
-                  setSort(event.target.value);
-                  void load();
+                onChange={(value) => {
+                  setSort(value);
+                  void load({ sort: value });
                 }}
-              >
-                <option value="updated">Recently updated</option>
-                <option value="pushed">Recently pushed</option>
-                <option value="created">Recently created</option>
-                <option value="full_name">Name</option>
-                <option value="stars">Stars</option>
-              </select>
-            </label>
+                options={[
+                  { value: "updated", label: "Recently updated" },
+                  { value: "pushed", label: "Recently pushed" },
+                  { value: "created", label: "Recently created" },
+                  { value: "full_name", label: "Name" },
+                  { value: "stars", label: "Stars" },
+                ]}
+              />
+            </div>
             <Button
               className="w-full"
               variant="secondary"
@@ -312,22 +327,12 @@ export function GitHubProjectStudio() {
             </Button>
           </div>
           <div className="flex flex-wrap gap-4 text-[12px] text-black-a60">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={includeForks}
-                onChange={(event) => setIncludeForks(event.target.checked)}
-              />
+            <Checkbox checked={includeForks} onChange={setIncludeForks}>
               Include forks
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={includeArchived}
-                onChange={(event) => setIncludeArchived(event.target.checked)}
-              />
+            </Checkbox>
+            <Checkbox checked={includeArchived} onChange={setIncludeArchived}>
               Include archived
-            </label>
+            </Checkbox>
           </div>
           <div className="rounded-[6px] bg-neutral-50 p-3">
             <label className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
@@ -339,21 +344,13 @@ export function GitHubProjectStudio() {
               />
             </label>
           </div>
-          <label className="flex items-start gap-2 text-[12px] text-black-a60">
-            <input
-              type="checkbox"
-              checked={includeSubmodules}
-              onChange={(event) => setIncludeSubmodules(event.target.checked)}
-              className="mt-0.5"
-            />
-            <span>
-              Analyze linked Git submodules
-              <span className="mt-0.5 block text-black-a45">
-                Include public frontend/backend repositories in the generated
-                technology, architecture, and repository sections.
-              </span>
+          <Checkbox checked={includeSubmodules} onChange={setIncludeSubmodules} className="text-[12px] text-black-a60">
+            Analyze linked Git submodules
+            <span className="mt-0.5 block">
+              Include public frontend/backend repositories in the generated
+              technology, architecture, and repository sections.
             </span>
-          </label>
+          </Checkbox>
           {busy && !draft && <Spinner label={busy} />}
           {!page?.items.length && !busy && (
             <p className="py-10 text-center text-[13px] text-black-a60">
@@ -388,7 +385,7 @@ export function GitHubProjectStudio() {
                     <span className="mt-1 block line-clamp-2 text-[12.5px] leading-5 text-black-a60">
                       {repo.description || "No description"}
                     </span>
-                    <span className="mt-2 block text-[11.5px] text-black-a50">
+                    <span className="mt-2 block text-[11.5px] text-black-a60">
                       {[
                         repo.language,
                         `${repo.stars} stars`,
@@ -400,7 +397,7 @@ export function GitHubProjectStudio() {
                         .join(" · ")}
                     </span>
                   </span>
-                  <IconArrowRight className="mt-1 size-4 flex-none text-black-a40" />
+                  <ArrowRightIcon className="mt-1 size-4 flex-none text-black-a40" />
                 </button>
               ))}
             </div>
@@ -411,7 +408,7 @@ export function GitHubProjectStudio() {
               variant="primary"
               disabled={!url || !!busy}
               onClick={() => void analyze()}
-              icon={<IconArrowRight className="size-4" />}
+              icon={<ArrowRightIcon className="size-4" />}
             >
               Analyze selected repository
             </Button>
@@ -430,8 +427,8 @@ export function GitHubProjectStudio() {
 
         <aside className="flex flex-col gap-4">
           {!selected && !draft && (
-            <div className="rounded-[10px] border border-dashed border-black-a15 bg-white-token p-6">
-              <p className="text-[12px] uppercase tracking-[0.12em] text-black-a50">
+            <div className="rounded-[10px] border border-dashed border-black-a16 bg-white-token p-6">
+              <p className="text-[12px] uppercase tracking-[0.12em] text-black-a60">
                 GitHub AI Studio
               </p>
               <h2 className="mt-2 text-[20px] font-medium tracking-[-0.3px]">
@@ -460,7 +457,7 @@ export function GitHubProjectStudio() {
           {selected?.visibility === "private" && (
             <div className="rounded-[8px] border border-amber-200 bg-amber-50 p-4 text-[12.5px] text-amber-950">
               <div className="flex items-center gap-2 font-medium">
-                <IconShieldLock className="size-4" />
+                <ShieldCheckIcon className="size-4" />
                 Private repository privacy
               </div>
               <p className="mt-2 leading-5">
@@ -468,23 +465,17 @@ export function GitHubProjectStudio() {
                 box permits selected repository evidence to be sent to the
                 configured AI providers if fallback is needed.
               </p>
-              <label className="mt-3 flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(event) => setConsent(event.target.checked)}
-                  className="mt-0.5"
-                />
+              <Checkbox checked={consent} onChange={setConsent} className="mt-3">
                 I consent to sending repository evidence to configured AI
                 providers.
-              </label>
+              </Checkbox>
             </div>
           )}
           {draft && (
             <div className="rounded-[8px] bg-white-token p-5 ring-1 ring-black-a10">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.12em] text-black-a50">
+                  <p className="text-[12px] uppercase tracking-[0.12em] text-black-a60">
                     Step 2 · Analyze
                   </p>
                   <h2 className="mt-1 text-[18px] font-medium">
@@ -516,7 +507,7 @@ export function GitHubProjectStudio() {
               {draft.analysis.warnings.map((warning) => (
                 <p
                   key={warning}
-                  className="mt-3 rounded-[5px] bg-amber-50 p-2.5 text-[12px] text-black-a50"
+                  className="mt-3 rounded-[5px] bg-amber-50 p-2.5 text-[12px] text-black-a60"
                 >
                   {warning}
                 </p>
@@ -530,7 +521,7 @@ export function GitHubProjectStudio() {
                     !consent)
                 }
                 onClick={() => void generate()}
-                icon={<IconSparkles className="size-4" />}
+                icon={<SparklesIcon className="size-4" />}
               >
                 {busy ?? "Generate editable draft"}
               </Button>
@@ -538,7 +529,7 @@ export function GitHubProjectStudio() {
           )}
           {content && (
             <div className="flex flex-col gap-5 rounded-[8px] bg-white-token p-5 ring-1 ring-black-a10">
-              <p className="text-[12px] uppercase tracking-[0.12em] text-black-a50">
+              <p className="text-[12px] uppercase tracking-[0.12em] text-black-a60">
                 Step 3 · Review and design
               </p>
               <label className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
@@ -654,7 +645,7 @@ export function GitHubProjectStudio() {
                       className={`rounded-[6px] border p-3 text-left ${template === value ? "border-black-token bg-neutral-50" : "border-black-a10"}`}
                     >
                       <span className="flex items-center gap-2 text-[13px] font-medium">
-                        {template === value && <IconCheck className="size-4" />}
+                        {template === value && <CheckIcon className="size-4" />}
                         {title}
                       </span>
                       <span className="mt-1 block text-[12px] text-black-a60">
@@ -664,24 +655,15 @@ export function GitHubProjectStudio() {
                   ))}
                 </div>
               </div>
-              <label className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
-                Media layout
-                <select
-                  className="h-10 rounded-[6px] border border-black-a15 bg-white-token px-3 text-[13px]"
+              <div className="flex flex-col gap-1.5 text-[12px] font-medium text-black-a60">
+                <span aria-hidden>Media layout</span>
+                <Select
+                  label="Media layout"
                   value={mediaLayout}
-                  onChange={(event) =>
-                    setMediaLayout(
-                      event.target.value as (typeof mediaLayouts)[number],
-                    )
-                  }
-                >
-                  {mediaLayouts.map((item) => (
-                    <option key={item} value={item}>
-                      {item.replaceAll("-", " ")}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onChange={(value) => setMediaLayout(value as (typeof mediaLayouts)[number])}
+                  options={mediaLayouts.map((item) => ({ value: item, label: item.replaceAll("-", " ") }))}
+                />
+              </div>
               {media.length > 0 && (
                 <fieldset>
                   <legend className="text-[12px] font-medium text-black-a60">
@@ -689,47 +671,35 @@ export function GitHubProjectStudio() {
                   </legend>
                   <div className="mt-2 flex flex-col gap-2">
                     {media.map((item) => (
-                      <label
+                      <Checkbox
                         key={item.url}
-                        className="flex items-center gap-2 text-[12px]"
+                        className="items-center text-[12px]"
+                        checked={selectedMedia.includes(item.url)}
+                        onChange={(checked) =>
+                          setSelectedMedia((current) =>
+                            checked ? [...current, item.url] : current.filter((urlItem) => urlItem !== item.url),
+                          )
+                        }
                       >
-                        <input
-                          type="checkbox"
-                          checked={selectedMedia.includes(item.url)}
-                          onChange={(event) =>
-                            setSelectedMedia((current) =>
-                              event.target.checked
-                                ? [...current, item.url]
-                                : current.filter(
-                                    (urlItem) => urlItem !== item.url,
-                                  ),
-                            )
-                          }
-                        />
                         {item.path}
-                      </label>
+                      </Checkbox>
                     ))}
                   </div>
                 </fieldset>
               )}
               <div className="sticky bottom-4 z-10 -mx-1 flex flex-col gap-3 border-t border-black-a10 bg-white-token/95 px-1 pt-4 backdrop-blur m:flex-row m:items-center">
-                <label className="flex flex-1 items-center gap-2 text-[12.5px]">
-                  <input
-                    type="checkbox"
-                    checked={publish}
-                    onChange={(event) => setPublish(event.target.checked)}
-                  />
+                <Checkbox checked={publish} onChange={setPublish} className="flex-1 text-[12.5px]">
                   Publish after review{" "}
                   {selectedMedia.length === 0 && (
-                    <span className="text-black-a50">(add media first)</span>
+                    <span className="text-black-a60">(add media first)</span>
                   )}
-                </label>
+                </Checkbox>
                 <Button
                   className="m:w-auto"
                   variant="primary"
                   disabled={!!busy || !content.title}
                   onClick={() => void saveAndCreate()}
-                  icon={<IconCheck className="size-4" />}
+                  icon={<CheckIcon className="size-4" />}
                 >
                   {busy ?? "Save draft to Projects"}
                 </Button>
@@ -740,7 +710,7 @@ export function GitHubProjectStudio() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Open repository <IconExternalLink className="size-3.5" />
+                Open repository <ExternalLinkIcon className="size-3.5" />
               </a>
             </div>
           )}

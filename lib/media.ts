@@ -1,11 +1,16 @@
 /**
- * Cloudinary delivery helpers.
+ * @file media.ts
+ * @description Cloudinary delivery helpers.
  *
  * Uploaded images are resized, compressed and converted (AVIF/WebP) by
  * Cloudinary itself through URL transformations, so next/image only asks for
  * the width it needs instead of re-optimising the file.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-05
  */
-
+import type { MediaAsset, Project } from "@/content/contracts";
 import type { ImageLoaderProps } from "next/image";
 
 const CLOUDINARY = "https://res.cloudinary.com/";
@@ -25,6 +30,16 @@ function transform(src: string, kind: "image" | "video", params: string): string
 export function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
   if (!src.includes("/image/upload/")) return src;
   return transform(src, "image", `f_auto,q_${quality ?? "auto"},c_limit,w_${width}`);
+}
+
+/**
+ * next/image loader for a Cloudinary video's still frame: the public site uses
+ * these as image covers (articles are published with short video covers), so
+ * the poster is requested at exactly the width the layout needs.
+ */
+export function videoPosterLoader({ src, width }: ImageLoaderProps): string {
+  const poster = videoPoster(src);
+  return poster ? poster.replace("w_1600", `w_${width}`) : src;
 }
 
 /** Cloudinary videos: automatic quality and codec for the visitor's browser. */
@@ -82,4 +97,15 @@ export function thumbnail(src: string, width = 320): string {
   if (!isCloudinary(src)) return src;
   if (src.includes("/video/upload/")) return videoPoster(src)?.replace("w_1600", `w_${width}`) ?? src;
   return cloudinaryLoader({ src, width, quality: undefined });
+}
+
+/**
+ * The picture a project card shows: the owner's thumbnail, else the hero media.
+ *
+ * @param project - A project.
+ * @returns The asset to draw on cards.
+ * @example <MediaImage asset={cardImage(project)} sizes="250px" />
+ */
+export function cardImage(project: Pick<Project, "cover" | "thumbnail">): MediaAsset {
+  return project.thumbnail ?? project.cover;
 }

@@ -1,187 +1,195 @@
-import type { Metadata } from "next";
-import { AboutHero } from "@/components/layout/page-heroes";
-import { Curtain } from "@/components/motion/curtain";
-import { LineReveal } from "@/components/motion/line-reveal";
-import { Reveal } from "@/components/motion/reveal";
-import { ExperienceTimeline } from "@/components/sections/experience";
-import { Journal } from "@/components/sections/journal";
-import { Numbers } from "@/components/sections/numbers";
-import { ProcessImage } from "@/components/sections/process-image";
-import MarqueeBrands from "@/components/shadcn-space/marquee/marquee-02";
-import { TopographyBackground } from "@/components/animate-ui/backgrounds/topography";
-import { PlusList } from "@/components/ui/plus-list";
-import { SectionTitle } from "@/components/ui/section-title";
-import { SkillTile } from "@/components/ui/skill-tile";
-import { getExperience, getPosts, getSiteContent, getSkills } from "@/lib/content";
-import { JsonLd, pageMetadata, siteUrl } from "@/lib/seo";
-import type { AboutProcess, AboutRecognition, AboutStack, Skill } from "@/lib/types/content";
-import { STATEMENT } from "@/lib/typography";
-
-export const metadata: Metadata = pageMetadata({
-  title: "About",
-  description: "Who I am, where I have worked, how I work and the tools I use.",
-  path: "/about",
-});
-
-/** `curtain`: slide over the sticky hero (only when this is the first section after it). */
-function Process({ process, curtain = true }: { process: AboutProcess; curtain?: boolean }) {
-  return (
-    <section
-      id="about"
-      className="relative z-1 flex w-full flex-none flex-col items-center justify-start gap-12.5 bg-white-token px-6 py-20 m:pb-25"
-    >
-      {curtain && <Curtain className="bg-white-token" />}
-      <div className="relative flex w-full max-w-360 flex-col items-center justify-center gap-15 m:gap-20">
-        <SectionTitle title={process.title} aside={process.aside} />
-        <LineReveal text={process.statement} className={`${STATEMENT} text-black-token [--indent:22%] l:[--indent:37.5%]`} />
-      </div>
-      <div className="relative flex w-full max-w-360 flex-col items-start justify-start gap-10 m:gap-12.5">
-        <Reveal duration={0.6} className="w-full">
-          <ProcessImage src={process.image} alt={process.imageAlt} />
-        </Reveal>
-        <div className="flex w-full flex-col items-center justify-center gap-10">
-          {process.steps.map((step, i) => (
-            <Reveal key={`${i}-${step.number}`} className="w-full">
-              <div className="flex w-full flex-col items-center justify-center gap-10">
-                <div className="h-px w-full bg-black-a16" />
-                <div className="flex w-full flex-col items-start gap-6 l:flex-row l:gap-0">
-                  <p className="w-full type-body-1 text-black-token l:w-51.75 l:flex-none">{step.number}</p>
-                  <div className="flex w-full flex-col items-start justify-between gap-8 m:flex-row l:flex-1">
-                    <h2 className="type-heading-4 text-black-token m:w-97.5 m:flex-none">{step.title}</h2>
-                    <div className="flex w-full flex-col items-start justify-center gap-10 m:max-w-145 l:pr-44.5">
-                      <p className="w-full type-body-1 text-black-a60">{step.body}</p>
-                      <PlusList heading="What’s included" items={step.included} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Recognition({ recognition }: { recognition: AboutRecognition }) {
-  if (recognition.rows.length === 0) return null;
-  return (
-    <section className="relative z-1 flex w-full flex-none flex-col items-center justify-start gap-15 bg-white-token px-6 pt-6 pb-20 m:gap-20 m:pb-22.5">
-      <div className="w-full max-w-360">
-        <SectionTitle title={recognition.title} aside={recognition.aside} />
-      </div>
-      <div className="flex w-full max-w-360 flex-col items-center justify-center gap-5">
-        {recognition.rows.map((row, i) => (
-          <Reveal key={`${row.award}-${i}`} duration={0.8} delay={0.05 * i} className="w-full">
-            <div className="flex w-full flex-col gap-5">
-              <div className="h-px w-full bg-black-a10" />
-              <div className="grid w-full grid-cols-2 gap-x-6 gap-y-2 l:grid-cols-[2fr_3fr_3fr_1fr]">
-                <p className="type-body-1 text-black-token">{row.count}</p>
-                <p className="text-right type-body-1 text-black-token l:text-left">{row.award}</p>
-                <p className="type-body-1 text-black-token">{row.project}</p>
-                <p className="text-right type-body-1 text-black-a60">{row.result}</p>
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /**
- * Lays skills into the 6-column grid with the design's empty cells: every
- * 12 cells, positions 0, 2, 7 and 10 stay blank on desktop.
+ * @file page.tsx
+ * @description About page. The reference keeps "about" as a block on its
+ * home page (#about-me, kept here too); this route expands it in the same
+ * editorial language: giant heading and intro, portrait with principles,
+ * process steps, experience with protected documents, skills and toolbox, the
+ * assistant panel and a contact action.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-03
+ * @lastModified 2026-12-05
  */
-const GAPS = new Set([0, 2, 7, 10]);
-function withGaps(skills: Skill[]): Array<Skill | null> {
-  const cells: Array<Skill | null> = [];
-  let next = 0;
-  while (next < skills.length) {
-    if (GAPS.has(cells.length % 12)) cells.push(null);
-    else cells.push(skills[next++] ?? null);
-  }
-  return cells;
-}
+import type { Metadata } from "next";
+import { ExperienceList } from "@/components/about/experience-list";
+import { RecordList } from "@/components/about/record-list";
+import { VideoList } from "@/components/about/video-list";
+import { ChatPanel } from "@/components/chat/chat-panel";
+import { MediaImage } from "@/components/media/media-image";
+import { InView } from "@/components/motion/in-view";
+import { RevealWords } from "@/components/motion/reveal-text";
+import { FitText } from "@/components/ui/fit-text";
+import { HighlightLink } from "@/components/ui/highlight-link";
+import { getRepository } from "@/content/repositories";
+import { API_URL } from "@/lib/api";
+import { absoluteUrl, JsonLd } from "@/lib/seo";
+import { siteMetadata } from "@/lib/site-metadata";
+import { vars } from "@/lib/style";
 
-function StackGrid({ stack, skills }: { stack: AboutStack; skills: Skill[] }) {
-  const visible = skills.filter((skill) => skill.visible);
-  if (visible.length === 0) return null;
-  return (
-    <section className="relative z-1 flex w-full flex-none flex-col items-center justify-start gap-15 bg-white-token px-6 pt-6 pb-20 m:gap-20 m:pb-30">
-      <div className="relative z-1 w-full max-w-360">
-        <SectionTitle title={stack.title} aside={stack.aside} />
-      </div>
-      <div className="relative w-full">
-        <TopographyBackground
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#fafafa_0%,#f0f0f0_100%)] text-neutral-500"
-          levels={16}
-          speed={1}
-          scale={1}
-          peak={1}
-          interactive
-        />
-        <div className="relative z-1 mx-auto grid w-full max-w-360 grid-cols-2 gap-2.5 m:grid-cols-3 l:grid-cols-6">
-          {withGaps(visible).map((skill, i) =>
-            skill ? (
-              <Reveal key={`${i}-${skill.name}`} duration={0.8} delay={0.04 * i}>
-                <SkillTile skill={skill} variant="plain" className="h-42 w-full" />
-              </Reveal>
-            ) : (
-              <div key={`empty-${i}`} aria-hidden className="hidden l:block" />
-            ),
-          )}
-        </div>
-      </div>
-    </section>
-  );
+export async function generateMetadata(): Promise<Metadata> {
+  const { about } = await getRepository().getSeoContent();
+  return siteMetadata({ ...about, path: "/about" });
 }
 
 export default async function AboutPage() {
-  const [content, skills, posts, experience] = await Promise.all([
-    getSiteContent(),
-    getSkills(),
-    getPosts(),
-    getExperience(),
+  const repository = getRepository();
+  const [profile, about, home, experience, skills, chat, text] = await Promise.all([
+    repository.getProfile(),
+    repository.getAboutContent(),
+    repository.getHomeContent(),
+    repository.getExperience(),
+    repository.getSkills(),
+    repository.getChatContent(),
+    repository.getInterfaceText(),
   ]);
-  const about = content["page.about"];
-  const hasExperience = experience.some((company) => company.roles.length > 0);
+  const words = text.about;
+  const title = words.title.toUpperCase();
+  const skillGroups = Object.entries(
+    skills.reduce<Record<string, string[]>>((groups, skill) => {
+      (groups[skill.category] ??= []).push(skill.name);
+      return groups;
+    }, {}),
+  );
+
   return (
     <>
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "ProfilePage",
-          name: about.title,
-          description: about.blurb,
-          url: `${siteUrl}/about`,
+          url: absoluteUrl("/about"),
           mainEntity: {
             "@type": "Person",
-            name: content.site.name,
-            url: siteUrl,
-            description: content.site.description,
-            sameAs: [content.site.github],
+            name: profile.name,
+            jobTitle: profile.role,
+            homeLocation: profile.location,
+            knowsAbout: skills.map((skill) => skill.name),
+            sameAs: profile.socials.filter((social) => social.network !== "email").map((social) => social.href),
           },
         }}
       />
-      <AboutHero title={about.title} label={about.label} blurb={about.blurb} image={about.image} imageAlt={about.imageAlt} />
-      <ExperienceTimeline heading={content["about.experience"]} experience={experience} curtain />
-      <Process process={content["about.process"]} curtain={!hasExperience} />
-      {content["about.toolbox"].items.length > 0 && (
-        <section aria-label={content["about.toolbox"].title || "Toolbox"} className="relative z-1 flex w-full flex-col items-center gap-8 overflow-hidden bg-neutral-900 px-6 pt-8 pb-12 m:gap-10 m:pt-10 m:pb-16">
-          <div className="w-full max-w-360">
-            <SectionTitle title={content["about.toolbox"].title} aside={content["about.toolbox"].aside} tone="light" />
-          </div>
-          <div className="relative left-1/2 w-screen max-w-none -translate-x-1/2">
-            <MarqueeBrands items={content["about.toolbox"].items} />
-          </div>
+
+      <section aria-labelledby="about-heading" className="bg-ink px-6 pt-32 pb-20 text-fog m:pt-[8.5rem]">
+        <h1 id="about-heading">
+          <span className="sr-only">
+            {words.title} {profile.name}
+          </span>
+          <FitText text={title} em={ABOUT_EM * (title.length / "ABOUT".length)} className="enter text-lime [--enter:from-bottom]" decorative />
+        </h1>
+        <p className="mt-6 flex items-center gap-2 font-plex text-label uppercase">
+          <span className="shrink-0">{profile.name}</span>
+          <span aria-hidden="true" className="h-1.5 flex-1 bg-graphite" />
+          <span className="shrink-0">{profile.role}</span>
+        </p>
+        <RevealWords text={about.intro} className="mt-16 max-w-[72rem] text-display-m font-bold uppercase" floor={0.2} start={0.95} end={0.6} />
+      </section>
+
+      <section aria-labelledby="principles-heading" className="grid bg-fog text-ink m:grid-cols-[48.3%_1fr]">
+        <div className="relative min-h-[80svh] m:sticky m:top-0 m:h-[100svh]">
+          <MediaImage asset={profile.portraits.about} sizes="(min-width: 810px) 48vw, 100vw" frameClassName="absolute inset-0" className="object-[50%_20%]" />
+          <p className="absolute bottom-10 left-6 text-display-l font-bold text-white uppercase">{home.about.greeting}</p>
+        </div>
+        <div className="px-6 pt-20 pb-24 m:pt-24">
+          <h2 id="principles-heading" className="text-display-l font-bold uppercase">
+            {words.principles} <span className="text-smoke">{words.principlesAccent}</span>
+          </h2>
+          <span aria-hidden="true" className="mt-4 block h-2 bg-graphite" />
+          <InView as="ul" className="mt-12 space-y-12">
+            {about.principles.map((principle, index) => (
+              <li key={principle.label} className="inview-item" style={vars({ "--i": index })}>
+                <p className="text-small font-semibold uppercase">{principle.label}</p>
+                <span aria-hidden="true" className="mt-2 block h-1.5 bg-graphite" />
+                <p className="mt-4 max-w-[34rem] text-lead font-semibold text-steel uppercase">{principle.text}</p>
+              </li>
+            ))}
+          </InView>
+          <figure className="mt-20">
+            <blockquote className="text-heading-2 font-bold uppercase">{home.about.maxim.text}</blockquote>
+            <figcaption className="mt-3 font-plex text-label uppercase">{home.about.maxim.attribution}</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="process-heading" className="bg-paper px-6 py-24 text-ink">
+        <h2 id="process-heading" className="text-display-l font-bold uppercase">
+          {words.process}
+        </h2>
+        <ol className="mt-12 border-t border-ink/15">
+          {about.process.map((step) => (
+            <li key={step.number} className="grid gap-8 border-b border-ink/15 py-12 m:grid-cols-[minmax(0,45%)_1fr]">
+              <div>
+                <p className="font-plex text-label text-steel uppercase">
+                  {words.step} {step.number}
+                </p>
+                <h3 className="mt-3 text-heading-1 font-bold uppercase">{step.title}</h3>
+              </div>
+              <div className="border-l-8 border-graphite pl-6">
+                <p className="text-lead font-semibold uppercase">{step.body}</p>
+                <ul className="mt-6 font-plex text-label leading-[1.6] text-steel uppercase">
+                  {step.included.map((item) => (
+                    <li key={item}>+ {item}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="experience-heading" className="bg-ink px-6 py-24 text-fog">
+        <h2 id="experience-heading" className="text-display-l font-bold uppercase">
+          {words.experience}
+        </h2>
+        <div className="mt-12">
+          <ExperienceList entries={experience} apiUrl={API_URL} watermark={profile.name} text={words} />
+        </div>
+      </section>
+
+      <RecordList id="education" title={words.education} entries={about.education} />
+      <RecordList id="recognition" title={words.recognition} entries={about.recognition} />
+      <VideoList title={words.videos} videos={about.videos} />
+
+      {API_URL && chat.enabled && chat.showOnAbout ? (
+        <section aria-labelledby="assistant-heading" className="grid gap-10 bg-ink px-6 py-24 text-fog l:grid-cols-[minmax(0,40%)_1fr]">
+          <h2 id="assistant-heading" className="min-w-0 text-display-l font-bold uppercase">
+            {chat.heading}
+          </h2>
+          <ChatPanel content={chat} text={text.assistant} endpoint={`${API_URL}/api/chat`} className="h-[32rem] max-h-[80svh] border border-white/20" />
         </section>
-      )}
-      <Recognition recognition={content["about.recognition"]} />
-      <StackGrid stack={content["about.stack"]} skills={skills} />
-      <Numbers numbers={content["home.numbers"]} />
-      <Journal journal={content["home.journal"]} posts={posts} />
+      ) : null}
+
+      <section aria-labelledby="skills-heading" className="bg-lime px-6 py-24 text-ink">
+        <h2 id="skills-heading" className="text-display-l font-bold uppercase">
+          {words.skills}
+        </h2>
+        <div className="mt-12 grid gap-10 m:grid-cols-2 l:grid-cols-4">
+          {skillGroups.map(([category, names]) => (
+            <div key={category}>
+              <h3 className="font-plex text-label uppercase">{category}</h3>
+              <ul className="mt-3 border-t-8 border-ink pt-4 text-[1.5rem] leading-[1.05] font-bold tracking-[-0.05em] uppercase">
+                {names.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <h3 className="font-plex text-label uppercase">{words.toolbox}</h3>
+            <ul className="mt-3 border-t-8 border-ink pt-4">
+              {about.toolbox.map((tool) => (
+                <li key={tool.name} className="flex items-baseline justify-between gap-4 text-[1.5rem] leading-[1.05] font-bold tracking-[-0.05em] uppercase">
+                  {tool.name}
+                  <span className="font-plex text-label font-normal tracking-[-0.04em]">{tool.role}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <HighlightLink href="/contact" label={words.contactLink} tone="ink" className="mt-20" />
+      </section>
     </>
   );
 }
+
+/** Em width of "ABOUT" in Inter 700 at -0.08em tracking. */
+const ABOUT_EM = 3.2;

@@ -1,0 +1,106 @@
+/**
+ * @file admin.css
+ * @description Admin-only styles, imported by the admin layout so nothing here
+ * reaches the public site. It gives the shadcn/ui colour names their admin
+ * values, and dark mode re-points the admin colour tokens underneath them. The
+ * rules sit on <html> so dialogs and menus portalled to <body> match.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-04
+ * @lastModified 2026-12-05
+ */
+/* Only while an admin page is in the document. */
+html:has(.admin-shell) {
+  color-scheme: light;
+  /* The single chart series: the validated data-viz blue for this surface. */
+  --admin-series: #257de0;
+
+  /* shadcn/ui names, drawn from the admin tokens. */
+  --background: var(--color-white-token);
+  --foreground: var(--color-black-token);
+  --card: var(--color-white-token);
+  --card-foreground: var(--color-black-token);
+  --popover: var(--color-white-token);
+  --popover-foreground: var(--color-black-token);
+  --primary: var(--color-black-token);
+  --primary-foreground: var(--color-white-token);
+  --secondary: var(--color-black-a10);
+  --secondary-foreground: var(--color-black-token);
+  --muted: var(--color-neutral-50);
+  --muted-foreground: var(--color-black-a60);
+  --accent: var(--color-black-a10);
+  --accent-foreground: var(--color-black-token);
+  --destructive: var(--color-red-600);
+  --border: var(--color-black-a10);
+  --input: var(--color-black-a16);
+  --ring: var(--color-black-token);
+}
+
+html[data-admin-theme="dark"]:has(.admin-shell) {
+  color-scheme: dark;
+  --admin-series: #338ced;
+  --color-white-token: #17181b;
+  --color-neutral-50: #0f1012;
+  --color-neutral-100: #222328;
+  --color-neutral-300: #ffffff36;
+  --color-black-token: #f1f2f4;
+  --color-neutral-900: #e6e7ea;
+  --color-black-a60: #ffffffa3;
+  --color-black-a16: #ffffff36;
+  --color-black-a10: #ffffff1f;
+  --color-white-a85: #17181bd9;
+  --color-white-a50: #17181b99;
+  --color-white-a16: #0000002e;
+  --color-white-a10: #0000001f;
+  /* Status colours: tinted grounds with light text, so they keep their contrast. */
+  --color-red-50: #f871711f;
+  --color-red-200: #f8717159;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-amber-50: #fbbf241a;
+  --color-amber-200: #fbbf2459;
+  --color-amber-600: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-amber-950: #fef3c7;
+  --color-emerald-50: #34d3991a;
+  --color-emerald-200: #34d39959;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+}
+
+@layer base {
+  body:has(.admin-shell) {
+    background: var(--color-neutral-50);
+    color: var(--foreground);
+  }
+
+  /* Tailwind's default border is the text colour; shadcn/ui expects a hairline. */
+  body:has(.admin-shell) *:not(.light-preview *) {
+    border-color: var(--border);
+  }
+}
+
+/* Light surfaces take dark focus rings and dark surfaces light ones. */
+body:has(.admin-shell) :focus-visible {
+  outline: 2px solid var(--color-black-token);
+  outline-offset: 2px;
+}
+
+.admin-shell :focus-visible {
+  box-shadow: none;
+}
+
+/* A preview shows the public page, which has no dark theme. */
+html[data-admin-theme="dark"]:has(.admin-shell) .light-preview {
+  color-scheme: light;
+  --color-black-token: #000;
+  --color-white-token: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.admin-shell) * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

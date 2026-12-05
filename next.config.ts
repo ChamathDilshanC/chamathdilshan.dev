@@ -1,3 +1,13 @@
+/**
+ * @file next.config.ts
+ * @description Next.js configuration: security headers, Cloudinary image
+ * delivery, and the permanent redirects that keep the old /projects and /blog
+ * URLs working after the editorial redesign.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-03
+ */
 import type { NextConfig } from "next";
 import { securityHeaders } from "./lib/security-headers";
 
@@ -13,6 +23,20 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
     minimumCacheTTL: 2592000,
     formats: ["image/avif", "image/webp"],
+    // Next 16 only serves listed qualities. 75 is the default; 85 is used for
+    // large hero imagery where compression banding shows on dark gradients.
+    qualities: [75, 85],
+  },
+
+  // The redesign renames /projects to /work and /blog to /thoughts. 308s keep
+  // inbound links, bookmarks and search rankings pointing at the new URLs.
+  async redirects() {
+    return [
+      { source: "/projects", destination: "/work", permanent: true },
+      { source: "/projects/:slug", destination: "/work/:slug", permanent: true },
+      { source: "/blog", destination: "/thoughts", permanent: true },
+      { source: "/blog/:slug", destination: "/thoughts/:slug", permanent: true },
+    ];
   },
 
   async headers() {

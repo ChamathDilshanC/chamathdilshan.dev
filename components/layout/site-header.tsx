@@ -1,145 +1,215 @@
+/**
+ * @file site-header.tsx
+ * @description Fixed 60px header (reference §4): lower-case wordmark left,
+ * rolling uppercase links right. `mix-blend-mode: difference` keeps it legible
+ * over black, white, lime and photography without per-section colour logic.
+ *
+ * Below 810px the links collapse into the white circle button that opens the
+ * blurred full-screen menu (reference motion 8.8). The menu is a sibling of
+ * the header, not a child, so it is not affected by the blend mode.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-03
+ * @lastModified 2026-12-04
+ */
 "use client";
 
-import { AnimatePresence, motion, type Variants } from "motion/react";
-import { useEffect, useState } from "react";
-import type { NavKey } from "@/lib/types/content";
-import { cn } from "@/lib/cn";
-import { enter } from "@/lib/enter";
-import { EASE_HERO, EASE_SWAP } from "@/lib/motion";
-import { Logo } from "./logo";
-import { NavItem } from "./nav-item";
-import { useSiteContent } from "./site-content";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import type { LinkItem, MediaAsset, NavigationItem } from "@/content/contracts";
+import { RollText } from "@/components/ui/roll-text";
+import { cn } from "@/lib/utils";
+import { isActive } from "@/lib/nav";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** Desktop navigation. Hovering a link fades the others; the current page stays underlined. */
-function DesktopNav({ active }: { active?: NavKey }) {
-  const nav = useSiteContent().navigation.items;
-  const [hovered, setHovered] = useState<NavKey | null>(null);
-  // On the home page every link is lit; elsewhere the current page is highlighted.
-  const focus = hovered ?? (active && active !== "home" ? active : null);
-
-  return (
-    <nav aria-label="Main" className="relative flex h-min w-min items-center justify-center gap-11">
-      {nav.map((item, i) => (
-        <NavItem
-          key={item.key}
-          href={item.href}
-          title={item.title}
-          number={pad(i + 1)}
-          current={item.key === active}
-          dimmed={focus !== null && focus !== item.key}
-          underlined={focus === item.key}
-          className="animate-enter"
-          style={enter(0.68 + 0.08 * i, { y: "20%" })}
-          onHover={(on) => setHovered(on ? item.key : null)}
-        />
-      ))}
-    </nav>
-  );
+interface SiteHeaderProps {
+  wordmark: string;
+  /** Logo artwork shown instead of the text wordmark when set. */
+  logo: MediaAsset | null;
+  name: string;
+  primary: NavigationItem[];
+  secondary: LinkItem[];
 }
 
-const panel: Variants = {
-  closed: { clipPath: "inset(0% 0% 100% 0%)" },
-  open: { clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 0.5, ease: EASE_SWAP } },
-  exit: { clipPath: "inset(0% 0% 100% 0%)", transition: { duration: 0.4, ease: EASE_SWAP, delay: 0.05 } },
-};
-const list: Variants = {
-  closed: {},
-  open: { transition: { delayChildren: 0.3, staggerChildren: 0.06 } },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
-};
-const row: Variants = {
-  closed: { opacity: 0, y: -10 },
-  open: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_HERO } },
-};
 
-function Burger({ open }: { open: boolean }) {
-  const bar = "absolute top-1/2 left-1/2 -mt-px -ml-[9px] h-0.5 w-4.5 rounded-[1px] bg-white-token";
-  const transition = { duration: 0.4, ease: EASE_SWAP };
-  return (
-    <span aria-hidden className="relative block size-6">
-      <motion.span className={bar} initial={false} animate={{ y: open ? 0 : -4, rotate: open ? 45 : 0 }} transition={transition} />
-      <motion.span className={bar} initial={false} animate={{ y: open ? 0 : 4, rotate: open ? -45 : 0 }} transition={transition} />
-    </span>
-  );
-}
+/** Elements that stay reachable while the menu is open. */
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Phone and tablet header: logo, burger and a drop-down menu panel. */
-function MobileHeader({ active, className }: { active?: NavKey; className?: string }) {
-  const nav = useSiteContent().navigation.items;
+export function SiteHeader({ wordmark, logo, name, primary, secondary }: SiteHeaderProps) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const close = useCallback((restoreFocus: boolean) => {
+    setOpen(false);
+    if (restoreFocus) buttonRef.current?.focus();
+  }, []);
+
+  // Close when navigation completes (a menu link was followed). Adjusting
+  // state while rendering is React's recommended pattern for this.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+    const page = [document.getElementById("main-content"), document.getElementById("site-footer")];
+    // Page content behind the menu leaves the tab order and the
+    // accessibility tree; scrolling it is locked.
+    page.forEach((element) => element?.setAttribute("inert", ""));
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      if (event.key !== "Tab" || !menuRef.current || !buttonRef.current) return;
+      // Trap focus within the toggle button and the menu links.
+      const items = [buttonRef.current, ...menuRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    document.addEventListener("keydown", onKeyDown);
+
+    // A resize past the tablet breakpoint hides the toggle; close the menu.
+    const desktop = window.matchMedia("(min-width: 810px)");
+    const onBreakpoint = (event: MediaQueryListEvent) => {
+      if (event.matches) close(false);
+    };
+    desktop.addEventListener("change", onBreakpoint);
+
+    return () => {
+      page.forEach((element) => element?.removeAttribute("inert"));
+      root.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onBreakpoint);
+    };
+  }, [open, close]);
+
+  const desktopLinks = primary.filter((item) => item.key !== "home");
 
   return (
-    <header className={cn("relative w-full", className)}>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            key="panel"
-            className="absolute inset-x-0 top-0 bg-neutral-900 px-6 pt-22 pb-10"
-            variants={panel}
-            initial="closed"
-            animate="open"
-            exit="exit"
-          >
-            <motion.nav aria-label="Main" className="flex flex-col gap-2.5" variants={list}>
-              {nav.map((item, i) => (
-                <motion.div key={item.key} variants={row} className="flex flex-col gap-2.5">
-                  <NavItem
-                    href={item.href}
-                    title={item.title}
-                    number={pad(i + 1)}
-                    current={item.key === active}
-                    dimmed={item.key !== active}
-                    onClick={() => setOpen(false)}
-                  />
-                  <div className="h-px w-full bg-white-a16" />
-                </motion.div>
-              ))}
-            </motion.nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <div className="relative z-1 flex w-full items-center justify-between p-6">
-        <Logo />
-        <button
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((value) => !value)}
-          className="animate-enter -m-1 cursor-pointer p-1"
-          style={enter(0.68, { y: "20%" })}
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 flex h-[60px] items-center justify-between px-6 text-white mix-blend-difference">
+        <Link
+          href="/"
+          className="text-[1.75rem] leading-none font-bold tracking-[-0.06em] m:text-[2.125rem]"
+          aria-label={`${name} — home`}
         >
-          <Burger open={open} />
-        </button>
-      </div>
-    </header>
-  );
-}
+          {logo ? (
+            // Fixed-height artwork from the CMS; may be SVG, which next/image does not optimise.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo.src} alt="" height={30} className="h-[26px] w-auto transition-opacity duration-300 hover:opacity-70 m:h-[30px]" />
+          ) : (
+            <RollText text={wordmark} />
+          )}
+        </Link>
 
-/** Header overlaid on the top of every page hero. */
-export function SiteHeader({ active }: { active?: NavKey }) {
-  return (
-    <div className="absolute inset-x-0 top-0 z-2 l:inset-x-6 l:top-6">
-      <MobileHeader active={active} className="l:hidden" />
-      <header className="relative hidden h-min w-full items-center justify-between overflow-clip l:flex">
-        <div className="flex w-[22%] flex-none items-center justify-start">
-          <Logo />
-        </div>
-        <DesktopNav active={active} />
-        <div className="w-[22%] flex-none" />
+        <nav aria-label="Primary" className="hidden m:block">
+          <ul className="flex items-center gap-3">
+            {desktopLinks.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className="block py-2 text-body leading-none font-bold tracking-[-0.04em] uppercase"
+                  >
+                    <RollText text={item.label} />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <button
+          ref={buttonRef}
+          type="button"
+          className="group relative grid size-11 place-items-center m:hidden"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {/* A solid circle that splits into two dots when open. */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute size-8 rounded-full bg-white transition-[transform,opacity] duration-500 ease-editorial",
+              open && "scale-0 opacity-0",
+            )}
+          />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute size-2.5 rounded-full bg-white transition-transform duration-500 ease-editorial",
+              open ? "-translate-y-[7px]" : "scale-0",
+            )}
+          />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute size-2.5 rounded-full bg-white transition-transform duration-500 ease-editorial",
+              open ? "translate-y-[7px]" : "scale-0",
+            )}
+          />
+        </button>
       </header>
-    </div>
+
+      <div
+        ref={menuRef}
+        id={menuId}
+        data-open={open}
+        className="mobile-menu fixed inset-0 z-[40] bg-ink/55 px-6 pt-[84px] text-white backdrop-blur-xl m:hidden"
+      >
+        <nav aria-label="Menu" className="flex flex-col items-end text-right">
+          <ul className="flex flex-col items-end">
+            {primary.map((item, index) => (
+              <li key={item.key} className="menu-item" style={{ "--i": index } as CSSProperties}>
+                <Link
+                  href={item.href}
+                  aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                  className="block text-[2.5rem] leading-[1.3] font-bold tracking-[-0.05em] uppercase"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <span aria-hidden="true" className="menu-item my-3 block h-1 w-[13.5rem] bg-white" style={{ "--i": primary.length } as CSSProperties} />
+          <ul className="flex flex-col items-end">
+            {[...secondary, { label: "404", href: "/404" }].map((item, index) => (
+              <li key={item.href} className="menu-item" style={{ "--i": primary.length + 1 + index } as CSSProperties}>
+                <Link
+                  href={item.href}
+                  className="block text-[1.375rem] leading-[1.6] font-bold tracking-[-0.04em] uppercase"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </>
   );
 }

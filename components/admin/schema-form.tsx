@@ -1,35 +1,46 @@
-"use client";
-
 /**
- * Renders an editor straight from a Pydantic JSON Schema.
+ * @file schema-form.tsx
+ * @description Renders an editor straight from a Pydantic JSON Schema.
  *
  * The API owns the content model; adding a field to a backend schema adds it
  * here with no frontend change. `widget` hints in the schema choose richer
- * inputs: image / image-ref / media / gallery pickers backed by Cloudinary,
- * a theSVG brand-icon search, tags, paragraphs, textarea and project-ref.
+ * inputs: image / image-ref / slot-image / media / gallery pickers backed by
+ * Cloudinary (each showing its media requirements), a theSVG brand-icon search,
+ * tags, paragraphs, textarea and project-ref.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-05
  */
+"use client";
 
 import {
-  IconArrowDown,
-  IconArrowLeft,
-  IconArrowRight,
-  IconArrowUp,
-  IconChevronDown,
-  IconGripVertical,
-  IconPhotoPlus,
-  IconPlus,
-  IconTrash,
-  IconX,
-} from "@tabler/icons-react";
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  ChevronDownIcon,
+  GripVerticalIcon,
+  ImagePlusIcon,
+  PlusIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import useSWR from "swr";
+import type { RichNode } from "@/content/contracts";
 import { fetcher, type FieldErrors, type JsonSchema, type JsonSchemaRoot, type ProjectOut } from "@/lib/admin/api";
 import { defaultFor, itemLabel, joinPath, labelFor, resolve, siblingValue, typeOf } from "@/lib/admin/schema";
+import type { ClassicSection } from "@/lib/richtext";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { BrandIconField } from "./brand-icon-field";
 import { ExperienceDocumentsField } from "./experience-documents-field";
+import { FocalImageEditor, type FocalValue } from "./focal-image-editor";
 import { Dropzone, MediaPicker, MediaThumb, type MediaKind } from "./media";
+import { MediaRequirements } from "./media-requirements";
 import { ProjectContentField, ProjectTemplateField, type LegacyProjectContent } from "./project-presentation-field";
+import { RichTextField } from "./rich-text-field";
 import { Button, Card, Field, IconButton, Input, Select, Switch, Textarea } from "./ui";
 
 /** `values` is the whole top-level value, for widgets that read a sibling field. */
@@ -111,6 +122,7 @@ const WIDE_WIDGETS = new Set([
   "paragraphs",
   "image",
   "image-ref",
+  "slot-image",
   "media",
   "gallery",
   "tags",
@@ -118,6 +130,7 @@ const WIDE_WIDGETS = new Set([
   "documents",
   "project-template",
   "project-content",
+  "richtext",
 ]);
 
 function FieldCell({ schema, children }: { schema: JsonSchema; children: ReactNode }) {
@@ -147,12 +160,26 @@ function Node(props: NodeProps) {
       return <BrandIcon {...p} nullable={nullable} />;
     case "image-ref":
       return <ImageRefField {...p} nullable={nullable} />;
+    case "slot-image":
+      return <SlotImageField {...p} nullable={nullable} />;
     case "media":
       return <MediaItemField {...p} nullable={nullable} />;
     case "gallery":
       return <GalleryField {...p} />;
     case "tags":
       return <TagsField {...p} />;
+    case "richtext":
+      return (
+        <RichTextField
+          value={(p.value as RichNode | null) ?? null}
+          onChange={p.onChange}
+          label={p.label}
+          description={schema.description}
+          error={context.errors[p.path]}
+          sections={Array.isArray(context.values.sections) ? (context.values.sections as ClassicSection[]) : []}
+          uploadFolder={context.uploadFolder}
+        />
+      );
     case "paragraphs":
       return <ParagraphsField {...p} />;
     case "project-ref":
@@ -349,7 +376,8 @@ function move<T>(list: T[], from: number, to: number): T[] {
 function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
   const { root, errors } = useContext(FormContext);
   const list = Array.isArray(value) ? value : [];
-  const items = schema.items ?? { type: "string" };
+  // A requirements key on a list applies to each file in it.
+  const items = schema.mediaSpec ? { mediaSpec: schema.mediaSpec, ...(schema.items ?? { type: "string" }) } : (schema.items ?? { type: "string" });
   const resolvedItems = resolve(items, root).schema;
   const itemType = typeOf(resolvedItems);
   const { keys, setKeys, next } = useItemKeys(list.length);
@@ -404,20 +432,20 @@ function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
               {!fixed && (
                 <div className={cn("flex", !plain && "mt-6")}>
                   <IconButton label="Move up" disabled={i === 0} onClick={() => shift(i, -1)}>
-                    <IconArrowUp className="size-3.5" />
+                    <ArrowUpIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Move down" disabled={i === list.length - 1} onClick={() => shift(i, 1)}>
-                    <IconArrowDown className="size-3.5" />
+                    <ArrowDownIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Remove" disabled={!canRemove} onClick={() => remove(i)}>
-                    <IconTrash className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </IconButton>
                 </div>
               )}
             </div>
           ))}
           {canAdd && (
-            <Button size="sm" variant="ghost" icon={<IconPlus className="size-3.5" />} className="w-fit" onClick={add}>
+            <Button size="sm" variant="ghost" icon={<PlusIcon className="size-3.5" />} className="w-fit" onClick={add}>
               Add {singular.toLowerCase()}
             </Button>
           )}
@@ -454,18 +482,18 @@ function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
                   }}
                   className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 text-left"
                 >
-                  <IconChevronDown className={cn("size-4 flex-none text-black-a60 transition-transform", !expanded && "-rotate-90")} />
+                  <ChevronDownIcon className={cn("size-4 flex-none text-black-a60 transition-transform", !expanded && "-rotate-90")} />
                   <span className="w-5 flex-none text-[12px] text-black-a60 tabular-nums">{i + 1}</span>
                   <span className="truncate text-[13.5px] text-black-token">{itemLabel(item, `${singular} ${i + 1}`)}</span>
                 </button>
                 <IconButton label="Move up" disabled={i === 0} onClick={() => shift(i, -1)}>
-                  <IconArrowUp className="size-3.5" />
+                  <ArrowUpIcon className="size-3.5" />
                 </IconButton>
                 <IconButton label="Move down" disabled={i === list.length - 1} onClick={() => shift(i, 1)}>
-                  <IconArrowDown className="size-3.5" />
+                  <ArrowDownIcon className="size-3.5" />
                 </IconButton>
                 <IconButton label="Remove" disabled={!canRemove} onClick={() => remove(i)}>
-                  <IconTrash className="size-3.5" />
+                  <Trash2Icon className="size-3.5" />
                 </IconButton>
               </div>
               {expanded && (
@@ -482,7 +510,7 @@ function ArrayField({ schema, value, onChange, path, label }: NodeProps) {
         })}
       </ol>
       {canAdd && (
-        <Button size="sm" icon={<IconPlus className="size-3.5" />} className="w-fit" onClick={add}>
+        <Button size="sm" icon={<PlusIcon className="size-3.5" />} className="w-fit" onClick={add}>
           Add {singular.toLowerCase()}
         </Button>
       )}
@@ -538,7 +566,7 @@ function TagsField({ schema, value, onChange, path, label }: NodeProps) {
               onClick={() => onChange(tags.filter((t) => t !== tag))}
               className="cursor-pointer rounded-[3px] p-0.5 text-black-a60 hover:bg-black-a10 hover:text-black-token"
             >
-              <IconX className="size-3" />
+              <XIcon className="size-3" />
             </button>
           </span>
         ))}
@@ -615,6 +643,7 @@ function MediaSlot({
   onClear,
   clearable,
   children,
+  spec,
 }: {
   url: string;
   kind: "image" | "video";
@@ -623,6 +652,8 @@ function MediaSlot({
   onClear: () => void;
   clearable: boolean;
   children?: ReactNode;
+  /** Media requirements key. */
+  spec?: string;
 }) {
   const { uploadFolder } = useContext(FormContext);
   const [open, setOpen] = useState(false);
@@ -638,7 +669,7 @@ function MediaSlot({
           <MediaThumb url={url} kind={kind} className="aspect-[4/3] w-full" />
         ) : (
           <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1.5 border border-dashed border-black-a16 bg-white-token text-[12px] text-black-a60 group-hover:border-black-token group-hover:text-black-token">
-            <IconPhotoPlus className="size-5" />
+            <ImagePlusIcon className="size-5" />
             {pick === "video" ? "Add video" : pick === "any" ? "Add image or video" : "Add image"}
           </span>
         )}
@@ -653,7 +684,9 @@ function MediaSlot({
               Remove
             </Button>
           )}
+          {url && <CopyUrl url={url} />}
         </div>
+        <MediaRequirements specKey={spec} kind={pick} />
         {children}
       </div>
       <MediaPicker
@@ -661,9 +694,56 @@ function MediaSlot({
         onClose={() => setOpen(false)}
         kind={pick}
         folder={uploadFolder}
+        spec={spec}
         onSelect={([item]) => item && onPick(item.url, item.kind, item.alt)}
       />
     </div>
+  );
+}
+
+function CopyUrl({ url }: { url: string }) {
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      onClick={() =>
+        void navigator.clipboard.writeText(url).then(
+          () => toast.success("Address copied"),
+          () => toast.error("Could not copy"),
+        )
+      }
+    >
+      Copy URL
+    </Button>
+  );
+}
+
+/** An image bound to a requirements slot: framed preview, focal point, alt text. */
+function SlotImageField({ schema, value, onChange, path, label, nullable }: NodeProps & { nullable: boolean }) {
+  const { uploadFolder } = useContext(FormContext);
+  const [open, setOpen] = useState(false);
+  const image = (value && typeof value === "object" ? value : null) as FocalValue | null;
+  const ownError = useError(path);
+  const urlError = useError(joinPath(path, "url"));
+  return (
+    <Field label={label} description={schema.description} error={ownError ?? urlError}>
+      <FocalImageEditor
+        value={image}
+        spec={schema.mediaSpec}
+        onChange={onChange}
+        onChoose={() => setOpen(true)}
+        onRemove={nullable ? () => onChange(null) : undefined}
+        extra={image?.url ? <CopyUrl url={image.url} /> : null}
+      />
+      <MediaPicker
+        open={open}
+        onClose={() => setOpen(false)}
+        kind="image"
+        folder={uploadFolder}
+        spec={schema.mediaSpec}
+        onSelect={([item]) => item && onChange({ url: item.url, alt: image?.alt || item.alt, focalX: null, focalY: null })}
+      />
+    </Field>
   );
 }
 
@@ -690,7 +770,7 @@ function ImageUrlField({ schema, value, onChange, path, label, nullable }: NodeP
   const url = typeof value === "string" ? value : "";
   return (
     <Field label={label} htmlFor={id} description={schema.description} error={useError(path)}>
-      <MediaSlot url={url} kind="image" pick="image" clearable onPick={(u) => onChange(u)} onClear={() => onChange(nullable ? null : "")}>
+      <MediaSlot url={url} kind="image" pick="image" spec={schema.mediaSpec} clearable onPick={(u) => onChange(u)} onClear={() => onChange(nullable ? null : "")}>
         <Input
           id={id}
           value={url}
@@ -716,6 +796,7 @@ function ImageRefField({ schema, value, onChange, path, label, nullable }: NodeP
         url={ref?.url ?? ""}
         kind="image"
         pick="image"
+        spec={schema.mediaSpec}
         clearable={nullable}
         onPick={(url, _kind, alt) => onChange({ url, alt: ref?.alt || alt })}
         onClear={() => onChange(null)}
@@ -742,7 +823,8 @@ function MediaItemField({ schema, value, onChange, path, label, nullable }: Node
       <MediaSlot
         url={item?.url ?? ""}
         kind={item?.kind ?? "image"}
-        pick="any"
+        pick={schema.mediaSpec?.startsWith("video.") ? "video" : "any"}
+        spec={schema.mediaSpec}
         clearable={nullable}
         onPick={(url, kind, alt) => onChange({ kind, url, alt: item?.alt || alt, poster: null })}
         onClear={() => onChange(null)}
@@ -782,7 +864,7 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
         <p className="text-[12.5px] font-semibold tracking-[-0.1px] text-black-token">
           {label} <span className="font-normal text-black-a60">({list.length})</span>
         </p>
-        <Button size="sm" icon={<IconPhotoPlus className="size-3.5" />} onClick={() => setPicking(true)} disabled={list.length >= max}>
+        <Button size="sm" icon={<ImagePlusIcon className="size-3.5" />} onClick={() => setPicking(true)} disabled={list.length >= max}>
           Add images or videos
         </Button>
       </div>
@@ -808,8 +890,8 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
             >
               <div className="relative">
                 <MediaThumb url={item.url} kind={item.kind} alt={item.alt} className="aspect-[16/10] w-full rounded-[6px]" />
-                <span className="absolute top-1.5 left-1.5 flex h-5.5 items-center gap-1 rounded-[4px] bg-black/60 px-1.5 text-[11px] text-white-token">
-                  <IconGripVertical className="size-3" />
+                <span className="absolute top-1.5 left-1.5 flex h-5.5 items-center gap-1 rounded-[4px] bg-black/60 px-1.5 text-[11px] text-white">
+                  <GripVerticalIcon className="size-3" />
                   {i + 1}
                 </span>
               </div>
@@ -825,13 +907,13 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
                 <span className="pl-1 text-[11.5px] text-black-a60 capitalize">{item.kind}</span>
                 <div className="flex">
                   <IconButton label="Move earlier" disabled={i === 0} onClick={() => shift(i, i - 1)}>
-                    <IconArrowLeft className="size-3.5" />
+                    <ArrowLeftIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Move later" disabled={i === list.length - 1} onClick={() => shift(i, i + 1)}>
-                    <IconArrowRight className="size-3.5" />
+                    <ArrowRightIcon className="size-3.5" />
                   </IconButton>
                   <IconButton label="Remove from gallery" onClick={() => onChange(list.filter((_, j) => j !== i))}>
-                    <IconTrash className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </IconButton>
                 </div>
               </div>
@@ -839,8 +921,8 @@ function GalleryField({ schema, value, onChange, path, label }: NodeProps) {
           ))}
         </ol>
       )}
-      <Dropzone kind="any" compact folder={uploadFolder} onUploaded={append} />
-      <MediaPicker open={picking} onClose={() => setPicking(false)} kind="any" multiple folder={uploadFolder} onSelect={append} />
+      <Dropzone kind="any" compact folder={uploadFolder} spec={schema.mediaSpec} onUploaded={append} />
+      <MediaPicker open={picking} onClose={() => setPicking(false)} kind="any" multiple folder={uploadFolder} spec={schema.mediaSpec} onSelect={append} />
     </div>
   );
 }

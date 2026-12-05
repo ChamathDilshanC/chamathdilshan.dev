@@ -41,3 +41,6 @@ Thumbs.db
 .claude/
 .cursor/
 CLAUDE.local.md
+
+# Playwright output and per-machine visual baselines
+tests/e2e/__screenshots__/

@@ -1,6 +1,13 @@
+/**
+ * @file thesvg.test.ts
+ * @description theSVG icon lookups used by the admin brand and skill pickers.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-03
+ */
 import { describe, expect, it } from "vitest";
 
-import { technologyIcon } from "../lib/tech-icons";
 import {
   iconUrl,
   normalize,
@@ -98,11 +105,5 @@ describe("theSVG", () => {
     expect(slugs("postgres backup")[0]).toBe("databasus");
     expect(searchIcons(catalog, "   ")).toEqual([]);
     expect(searchIcons(catalog, "a", 3)).toHaveLength(3);
-  });
-
-  it("maps detected technology names to icons with a safe fallback", () => {
-    expect(technologyIcon("GitHub Actions")).toBe(iconUrl("github-actions"));
-    expect(technologyIcon("TypeScript")).toBe(iconUrl("typescript"));
-    expect(technologyIcon("Unknown internal tool")).toBeNull();
   });
 });

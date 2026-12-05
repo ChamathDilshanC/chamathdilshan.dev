@@ -1,55 +1,116 @@
+/**
+ * @file site-footer.tsx
+ * @description Lime footer (reference home §15): barcode band, giant name,
+ * contact block, two link columns, giant wordmark and a copyright row with
+ * back-to-top. Server component; only the back-to-top arrow hydrates.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-12-03
+ * @lastModified 2026-12-05
+ */
 import Link from "next/link";
-import { Curtain } from "@/components/motion/curtain";
-import { ArrowLink } from "@/components/ui/arrow-link";
-import type { Footer, SiteSettings } from "@/lib/types/content";
-import { FooterNav } from "./footer-nav";
-import { Wordmark } from "./wordmark";
+import type { Navigation, Profile, InterfaceText } from "@/content/contracts";
+import { BackToTop } from "@/components/layout/back-to-top";
+import { FitText } from "@/components/ui/fit-text";
+import { RollText } from "@/components/ui/roll-text";
 
-/** Glowing footer with contact details, navigation and the giant wordmark. */
-export function SiteFooter({ site, footer }: { site: SiteSettings; footer: Footer }) {
-  const [user, domain] = site.email.split("@");
+interface SiteFooterProps {
+  text: InterfaceText["footer"];
+  profile: Profile;
+  navigation: Navigation;
+}
+
+// min-h-6 keeps each link a 24px target (WCAG 2.2, 2.5.8).
+const linkClass = "block min-h-6 w-fit text-body leading-[1.4] font-bold tracking-[-0.04em] uppercase";
+
+export function SiteFooter({ profile, navigation, text }: SiteFooterProps) {
+  const year = new Date().getUTCFullYear();
+  const external = profile.socials.filter((social) => social.network !== "email");
+
   return (
-    <footer className="relative z-1 flex w-full flex-col items-center justify-end gap-17.5 glow-gradient px-6 pt-11.25 pb-6">
-      <Curtain heightClassName="h-132.5" className="glow-grain mask-b-from-62% mask-b-to-100%" />
+    <footer id="site-footer" className="bg-lime text-ink">
+      <div aria-hidden="true" className="tex-barcode h-[60px]" />
 
-      <div className="relative h-px w-full max-w-360 bg-white-a16" />
+      <FitText as="p" text={profile.name} em={FOOTER_NAME_EM} className="px-6 pt-8 pb-6 tracking-[-0.075em] m:pt-14" />
 
-      <div className="relative flex w-full max-w-360 flex-col items-start justify-between gap-12.5 l:flex-row">
-        <div className="flex flex-col items-start justify-start gap-12.5">
-          <div className="flex w-full flex-col items-start justify-center">
-            <h2 className="w-full type-heading-4 text-white-a50">{footer.heading}</h2>
-            <p className="w-full type-heading-4 text-white-token max-m:text-[min(40px,8.6vw)] max-m:leading-[1.1]">
-              <a href={`mailto:${site.email}`} className="type-link-1">
-                {user}@<wbr />
-                {domain}
+      <div className="border-t border-ink/90">
+        <div className="grid gap-10 px-6 py-6 m:grid-cols-2 m:gap-6">
+          <div className="grid gap-8 border-l-8 border-ink pl-4 l:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <address className="not-italic">
+              <a href={`mailto:${profile.email}`} className="block w-fit text-[1.25rem] leading-tight font-semibold tracking-[-0.05em] [overflow-wrap:anywhere]">
+                {profile.email}
               </a>
-            </p>
+              {external.map((social) => (
+                <a
+                  key={social.href}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 block w-fit text-body font-semibold tracking-[-0.04em]"
+                >
+                  {social.label} <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              ))}
+            </address>
+            <div>
+              <p className="text-[1.25rem] leading-tight font-semibold tracking-[-0.05em] uppercase">{profile.role}</p>
+              <p className="mt-4 font-plex text-body leading-[1.3] uppercase">
+                {profile.location}
+                <br />
+                {profile.availability}
+              </p>
+            </div>
           </div>
-          <ArrowLink href={footer.cta.href} variant="light">
-            {footer.cta.label}
-          </ArrowLink>
-        </div>
-        <div className="w-full l:max-w-115">
-          <FooterNav />
+
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-6 border-l-8 border-ink pl-4">
+            <ul>
+              {[...navigation.primary, ...navigation.secondary].map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    <RollText text={item.label} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul>
+              {profile.socials.map((social) => (
+                <li key={social.href}>
+                  <a
+                    href={social.href}
+                    className={linkClass}
+                    {...(social.network === "email" ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                  >
+                    <RollText text={social.label} />
+                  </a>
+                </li>
+              ))}
+              <li>
+                <Link href="/404" className={linkClass}>
+                  <RollText text={text.notFoundLink} />
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
 
-      <div className="relative h-px w-full max-w-360 bg-white-a16" />
+      <div className="border-t border-ink/90">
+        <FitText as="p" text={profile.wordmark.toUpperCase()} em={FOOTER_WORDMARK_EM} className="px-6 pt-8 pb-4 m:pt-10" decorative />
+      </div>
 
-      <div className="relative flex w-full max-w-360 flex-col items-start justify-between gap-6 m:flex-row m:items-end">
-        <Link href="/" aria-label={`${site.name} home`} className="block w-full text-white-token m:w-[77%]">
-          <Wordmark text={site.wordmark} label={site.name} animated={false} />
-        </Link>
-        <div className="flex w-min flex-col items-start justify-center gap-2.5 m:items-end">
-          <p className="whitespace-nowrap type-body-1">{footer.copyright.replaceAll("{year}", site.year)}</p>
-          <p className="whitespace-nowrap type-body-1 text-white-a50">
-            {footer.credit.label}{" "}
-            <a href={footer.credit.href} target="_blank" rel="noreferrer" className="type-link-1">
-              {footer.credit.linkLabel}
-            </a>
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-4 border-t border-ink/90 px-6 py-3 text-small font-semibold">
+        <p>
+          © {year} {profile.name}. {text.rights}
+        </p>
+        <BackToTop label={text.backToTop} />
+        <p className="hidden m:block">
+          {profile.location} — {profile.availability}
+        </p>
       </div>
     </footer>
   );
 }
+
+/** Measured em widths (Inter 700 at the giant tracking); see FitText. */
+const FOOTER_NAME_EM = 7.22;
+const FOOTER_WORDMARK_EM = 4.7;

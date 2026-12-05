@@ -1,12 +1,17 @@
 /**
- * Helpers for rendering admin forms from the API's JSON Schemas.
+ * @file schema.ts
+ * @description Helpers that read the API's JSON Schemas for the schema-driven editor.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-04
  */
 
 import type { JsonSchema, JsonSchemaRoot } from "./api";
 
 export type Resolved = { schema: JsonSchema; nullable: boolean };
 
-const META_KEYS = ["title", "description", "default", "widget", "format"] as const;
+const META_KEYS = ["title", "description", "default", "widget", "format", "mediaSpec"] as const;
 
 /** Follows $ref / allOf / nullable anyOf, keeping the outer title, description and widget. */
 export function resolve(schema: JsonSchema, root: JsonSchemaRoot): Resolved {
@@ -75,6 +80,9 @@ export function defaultFor(schema: JsonSchema, root: JsonSchemaRoot): unknown {
 export function withDefaults(value: unknown, schema: JsonSchema, root: JsonSchemaRoot): unknown {
   const { schema: s } = resolve(schema, root);
   if (typeOf(s) !== "object" || !value || typeof value !== "object" || Array.isArray(value)) return value;
+  // A free-form object (studio content, SEO overrides, a rich text document) has
+  // no listed fields, so there is nothing to fill in and nothing may be dropped.
+  if (!s.properties) return value;
   // Keep only fields that still exist in the current schema. This also removes
   // legacy fields before a schema-driven form sends the object back to the API.
   const out: Record<string, unknown> = {};
@@ -115,7 +123,7 @@ export function labelFor(key: string, schema: JsonSchema): string {
 export function itemLabel(value: unknown, fallback: string): string {
   if (typeof value === "string") return value || fallback;
   if (value && typeof value === "object") {
-    for (const key of ["title", "name", "question", "label", "section", "award", "quote", "value", "alt"]) {
+    for (const key of ["title", "name", "block", "question", "label", "section", "award", "quote", "value", "alt"]) {
       const v = (value as Record<string, unknown>)[key];
       if (typeof v === "string" && v.trim()) return v.length > 60 ? `${v.slice(0, 60)}…` : v;
     }

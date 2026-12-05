@@ -1,4 +1,33 @@
-export function contentSecurityPolicy(nonce: string): string {
+/**
+ * @file security-headers.ts
+ * @description The public site's Content-Security-Policy and baseline security headers.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-19
+ * @lastModified 2026-12-04
+ */
+const PRODUCTION_API = "https://api.chamathdilshan.com";
+
+/** The origin of the configured API, when it differs from the production one. */
+function extraApiOrigin(apiUrl: string | undefined): string {
+  if (!apiUrl) return "";
+  try {
+    const { origin, protocol } = new URL(apiUrl);
+    return (protocol === "https:" || protocol === "http:") && origin !== PRODUCTION_API ? ` ${origin}` : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * @param nonce - Fresh value for this response.
+ * @param apiUrl - The backend this build talks to; a staging or local API is
+ * allowed exactly, so such builds work without loosening the policy.
+ * @returns The Content-Security-Policy header value.
+ * @example contentSecurityPolicy("abc", "https://api.staging.example")
+ */
+export function contentSecurityPolicy(nonce: string, apiUrl: string | undefined = process.env.NEXT_PUBLIC_API_URL): string {
+  const api = `${PRODUCTION_API}${extraApiOrigin(apiUrl)}`;
   return [
     "default-src 'none'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
@@ -6,9 +35,10 @@ export function contentSecurityPolicy(nonce: string): string {
     `style-src 'self' 'nonce-${nonce}'`,
     "style-src-elem 'self' 'unsafe-inline'",
     "style-src-attr 'unsafe-inline'",
-    "img-src 'self' data: blob: https://res.cloudinary.com https://thesvg.org",
+    // The API origin is here for protected experience documents, which it serves itself.
+    `img-src 'self' data: blob: https://res.cloudinary.com https://thesvg.org ${api}`,
     "font-src 'self' data:",
-    "connect-src 'self' https://api.chamathdilshan.com https://api.cloudinary.com https://res.cloudinary.com https://thesvg.org",
+    `connect-src 'self' ${api} https://api.cloudinary.com https://res.cloudinary.com https://thesvg.org`,
     "media-src 'self' blob: https://res.cloudinary.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",

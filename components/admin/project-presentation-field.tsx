@@ -1,6 +1,14 @@
+/**
+ * @file project-presentation-field.tsx
+ * @description Template chooser and per-section image placement for projects.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-13
+ * @lastModified 2026-12-05
+ */
 "use client";
 
-import { IconCheck, IconPhotoPlus, IconTrash } from "@tabler/icons-react";
+import { CheckIcon, ImagePlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import type { JsonSchema, MediaOut } from "@/lib/admin/api";
 import { cn } from "@/lib/utils";
@@ -274,7 +282,7 @@ function TemplatePreview({
       </span>
       {selected && (
         <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-black-token text-white-token">
-          <IconCheck className="size-3" />
+          <CheckIcon className="size-3" />
         </span>
       )}
       <span className="sr-only">{value}</span>
@@ -401,7 +409,7 @@ export function ProjectContentField({
                   variant="secondary"
                   onClick={() => setPicker(key)}
                 >
-                  <IconPhotoPlus className="size-4" />
+                  <ImagePlusIcon className="size-4" />
                   Add images
                 </Button>
               </div>
@@ -428,7 +436,7 @@ export function ProjectContentField({
                         className="absolute top-1 right-1 bg-white-token/90"
                         onClick={() => removeImage(key, index)}
                       >
-                        <IconTrash className="size-3.5" />
+                        <Trash2Icon className="size-3.5" />
                       </IconButton>
                     </div>
                   ))}
@@ -444,6 +452,7 @@ export function ProjectContentField({
         kind="image"
         multiple
         folder={uploadFolder}
+        spec="project.gallery"
         title={
           picker
             ? `Images for ${IMAGE_SECTIONS.find(([key]) => key === picker)?.[1] ?? "section"}`

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Next.js",
+    "category": "Frontend"
+  },
+  {
+    "name": "React",
+    "category": "Frontend"
+  },
+  {
+    "name": "TypeScript",
+    "category": "Frontend"
+  },
+  {
+    "name": "Tailwind CSS",
+    "category": "Frontend"
+  },
+  {
+    "name": "Python",
+    "category": "Backend"
+  },
+  {
+    "name": "FastAPI",
+    "category": "Backend"
+  },
+  {
+    "name": "PostgreSQL",
+    "category": "Backend"
+  },
+  {
+    "name": "Supabase",
+    "category": "Backend"
+  },
+  {
+    "name": "Aws",
+    "category": "Cloud"
+  }
+]

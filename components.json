@@ -7,20 +7,14 @@
     "config": "",
     "css": "app/globals.css",
     "baseColor": "neutral",
-    "cssVariables": true,
-    "prefix": ""
-  },
-  "registries": {
-    "@shadcn-space": "https://shadcnspace.com/r/{name}.json",
-    "@animate-ui": "https://animate-ui.com/r/{name}.json",
-    "@reui": "https://reui.io/r/{style}/{name}.json",
-    "@componentry": "https://componentry.fun/r/{name}.json"
+    "cssVariables": true
   },
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "ui": "@/components/admin/shadcn"
+  },
+  "registries": {
+    "@spell": "https://spell.sh/r/{name}.json"
   }
 }

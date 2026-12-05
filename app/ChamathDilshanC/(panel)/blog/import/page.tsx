@@ -1,6 +1,15 @@
+/**
+ * @file page.tsx
+ * @description Imports an article from a file or pasted text into a new
+ * draft.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-11-09
+ * @lastModified 2026-12-05
+ */
 "use client";
 
-import { IconCopy, IconDownload, IconUpload } from "@tabler/icons-react";
+import { CopyIcon, DownloadIcon, UploadIcon } from "lucide-react";
 import { useState } from "react";
 import { EntityEditor } from "@/components/admin/entity-editor";
 import { ADMIN } from "@/components/admin/shell";
@@ -136,7 +145,7 @@ export default function ImportArticlePage() {
           className="w-fit"
           loading={busy}
           disabled={!file}
-          icon={<IconUpload className="size-4" />}
+          icon={<UploadIcon className="size-4" />}
           onClick={() => void readArticle()}
         >
           Import and review
@@ -149,7 +158,7 @@ export default function ImportArticlePage() {
           <>
             <Button
               size="sm"
-              icon={<IconCopy className="size-4" />}
+              icon={<CopyIcon className="size-4" />}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(ARTICLE_AI_PROMPT);
@@ -163,7 +172,7 @@ export default function ImportArticlePage() {
             </Button>
             <Button
               size="sm"
-              icon={<IconDownload className="size-4" />}
+              icon={<DownloadIcon className="size-4" />}
               onClick={downloadSample}
             >
               Download sample HTML

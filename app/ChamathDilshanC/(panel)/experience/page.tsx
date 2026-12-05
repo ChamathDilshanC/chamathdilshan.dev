@@ -1,17 +1,25 @@
+/**
+ * @file page.tsx
+ * @description Company list for the about-page timeline, with visibility and
+ * waiting drafts.
+ *
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-05
+ */
 "use client";
 
-import { IconArrowRight, IconExternalLink, IconPencil, IconPlus } from "@tabler/icons-react";
+import { ArrowRightIcon, ExternalLinkIcon, PencilIcon, PlusIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import useSWR from "swr";
-import { toInput } from "@/components/admin/entity-editor";
 import { ADMIN } from "@/components/admin/shell";
-import { ButtonLink, EmptyState, ErrorBanner, PageHeader, Spinner, Switch, timeAgo } from "@/components/admin/ui";
-import { adminFetch, errorMessage, type ExperienceOut } from "@/lib/admin/api";
+import { useVisibility } from "@/components/admin/visibility";
+import { Badge, ButtonLink, EmptyState, ErrorBanner, PageHeader, Spinner, Switch, timeAgo } from "@/components/admin/ui";
+import { errorMessage, type ExperienceOut } from "@/lib/admin/api";
 import { tenure, yearRange } from "@/lib/experience";
 import { thumbnail } from "@/lib/media";
-import { toast } from "@/lib/toast";
 
 /** Oldest role first, so the list reads like the promotion path it is. */
 function Path({ titles }: { titles: string[] }) {
@@ -19,7 +27,7 @@ function Path({ titles }: { titles: string[] }) {
     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-black-a60">
       {titles.map((title, i) => (
         <Fragment key={`${i}-${title}`}>
-          {i > 0 && <IconArrowRight aria-hidden className="size-3 flex-none" />}
+          {i > 0 && <ArrowRightIcon aria-hidden className="size-3 flex-none" />}
           <span className={i === titles.length - 1 ? "text-black-token" : undefined}>{title}</span>
         </Fragment>
       ))}
@@ -29,25 +37,10 @@ function Path({ titles }: { titles: string[] }) {
 
 export default function ExperiencePage() {
   const { data, error, isLoading, mutate } = useSWR<ExperienceOut[]>("/api/admin/experience");
-  const [busy, setBusy] = useState<number | null>(null);
-
-  const setVisible = async (item: ExperienceOut, published: boolean) => {
-    setBusy(item.id);
-    try {
-      const saved = await adminFetch<ExperienceOut>(`/api/admin/experience/${item.id}`, {
-        method: "PUT",
-        body: { ...toInput(item), published },
-      });
-      await mutate((list) => list?.map((e) => (e.id === saved.id ? saved : e)), { revalidate: false });
-    } catch (err) {
-      toast.error("Not saved", { description: errorMessage(err) });
-    } finally {
-      setBusy(null);
-    }
-  };
+  const visibility = useVisibility("experience", () => mutate());
 
   const addButton = (
-    <ButtonLink href={`${ADMIN}/experience/new`} variant="primary" icon={<IconPlus className="size-4" />}>
+    <ButtonLink href={`${ADMIN}/experience/new`} variant="primary" icon={<PlusIcon className="size-4" />}>
       Add company
     </ButtonLink>
   );
@@ -81,7 +74,10 @@ export default function ExperiencePage() {
                   )}
                 </span>
                 <span className="flex min-w-0 flex-col gap-1">
-                  <span className="truncate text-[14.5px] font-medium tracking-[-0.2px]">{item.company}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-[14.5px] font-medium tracking-[-0.2px]">{item.company}</span>
+                    {visibility.drafts.has(item.id) && <Badge tone="warning">Draft waiting</Badge>}
+                  </span>
                   <Path titles={[...item.roles].reverse().map((role) => role.title)} />
                   <span className="truncate text-[12px] text-black-a60">
                     {yearRange(tenure(item))} · {item.roles.length} {item.roles.length === 1 ? "role" : "roles"} · edited{" "}
@@ -92,8 +88,8 @@ export default function ExperiencePage() {
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Switch
                   checked={item.published}
-                  onChange={(published) => void setVisible(item, published)}
-                  label={busy === item.id ? "Saving…" : item.published ? "Visible" : "Hidden"}
+                  onChange={(published) => visibility.set(item.id, item.company, published)}
+                  label={visibility.busy === item.id ? "Saving…" : item.published ? "Visible" : "Hidden"}
                 />
                 <div className="flex items-center">
                   {item.published && (
@@ -105,7 +101,7 @@ export default function ExperiencePage() {
                       title="View on site"
                       className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                     >
-                      <IconExternalLink className="size-4" />
+                      <ExternalLinkIcon className="size-4" />
                     </a>
                   )}
                   <Link
@@ -114,7 +110,7 @@ export default function ExperiencePage() {
                     title="Edit"
                     className="inline-flex size-8 items-center justify-center rounded-[6px] text-black-a60 hover:bg-black-a10/60 hover:text-black-token"
                   >
-                    <IconPencil className="size-4" />
+                    <PencilIcon className="size-4" />
                   </Link>
                 </div>
               </div>
@@ -122,6 +118,7 @@ export default function ExperiencePage() {
           ))}
         </ol>
       )}
+      {visibility.dialog}
     </>
   );
 }

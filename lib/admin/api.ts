@@ -82,9 +82,34 @@ export type SectionSummary = {
   group: string;
   description: string;
   updatedAt: string | null;
+  hasDraft: boolean;
 };
 
-export type SectionDetail = SectionSummary & { data: Record<string, unknown>; schema: JsonSchemaRoot };
+export type SectionDetail = SectionSummary & {
+  data: Record<string, unknown>;
+  schema: JsonSchemaRoot;
+  draft: Record<string, unknown> | null;
+  draftUpdatedAt: string | null;
+};
+
+/** One collection item with its published content and any waiting draft. */
+export type ContentState = {
+  kind: ContentKind;
+  id: number;
+  /** Null for skills, which have no published switch. */
+  published: boolean | null;
+  updatedAt: string;
+  live: Record<string, unknown>;
+  draft: Record<string, unknown> | null;
+  draftUpdatedAt: string | null;
+  draftActor: string;
+};
+
+export type ContentKind = "project" | "post" | "experience" | "skill";
+
+export type ContentDraftSummary = { kind: ContentKind; id: number; updatedAt: string };
+
+export type Revision = { id: number; createdAt: string; actor: string; data: Record<string, unknown> };
 
 export type MediaOut = {
   id: number;
@@ -100,6 +125,8 @@ export type MediaOut = {
   alt: string;
   originalFilename: string;
   createdAt: string;
+  /** Advice from the server's requirements check, present right after upload. */
+  warnings?: string[];
 };
 
 export type MediaOrganizeOut = {
@@ -121,6 +148,7 @@ export type ProjectOut = {
   youtubeUrl: string | null;
   published: boolean;
   featured: boolean;
+  archived?: boolean;
   sortOrder: number;
   updatedAt: string;
   template?: string;
@@ -197,6 +225,9 @@ export type Overview = {
   postsPublished: number;
   skills: number;
   media: number;
+  mediaBytes: number;
+  experience: number;
+  drafts: number;
   mediaConfigured: boolean;
   recent: AuditEntry[];
 };
@@ -223,6 +254,8 @@ export type JsonSchema = {
   allOf?: JsonSchema[];
   $ref?: string;
   widget?: string;
+  /** Key in the media requirements registry. */
+  mediaSpec?: string;
 };
 
 export type JsonSchemaRoot = JsonSchema & { $defs?: Record<string, JsonSchema> };

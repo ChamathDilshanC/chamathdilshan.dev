@@ -18,7 +18,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Vitest 5 needs Node 22.12 or newer; the site itself still runs on 20.9+.
+          node-version: 22
           cache: npm
 
       - run: npm ci
