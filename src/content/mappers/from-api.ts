@@ -10,7 +10,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 import { cleanDocument, richText } from "@/lib/richtext";
 import type {
@@ -41,8 +41,9 @@ export interface ApiProject {
   category: string;
   year: string;
   summary: string;
-  thumbnail: ApiMedia;
-  hero: ApiMedia;
+  /** Null until the owner adds images (they are optional). */
+  thumbnail: ApiMedia | null;
+  hero: ApiMedia | null;
   intro: string;
   discover: string;
   explore: string;
@@ -140,7 +141,9 @@ export function completeSentences(value: string): string {
   return `${trimmed.replace(/[\s,;:—-]+$/, "")}…`;
 }
 
-function media(source: ApiMedia, fallbackAlt: string): MediaAsset {
+/** An API image or video as a media asset; a missing one becomes an empty image. */
+function media(source: ApiMedia | null | undefined, fallbackAlt: string): MediaAsset {
+  if (!source?.url) return { kind: "image", src: "", alt: fallbackAlt, poster: null };
   return {
     kind: source.kind ?? "image",
     src: source.url,
