@@ -8,9 +8,10 @@
  *              scrubbed directly by the scroll position.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 
+import { cancelFrame, frame } from "motion";
 import { documentTop, isRendered, onScrollFrame } from "../observe";
 import type { Cleanup } from "../types";
 
@@ -91,23 +92,41 @@ function attach(el: HTMLElement): Cleanup {
   const splits = Array.from(el.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6, p")).map(splitChars);
   const chars = splits.flatMap((s) => s.chars);
   chars.forEach((c) => (c.style.opacity = String(DIM)));
+  // Last opacity written per character: only the few characters inside the
+  // moving window change from one frame to the next.
+  const shown = chars.map(() => DIM);
+  let progress = 0;
+  let written = -1;
+
+  // Writes run in the render step, after every scroll effect has measured in
+  // the read step, so these style changes never force the next effect's
+  // measurement into a fresh layout (layout thrashing while scrolling).
+  const write = () => {
+    if (progress === written) return;
+    written = progress;
+    // Sequential timeline: each character owns an equal slice of the scroll.
+    const t = progress * chars.length;
+    chars.forEach((c, i) => {
+      const local = Math.min(1, Math.max(0, t - i));
+      const opacity = Math.round((DIM + (1 - DIM) * power1Out(local)) * 1000) / 1000;
+      if (opacity === shown[i]) return;
+      shown[i] = opacity;
+      c.style.opacity = String(opacity);
+    });
+  };
 
   const stop = onScrollFrame((scrollY) => {
     const vh = window.innerHeight;
     const top = documentTop(el);
     const start = top - vh * 0.9; // "top 90%"
     const end = top + el.offsetHeight - vh * 0.5; // "bottom 50%"
-    const progress = Math.min(1, Math.max(0, (scrollY - start) / Math.max(1, end - start)));
-    // Sequential timeline: each character owns an equal slice of the scroll.
-    const t = progress * chars.length;
-    chars.forEach((c, i) => {
-      const local = Math.min(1, Math.max(0, t - i));
-      c.style.opacity = String(DIM + (1 - DIM) * power1Out(local));
-    });
+    progress = Math.min(1, Math.max(0, (scrollY - start) / Math.max(1, end - start)));
+    if (progress !== written) frame.render(write);
   });
 
   return () => {
     stop();
+    cancelFrame(write);
     splits.forEach((s) => s.revert());
   };
 }
