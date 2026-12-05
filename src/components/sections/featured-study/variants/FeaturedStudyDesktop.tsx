@@ -3,7 +3,7 @@
  * @description Featured Study section — desktop layout (>= 1200px).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import { Media } from "@/components/media/Media";
@@ -23,7 +23,8 @@ import { SelectedWorkThumbnails } from "../SelectedWorkThumbnails";
  */
 export async function FeaturedStudyDesktop(): Promise<React.JSX.Element> {
   const { home, selected } = await getHomeData();
-  // Right images: the owner's own, else the first project's, else placeholders.
+  // Right side: one picture (the owner's, else the first project's cover, else a
+  // placeholder), split across the two frames that slide together.
   const work = selectedWork(home.selectedWork, selected);
   const body = sentences(home.selectedWork.body).map((s) => s.toUpperCase());
   return (
@@ -99,7 +100,8 @@ export async function FeaturedStudyDesktop(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={work.cover}
+              image={work.image}
+              slice="top"
               imageFilters={{"brightness":100,"grayscale":0}}
               loop={true}
               mediaType="image"
@@ -131,7 +133,8 @@ export async function FeaturedStudyDesktop(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={work.detail}
+              image={work.image}
+              slice="bottom"
               imageFilters={{"brightness":100,"grayscale":0}}
               loop={true}
               mediaType="image"

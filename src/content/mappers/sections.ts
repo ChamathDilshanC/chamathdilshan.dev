@@ -9,7 +9,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 import type {
   AboutPageContent,
@@ -107,7 +107,7 @@ const HOME_IMAGES: Partial<Record<keyof HomeContent, string[]>> = {
  * missing from content saved before the field existed, they read as null.
  */
 const HOME_OPTIONAL_IMAGES: Partial<Record<keyof HomeContent, string[]>> = {
-  selectedWork: ["coverImage", "detailImage"],
+  selectedWork: ["coverImage"],
 };
 
 const EMPTY_IMAGE: SectionImage = { url: "", alt: "", focalX: null, focalY: null };

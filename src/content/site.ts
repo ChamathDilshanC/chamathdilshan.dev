@@ -7,7 +7,7 @@
  *              the projects the owner chose for them.
  * @author ChamathDilshanC
  * @created 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import { cache } from "react";
@@ -269,15 +269,16 @@ export interface SelectedWorkItem {
 /**
  * Resolves the Selected work section's media and thumbnails.
  *
- * The right-hand images are the owner's own when set in the CMS (Home →
- * Selected work → Right image), else the first chosen project's cover and
- * first gallery image, else the section's placeholders 4 and 5. Each of the
- * three thumbnails shows a chosen project (picture, title, summary, link to
- * its case study) or, without one, the matching placeholder and no text.
+ * The right side shows one picture, split across its top and bottom frames
+ * (which slide together): the owner's own when set in the CMS (Home →
+ * Selected work → Right image), else the first chosen project's cover, else
+ * the section's placeholder 4. Each of the three thumbnails shows a chosen
+ * project (picture, title, summary, link to its case study) or, without one,
+ * the matching placeholder and no text.
  *
  * @param block - The Selected work content.
  * @param selected - The chosen projects, in order (see {@link pickProjects}).
- * @returns The two right-hand images and the three thumbnails.
+ * @returns The right-side image and the three thumbnails.
  * @example
  * const work = selectedWork(home.selectedWork, selected);
  * work.items[0].href; // "/work/jobmail" or null
@@ -285,7 +286,7 @@ export interface SelectedWorkItem {
 export function selectedWork(
   block: HomeContent["selectedWork"],
   selected: Project[],
-): { cover: MediaImage; detail: MediaImage; items: SelectedWorkItem[] } {
+): { image: MediaImage; items: SelectedWorkItem[] } {
   const placeholders = block.placeholders ?? [];
   const lead = selected[0];
   const own = (asset: MediaAsset | null | undefined, otherwise: MediaImage) => {
@@ -293,8 +294,7 @@ export function selectedWork(
     return image.src ? image : otherwise;
   };
   return {
-    cover: orPlaceholder(own(block.coverImage, toImage(lead?.cover, lead?.title)), placeholders[3]),
-    detail: orPlaceholder(own(block.detailImage, galleryImage(lead, 0)), placeholders[4]),
+    image: orPlaceholder(own(block.coverImage, toImage(lead?.cover, lead?.title)), placeholders[3]),
     items: [0, 1, 2].map((index) => {
       const project = selected[index];
       return {
