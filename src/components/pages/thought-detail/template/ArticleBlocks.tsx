@@ -14,7 +14,7 @@
 import type { ReactNode } from "react";
 import type { MediaImage } from "@/components/media/Media";
 import type { Article, RichNode } from "@/content/contracts";
-import { videoPoster, videoSrc } from "@/lib/media";
+import { optimizedImage, videoPoster, videoSrc } from "@/lib/media";
 import { cleanDocument, richText, sectionsToDocument, youtubeId } from "@/lib/richtext";
 
 /** Heading preset of the template's article ("Art That Refuses to Rush"). */
@@ -186,7 +186,7 @@ function render(nodes: RichNode[] | undefined, prefix: string): ReactNode[] {
       case "image":
         return string("src") ? (
           <figure key={key} className="article-figure">
-            <img src={string("src")} alt={string("alt")} loading="lazy" decoding="async" />
+            <img src={optimizedImage(string("src"), 1600)} alt={string("alt")} loading="lazy" decoding="async" />
             {string("title") ? <figcaption className={P_BODY}>{string("title")}</figcaption> : null}
           </figure>
         ) : null;

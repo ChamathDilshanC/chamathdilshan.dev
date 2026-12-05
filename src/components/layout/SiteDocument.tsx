@@ -10,11 +10,11 @@
  * @lastModified 2026-12-05
  */
 
-import { connection } from "next/server";
-import { preload } from "react-dom";
+import { preconnect, preload } from "react-dom";
 import { ActiveLinks } from "@/components/layout/ActiveLinks";
 import { Footer } from "@/components/layout/footer/Footer";
 import { Navigation } from "@/components/layout/navigation/Navigation";
+import { PrefetchRoutes } from "@/components/layout/PrefetchRoutes";
 import { SmoothScrollContainer } from "@/components/layout/SmoothScrollContainer";
 import "@/styles/framer/fonts.css";
 import "@/styles/framer/framer.css";
@@ -36,16 +36,16 @@ const LAYOUT_CLASS = "framer-GpaTP framer-2kKui framer-18X1S framer-1agdyil";
  * Public HTML shell. The navigation and footer stay mounted across
  * client-side navigations, so moving between pages only swaps `children`.
  *
+ * Nothing here reads the request, so every public page can be prerendered
+ * and served from the CDN (see `publicContentSecurityPolicy`).
+ *
  * @param props.children - The page body.
- * @returns The `<html>` document (async: waits for the request, see above).
+ * @returns The `<html>` document.
  */
-export async function SiteDocument({ children }: Readonly<{ children: React.ReactNode }>): Promise<React.JSX.Element> {
-  // Render every public page per request: Next.js only puts the CSP nonce
-  // (set in src/proxy.ts) on its scripts when the page is rendered for the
-  // request. A prerendered page would carry no nonce and the policy
-  // ('strict-dynamic') would block every script. CMS reads stay cached.
-  await connection();
+export function SiteDocument({ children }: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
   for (const href of CRITICAL_FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "" });
+  // Every CMS image and video comes from Cloudinary: open that connection early.
+  preconnect("https://res.cloudinary.com");
   return (
     // suppressHydrationWarning: browser extensions commonly inject attributes on <html>.
     <html lang="en" dir="ltr" suppressHydrationWarning>
@@ -62,6 +62,7 @@ export async function SiteDocument({ children }: Readonly<{ children: React.Reac
         </div>
         <div id="overlay" />
         <ActiveLinks />
+        <PrefetchRoutes />
       </body>
     </html>
   );

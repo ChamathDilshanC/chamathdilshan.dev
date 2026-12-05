@@ -8,7 +8,17 @@
 
 import { describe, expect, it } from "vitest";
 
-import { cloudinaryLoader, faceArea, faceInfoUrl, isCloudinary, placeholderUrl, videoPoster, videoSrc } from "../src/lib/media";
+import {
+  cloudinaryLoader,
+  faceArea,
+  faceInfoUrl,
+  isCloudinary,
+  MEDIA_WIDTH,
+  optimizedImage,
+  placeholderUrl,
+  videoPoster,
+  videoSrc,
+} from "../src/lib/media";
 import { DOCUMENT_LIMIT, normalizeUploadFolder, rejectDocumentReason } from "../src/lib/admin/upload";
 
 const image = "https://res.cloudinary.com/demo/image/upload/v1730000000/site/shot.png";
@@ -89,6 +99,34 @@ describe("protected document uploads", () => {
     expect(rejectDocumentReason(new File(["text"], "notes.txt", { type: "text/plain" }))).toContain("must be a PNG");
     const oversized = { name: "large.png", type: "image/png", size: DOCUMENT_LIMIT + 1 } as File;
     expect(rejectDocumentReason(oversized)).toContain("the limit is");
+  });
+});
+
+describe("optimized media", () => {
+  const folderImage = "https://res.cloudinary.com/demo/image/upload/chamathdilshan.dev/defaults/portrait-hero.jpg";
+
+  it("resizes and converts Cloudinary images, including unversioned folder URLs", () => {
+    expect(optimizedImage(image, 1200)).toBe(
+      "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1200/v1730000000/site/shot.png",
+    );
+    expect(optimizedImage(folderImage, MEDIA_WIDTH.phone)).toBe(
+      "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1200/chamathdilshan.dev/defaults/portrait-hero.jpg",
+    );
+  });
+
+  it("leaves SVGs, other hosts, empty and already-transformed URLs alone", () => {
+    const svg = "https://res.cloudinary.com/demo/image/upload/v1/brand/logo.svg";
+    const transformed = "https://res.cloudinary.com/demo/image/upload/c_crop,w_400/v1/site/shot.png";
+    expect(optimizedImage(svg, 800)).toBe(svg);
+    expect(optimizedImage("/images/a.jpg", 800)).toBe("/images/a.jpg");
+    expect(optimizedImage("", 800)).toBe("");
+    expect(optimizedImage(transformed, 800)).toBe(transformed);
+    expect(optimizedImage(video, 800)).toBe(video);
+  });
+
+  it("asks for less on smaller layouts", () => {
+    expect(MEDIA_WIDTH.phone).toBeLessThan(MEDIA_WIDTH.tablet);
+    expect(MEDIA_WIDTH.tablet).toBeLessThan(MEDIA_WIDTH.desktop);
   });
 });
 

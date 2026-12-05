@@ -1,8 +1,9 @@
 /**
  * @file page.tsx
  * @description Route `/work/[slug]`: one work case study, read from the CMS.
- *              Rendered per request (CSP nonce, see SiteDocument); CMS reads
- *              are cached and revalidated when the admin publishes.
+ *              Published slugs are prerendered at build; new ones render on
+ *              first visit and are then cached (ISR). Pages revalidate when
+ *              the admin publishes.
  * @author ChamathDilshanC
  * @created 2026-12-04
  * @lastModified 2026-12-05
@@ -21,6 +22,18 @@ import "@/styles/pages/work-detail.css";
 /** Route parameters. */
 interface Params {
   slug: string;
+}
+
+/**
+ * Slugs to prerender at build: every published project. A slug published later
+ * renders on its first visit and is cached from then on; an unknown one 404s.
+ *
+ * @returns {Promise<Params[]>} One entry per published project.
+ * @example await generateStaticParams() // [{ slug: "my-project" }]
+ */
+export async function generateStaticParams(): Promise<Params[]> {
+  const items = await getRepository().getProjects();
+  return items.map(({ slug }) => ({ slug }));
 }
 
 /**

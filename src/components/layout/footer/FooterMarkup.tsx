@@ -1,6 +1,7 @@
 /**
  * @file FooterMarkup.tsx
- * @description Site footer: name, contact details, large VERTICAL wordmark and copyright.
+ * @description Site footer: name, contact details, large VERTICAL wordmark,
+ *              copyright and the owner's "Built by" credit.
  * @author ChamathDilshanC
  * @created 2026-12-04
  * @lastModified 2026-12-05
@@ -16,6 +17,10 @@ import { getRepository } from "@/content/repositories";
  * stable hashes that map onto `src/styles/framer/framer.css`. Animated
  * elements are tagged with `data-fx*` attributes which the client-side
  * effects runtime (`src/lib/fx`) reads to drive motion.
+ *
+ * The "Creator" credit (bottom right) names the site owner and links to
+ * their GitHub profile from the CMS; "Built by <name>" keeps the length of
+ * the original credit, so the layout doesn't shift.
  *
  * @returns {React.JSX.Element} The rendered markup.
  */
@@ -827,9 +832,9 @@ export async function FooterMarkup(): Promise<React.JSX.Element> {
             </div>
             <div className="framer-18zdr70" data-framer-name="Creator">
               <div className="framer-1d3mi44-container" data-framer-appear-id="1d3mi44" style={{"opacity":"0.001","transform":"translateX(-240px)"}}>
-                <a href="https://www.framerpod.com" target="_self" rel="noreferrer" style={{"position":"relative","width":"100%","height":"100%","display":"flex","alignItems":"center","justifyContent":"flex-start","gap":"0","padding":"0px 0px","background":"rgba(255, 255, 255, 0)","color":"inherit","boxSizing":"border-box","overflow":"hidden","userSelect":"none","textDecoration":"none","cursor":"pointer","backgroundColor":"rgba(255, 255, 255, 0)"}} role="link" aria-label="Framer template — Designed by Tamas">
+                <a {...socialLinkProps("github", profile.socials)} style={{"position":"relative","width":"100%","height":"100%","display":"flex","alignItems":"center","justifyContent":"flex-start","gap":"0","padding":"0px 0px","background":"rgba(255, 255, 255, 0)","color":"inherit","boxSizing":"border-box","overflow":"hidden","userSelect":"none","textDecoration":"none","cursor":"pointer","backgroundColor":"rgba(255, 255, 255, 0)"}} role="link" aria-label={`Built by ${profile.name}: GitHub profile (opens in a new tab)`}>
                   <p style={{"minWidth":"max-content","whiteSpace":"nowrap","margin":"0","fontFamily":"\"Inter\", \"Inter Placeholder\", sans-serif","fontSize":"14px","fontStyle":"normal","fontWeight":"600","letterSpacing":"-0.05em","lineHeight":"1","color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","display":"flex","alignItems":"center"}}>
-                    {"Framer template by Tamas"}
+                    {`Built by ${profile.name}`}
                   </p>
                 </a>
               </div>

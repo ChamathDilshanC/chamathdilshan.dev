@@ -8,11 +8,11 @@
 
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { contentSecurityPolicy, securityHeaders } from "@/lib/security-headers";
-import { proxy } from "@/proxy";
+import { contentSecurityPolicy, publicContentSecurityPolicy, securityHeaders } from "@/lib/security-headers";
+import { config as proxyConfig, proxy } from "@/proxy";
 
 describe("security response headers", () => {
-  it("defines a nonce-authorized deny-by-default content security policy", () => {
+  it("defines a nonce-authorized deny-by-default (admin) content security policy", () => {
     const policy = contentSecurityPolicy("test-nonce");
 
     expect(policy).toContain("default-src 'none'");
@@ -34,6 +34,24 @@ describe("security response headers", () => {
     );
   });
 
+  it("gives the prerendered public site a static policy without loosening anything else", () => {
+    const policy = publicContentSecurityPolicy();
+    const admin = contentSecurityPolicy("n");
+    const rest = (p: string) => p.split("; ").filter((d) => !/^(script|style)-src/.test(d));
+
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).toContain("script-src 'self' 'unsafe-inline'");
+    expect(policy).toContain("script-src-attr 'none'");
+    expect(policy).not.toContain("unsafe-eval");
+    expect(policy).not.toContain("nonce-");
+    expect(policy).not.toMatch(/script-src [^;]*https?:/);
+    expect(rest(policy)).toEqual(rest(admin));
+  });
+
+  it("only proxies the admin, so public pages stay prerendered", () => {
+    expect(proxyConfig.matcher).toEqual(["/ChamathDilshanC", "/ChamathDilshanC/:path*"]);
+  });
+
   it("preserves legacy and baseline security protections", () => {
     const headers = new Map(securityHeaders.map(({ key, value }) => [key, value]));
 
@@ -46,8 +64,8 @@ describe("security response headers", () => {
   });
 
   it("generates a fresh nonce for each proxied document request", () => {
-    const first = proxy(new NextRequest("https://example.test/"));
-    const second = proxy(new NextRequest("https://example.test/"));
+    const first = proxy(new NextRequest("https://example.test/ChamathDilshanC"));
+    const second = proxy(new NextRequest("https://example.test/ChamathDilshanC"));
     const firstPolicy = first.headers.get("Content-Security-Policy") ?? "";
     const secondPolicy = second.headers.get("Content-Security-Policy") ?? "";
 

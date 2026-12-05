@@ -1,6 +1,8 @@
 /**
  * @file security-headers.ts
- * @description The public site's Content-Security-Policy and baseline security headers.
+ * @description Content-Security-Policies (strict nonce policy for the admin,
+ *              static policy for the prerendered public site) and the
+ *              baseline security headers.
  *
  * @author ChamathDilshanC
  * @created 2026-11-19
@@ -20,21 +22,14 @@ function extraApiOrigin(apiUrl: string | undefined): string {
 }
 
 /**
- * @param nonce - Fresh value for this response.
- * @param apiUrl - The backend this build talks to; a staging or local API is
- * allowed exactly, so such builds work without loosening the policy.
- * @returns The Content-Security-Policy header value.
- * @example contentSecurityPolicy("abc", "https://api.staging.example")
+ * Directives shared by both policies: everything except script and style rules.
+ *
+ * @param apiUrl - The backend this build talks to.
+ * @returns The directives, one per entry.
  */
-export function contentSecurityPolicy(nonce: string, apiUrl: string | undefined = process.env.NEXT_PUBLIC_API_URL): string {
+function sharedDirectives(apiUrl: string | undefined): string[] {
   const api = `${PRODUCTION_API}${extraApiOrigin(apiUrl)}`;
   return [
-    "default-src 'none'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
-    "script-src-attr 'none'",
-    `style-src 'self' 'nonce-${nonce}'`,
-    "style-src-elem 'self' 'unsafe-inline'",
-    "style-src-attr 'unsafe-inline'",
     // The API origin is here for protected experience documents, which it serves itself.
     `img-src 'self' data: blob: https://res.cloudinary.com https://thesvg.org ${api}`,
     "font-src 'self' data:",
@@ -48,6 +43,49 @@ export function contentSecurityPolicy(nonce: string, apiUrl: string | undefined 
     "form-action 'self'",
     "frame-ancestors 'none'",
     "upgrade-insecure-requests",
+  ];
+}
+
+/**
+ * The admin's strict policy: only scripts carrying this response's nonce run.
+ * Set per request by src/proxy.ts, so it needs dynamic rendering (the admin is).
+ *
+ * @param nonce - Fresh value for this response.
+ * @param apiUrl - The backend this build talks to; a staging or local API is
+ * allowed exactly, so such builds work without loosening the policy.
+ * @returns The Content-Security-Policy header value.
+ * @example contentSecurityPolicy("abc", "https://api.staging.example")
+ */
+export function contentSecurityPolicy(nonce: string, apiUrl: string | undefined = process.env.NEXT_PUBLIC_API_URL): string {
+  return [
+    "default-src 'none'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "script-src-attr 'none'",
+    `style-src 'self' 'nonce-${nonce}'`,
+    "style-src-elem 'self' 'unsafe-inline'",
+    "style-src-attr 'unsafe-inline'",
+    ...sharedDirectives(apiUrl),
+  ].join("; ");
+}
+
+/**
+ * The public site's policy. Public pages are prerendered and served from the
+ * CDN, so no response can carry a per-request nonce; Next.js's inline bootstrap
+ * scripts are allowed with 'unsafe-inline' instead. Scripts still load only
+ * from this origin, inline event handlers stay blocked, and every other
+ * directive matches the admin's policy.
+ *
+ * @param apiUrl - The backend this build talks to.
+ * @returns The Content-Security-Policy header value.
+ * @example publicContentSecurityPolicy("https://api.staging.example")
+ */
+export function publicContentSecurityPolicy(apiUrl: string | undefined = process.env.NEXT_PUBLIC_API_URL): string {
+  return [
+    "default-src 'none'",
+    "script-src 'self' 'unsafe-inline'",
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline'",
+    ...sharedDirectives(apiUrl),
   ].join("; ");
 }
 

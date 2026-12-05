@@ -8,7 +8,6 @@
  * @lastModified 2026-12-05
  */
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { createElement, type ReactNode } from "react";
 
 export const siteUrl = "https://chamathdilshan.com";
@@ -87,14 +86,16 @@ export function serializeJsonLd(data: Record<string, unknown>): string {
 }
 
 /**
- * Renders a JSON-LD script carrying the request's CSP nonce, so the strict
- * `script-src 'nonce-…' 'strict-dynamic'` policy in proxy.ts allows it.
+ * Renders a JSON-LD script. It is a data block, not executable script, so the
+ * CSP's script rules don't apply to it and the page stays prerenderable.
+ *
+ * @param props.data - The structured data.
+ * @returns The `<script type="application/ld+json">` element.
+ * @example <JsonLd data={{ "@type": "Person", name: "…" }} />
  */
-export async function JsonLd({ data }: { data: Record<string, unknown> }): Promise<ReactNode> {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+export function JsonLd({ data }: { data: Record<string, unknown> }): ReactNode {
   return createElement("script", {
     type: "application/ld+json",
-    nonce,
     dangerouslySetInnerHTML: { __html: serializeJsonLd(data) },
   });
 }

@@ -39,10 +39,12 @@ breakpoints:
 `/projects`, `/blog` and `/about` (the previous site's URLs) redirect
 permanently to `/work`, `/thoughts` and `/`.
 
-Public pages render per request (`ƒ` in the build output): Next.js only puts
-the CSP nonce on its scripts for pages rendered for the request
-(`src/proxy.ts`, `SiteDocument`). CMS reads are cached and revalidated when the
-admin publishes (`/api/revalidate`), so this stays cheap.
+Public pages are prerendered (`○`/`●` in the build output) and served from the
+CDN; they revalidate every 10 minutes and as soon as the admin publishes
+(`/api/revalidate`). A work or thought published later renders on its first
+visit and is cached from then on. Their Content Security Policy is static
+(`publicContentSecurityPolicy`); the admin keeps a per-request nonce policy
+(`src/proxy.ts`).
 
 ## Quick start
 
@@ -168,8 +170,13 @@ scroll-linked motion is disabled.
 
 ### Performance
 
-- **Media**: images and videos are served by Cloudinary. `<img>` tags are
-  lazy, and media inside hidden breakpoint layouts is not downloaded.
+- **Pages**: static HTML from the CDN; the main pages are prefetched once the
+  first one is idle (`PrefetchRoutes`), so switching pages needs no request.
+- **Media**: images and videos are served by Cloudinary; images are resized
+  for the layout that shows them (`MEDIA_WIDTH`), in AVIF/WebP at automatic
+  quality.
+  `<img>` tags are lazy, and media inside hidden breakpoint layouts is not
+  downloaded.
 - **Video**: `preload="none"`; a video loads only when it first scrolls into
   view.
 - **Fonts**: `font-display: swap`; the two Inter weights used by most headings

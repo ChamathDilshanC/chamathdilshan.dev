@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { getRepository } from "@/content/repositories";
 import { toImage } from "@/content/site";
+import { optimizedImage } from "@/lib/media";
 /**
  * Fixed top navigation (logo + Work / About / Thoughts / Contact) for all breakpoints.
  *
@@ -32,7 +33,7 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
               <Link className="framer-esaf0k framer-1ly170d" data-framer-name="Logo" href="/" aria-label="Chamath Dilshan — home">
                 <div className="framer-1k1scr7-container" data-fx="framer-1k1scr7-container">
                   <div style={{"width":"30px","height":"30px","display":"flex","alignItems":"center","justifyContent":"center","overflow":"hidden","background":"transparent","userSelect":"none","opacity":"0","transition":"opacity 0.2s ease-in-out","pointerEvents":"none"}}>
-                    <img src={logo.src} width={827} height={228} alt={logo.alt} style={{"display":"block","width":"100%","height":"100%","objectFit":"contain","pointerEvents":"none","userSelect":"none","WebkitUserDrag":"none"}} draggable="false" loading="eager" decoding="async" />
+                    <img src={optimizedImage(logo.src, 1000)} width={827} height={228} alt={logo.alt} style={{"display":"block","width":"100%","height":"100%","objectFit":"contain","pointerEvents":"none","userSelect":"none","WebkitUserDrag":"none"}} draggable="false" loading="eager" decoding="async" />
                   </div>
                 </div>
               </Link>
@@ -251,7 +252,7 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
               <Link className="framer-esaf0k framer-1ly170d" data-framer-name="Logo" href="/" aria-label="Chamath Dilshan — home">
                 <div className="framer-1k1scr7-container" data-fx="framer-1k1scr7-container">
                   <div style={{"width":"26px","height":"26px","display":"flex","alignItems":"center","justifyContent":"center","overflow":"hidden","background":"transparent","userSelect":"none","opacity":"0","transition":"opacity 0.2s ease-in-out","pointerEvents":"none"}}>
-                    <img src={logo.src} width={827} height={228} alt={logo.alt} style={{"display":"block","width":"100%","height":"100%","objectFit":"contain","pointerEvents":"none","userSelect":"none","WebkitUserDrag":"none"}} draggable="false" loading="eager" decoding="async" />
+                    <img src={optimizedImage(logo.src, 1000)} width={827} height={228} alt={logo.alt} style={{"display":"block","width":"100%","height":"100%","objectFit":"contain","pointerEvents":"none","userSelect":"none","WebkitUserDrag":"none"}} draggable="false" loading="eager" decoding="async" />
                   </div>
                 </div>
               </Link>
@@ -400,7 +401,7 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
               <Link className="framer-esaf0k framer-1ly170d" data-framer-name="Logo" href="/" aria-label="Chamath Dilshan — home">
                 <div className="framer-1k1scr7-container" data-fx="framer-1k1scr7-container">
                   <div style={{"width":"30px","height":"30px","display":"flex","alignItems":"center","justifyContent":"center","overflow":"hidden","background":"transparent","userSelect":"none","opacity":"0","transition":"opacity 0.2s ease-in-out","pointerEvents":"none"}}>
-                    <img src={logo.src} width={827} height={228} alt={logo.alt} style={{"display":"block","width":"100%","height":"100%","objectFit":"contain","pointerEvents":"none","userSelect":"none","WebkitUserDrag":"none"}} draggable="false" loading="eager" decoding="async" />
+                    <img src={optimizedImage(logo.src, 1000)} width={827} height={228} alt={logo.alt} style={{"display":"block","width":"100%","height":"100%","objectFit":"contain","pointerEvents":"none","userSelect":"none","WebkitUserDrag":"none"}} draggable="false" loading="eager" decoding="async" />
                   </div>
                 </div>
               </Link>
