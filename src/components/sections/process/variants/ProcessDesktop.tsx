@@ -8,7 +8,7 @@
 
 import { Media } from "@/components/media/Media";
 import { Chars } from "@/components/framer/Words";
-import { getHomeData, toImage, toMedia } from "@/content/site";
+import { getHomeData, toImage, toVideoSlot } from "@/content/site";
 
 /**
  * Process section — desktop layout (>= 1200px).
@@ -223,7 +223,7 @@ export async function ProcessDesktop(): Promise<React.JSX.Element> {
           variantId="default"
           videoSourceType="upload"
           videoUrl=""
-          {...toMedia(home.settle.image)}
+          {...toVideoSlot(home.settle.video, home.settle.image)}
         />
       </div>
     </section>

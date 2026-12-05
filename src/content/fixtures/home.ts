@@ -83,12 +83,14 @@ export const home: HomeContent = {
       },
     ],
     panelImage: media.portraitStudio,
+    panelVideo: null,
     panelStatement:
       "After launch I stay close — monitoring, tuning and extending what we shipped as the team grows.",
   },
 
   settle: {
     image: media.deskNight,
+    video: null,
     tag: "Engineering phase",
     title: ["Some builds ship.", "Some don’t."],
     subline: ["Both teach something", "the release notes can’t."],

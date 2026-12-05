@@ -8,7 +8,10 @@ admin publishes).
 Rules that apply everywhere:
 
 - **Images and videos** come from the CMS (Cloudinary). The repository ships
-  no photos: an empty media field shows the block's background colour.
+  no photos: an empty media field shows the block's background colour. The
+  backend's default content points the profile portraits and the home images
+  and videos at starter media in Cloudinary (`chamathdilshan.dev/defaults/`);
+  replacing one in the admin overrides it.
 - **Text that the CMS does not model** (button labels such as "SUBMIT",
   ordinals such as "001", small kickers) stays in the markup.
 - **Lists shorter than the layout** (fewer than six gallery projects, three
@@ -37,8 +40,8 @@ Rules that apply everywhere:
 | Hero | Hero | `slogan[3]`, `phases[4]`, `indexLabel`, `year`, `disciplines[5]` |
 | Intro | Statement | `image`, `lead`, `continuation`, `callout`, `body` (split after its first sentence) |
 | Image gallery | Floating gallery | `projectSlugs` → six projects: card image, title, category, first two technologies |
-| Concept | Principles | `image`, `eyebrow[2]`, `tag`, `title[3]`, `panelTitle[3]`, `cards[2]`, `panelImage` (image or video), `panelStatement` |
-| Process | Settle | `image`, `tag`, `title[2]`, `subline[2]`, `source` ("Label — note"), `modules[4]` |
+| Concept | Principles | `image`, `eyebrow[2]`, `tag`, `title[3]`, `panelTitle[3]`, `cards[2]`, `panelImage`, `panelVideo` (optional; plays over the panel image, which is its still frame), `panelStatement` |
+| Process | Settle | `image`, `video` (optional; plays on desktop with `image` as its still frame), `tag`, `title[2]`, `subline[2]`, `source` ("Label — note"), `modules[4]` |
 | Featured study | Selected work | `title[2]`, `label[2]`, `statement[2]`, `body`, `projectSlugs` → three thumbnails; the first project's cover and gallery fill the two large images |
 | Work types | Archive + Disciplines | `word`, `statement[2]`, `storageLabel`, `storageAside`; `disciplines[5]` (`index`, `title`, `description`) |
 | Artist statement | Unknown | `image`, `secondImage`, `keywords[4]`, `imageStatement[3]`, `titleTop`, `titleBottom`, `intro`, `mono`, `closingStatement[2]`, `closingMono[2]`, `closingImageStatement[2]` |

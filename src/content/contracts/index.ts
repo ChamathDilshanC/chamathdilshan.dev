@@ -329,10 +329,14 @@ export interface HomeContent {
     panelTitle: [string, string, string];
     cards: LabeledText[];
     panelImage: MediaAsset;
+    /** Optional looping video over the panel; `panelImage` is its still frame. */
+    panelVideo?: MediaAsset | null;
     panelStatement: string;
   };
   settle: {
     image: MediaAsset;
+    /** Optional looping video (desktop); `image` is its still frame. */
+    video?: MediaAsset | null;
     tag: string;
     title: [string, string];
     subline: [string, string];
