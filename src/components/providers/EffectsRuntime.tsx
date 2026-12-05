@@ -8,7 +8,7 @@
  *              the next page's.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 
 "use client";
@@ -40,11 +40,20 @@ export function EffectsRuntime({ data }: EffectsRuntimeProps): null {
   useEffect(() => {
     setPageFxData(data);
     let cleanup = initEffects(document, getBreakpoint(), prefersReducedMotion());
+    let frame = 0;
     const stop = onBreakpointChange((bp) => {
       cleanup();
-      cleanup = initEffects(document, bp, prefersReducedMotion());
+      cleanup = () => undefined;
+      // BreakpointSwitch mounts the new breakpoint's layout in the React
+      // commit for this change, which runs in a microtask. Waiting a frame
+      // makes sure those elements exist before their effects are set up.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        cleanup = initEffects(document, bp, prefersReducedMotion());
+      });
     });
     return () => {
+      cancelAnimationFrame(frame);
       stop();
       cleanup();
     };

@@ -1,17 +1,21 @@
 /**
  * @file BreakpointSwitch.tsx
- * @description Server component that renders one layout per breakpoint and
- *              lets CSS decide which is visible. Because the switch happens
- *              in CSS, the correct layout is shown on first paint with no
- *              hydration mismatch or layout shift. Each layout also gets its
- *              breakpoint in context, so media inside it is fetched at a
- *              size that suits it.
+ * @description Renders one layout per breakpoint. The server renders all
+ *              three and CSS shows the right one, so the first paint is
+ *              correct with no hydration mismatch or layout shift. In the
+ *              browser only the active layout stays mounted, which makes
+ *              client-side navigation build a third of the DOM. Each layout
+ *              also gets its breakpoint in context, so media inside it is
+ *              fetched at a size that suits it.
  * @author ChamathDilshanC
  * @created 2026-12-04
  * @lastModified 2026-12-05
  */
 
+"use client";
+
 import type { ReactNode } from "react";
+import { useActiveBreakpoint } from "@/hooks/useActiveBreakpoint";
 import { BreakpointProvider } from "./BreakpointContext";
 
 /** Props for {@link BreakpointSwitch}. */
@@ -35,7 +39,15 @@ const VARIANT_CLASS = {
 } as const;
 
 /**
- * Renders the three breakpoint layouts side by side.
+ * Renders the breakpoint layouts. Client component: the layouts themselves
+ * stay server components, passed in as props.
+ *
+ * Behaviour: while hydrating, all three layouts are rendered exactly as the
+ * server sent them. Right after hydration (and on every client-side mount)
+ * only the active layout is kept, so hidden layouts cost no DOM, observers or
+ * downloads. On a breakpoint change (rotation, resize) the matching layout is
+ * mounted in its place; EffectsRuntime then re-initialises the effects. The
+ * wrappers keep fixed positions, so the visible layout is never remounted.
  *
  * @param {BreakpointSwitchProps} props - One node per breakpoint.
  * @returns {React.JSX.Element} Wrapped layouts.
@@ -43,17 +55,25 @@ const VARIANT_CLASS = {
  * <BreakpointSwitch desktop={<HeroDesktop />} tablet={<HeroTablet />} phone={<HeroPhone />} />
  */
 export function BreakpointSwitch({ desktop, tablet, phone }: BreakpointSwitchProps): React.JSX.Element {
+  const active = useActiveBreakpoint();
+  const shows = (bp: keyof typeof VARIANT_CLASS) => active === null || active === bp;
   return (
     <>
-      <div className={VARIANT_CLASS.desktop} data-breakpoint="desktop">
-        <BreakpointProvider breakpoint="desktop">{desktop}</BreakpointProvider>
-      </div>
-      <div className={VARIANT_CLASS.phone} data-breakpoint="phone">
-        <BreakpointProvider breakpoint="phone">{phone}</BreakpointProvider>
-      </div>
-      <div className={VARIANT_CLASS.tablet} data-breakpoint="tablet">
-        <BreakpointProvider breakpoint="tablet">{tablet}</BreakpointProvider>
-      </div>
+      {shows("desktop") && (
+        <div className={VARIANT_CLASS.desktop} data-breakpoint="desktop">
+          <BreakpointProvider breakpoint="desktop">{desktop}</BreakpointProvider>
+        </div>
+      )}
+      {shows("phone") && (
+        <div className={VARIANT_CLASS.phone} data-breakpoint="phone">
+          <BreakpointProvider breakpoint="phone">{phone}</BreakpointProvider>
+        </div>
+      )}
+      {shows("tablet") && (
+        <div className={VARIANT_CLASS.tablet} data-breakpoint="tablet">
+          <BreakpointProvider breakpoint="tablet">{tablet}</BreakpointProvider>
+        </div>
+      )}
     </>
   );
 }

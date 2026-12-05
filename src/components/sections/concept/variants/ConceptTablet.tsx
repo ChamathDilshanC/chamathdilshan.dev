@@ -152,12 +152,13 @@ export async function ConceptTablet(): Promise<React.JSX.Element> {
               </div>
             </div>
             <div className="framer-1whkoey-container" data-framer-name="Video">
+              {/* Autoplays muted, like desktop. The original template is tap-to-play with controls on this breakpoint; the owner wants motion on mobile too. */}
               <Media
-                autoPlay={false}
+                autoPlay={true}
                 backgroundColor="var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"
                 captionFont={{"fontFamily":"\"Inter\", \"Inter Placeholder\", sans-serif","fontSize":"24px","fontStyle":"normal","fontWeight":700,"letterSpacing":"-0.04em","lineHeight":"1.1em","textAlign":"left"}}
                 captionMaxWidth={250}
-                controls={true}
+                controls={false}
                 disableHover={true}
                 hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
                 imageFilters={{"brightness":100,"grayscale":0}}
