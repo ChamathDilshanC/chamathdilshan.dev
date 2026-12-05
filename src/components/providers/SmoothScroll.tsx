@@ -6,7 +6,7 @@
  *              the scroll position to the top after client-side navigation.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 
 "use client";
@@ -29,7 +29,8 @@ export interface SmoothScrollProps {
  * and destroys it when the viewport shrinks below desktop. When the pathname
  * changes (client-side navigation) the page jumps back to the top, like a
  * fresh page load of the original; URLs with a hash (`/#about-me`) are left
- * to the browser so the anchor target is honoured.
+ * to the router so the anchor target is honoured. On a first visit to such a
+ * URL it scrolls to the anchor in the visible breakpoint layout.
  * State: the active Lenis instance (ref) and the previous pathname (ref).
  * Side effects: adds `lenis` classes to `<html>` and drives `requestAnimationFrame`.
  *
@@ -84,5 +85,25 @@ export function SmoothScroll({ intensity = 12 }: SmoothScrollProps): null {
       lenisRef.current = null;
     };
   }, [intensity]);
+
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    // On a first visit to a URL with a hash (/#about-me), the browser scrolls
+    // to the first element with that id while parsing. Every breakpoint
+    // layout carries the anchor, so on tablet and phone that first match is
+    // the hidden desktop copy and the page stays at the top. One frame after
+    // hydration BreakpointSwitch has kept only the visible layout: scroll to
+    // its anchor unless the browser already landed there.
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (!target || target.getClientRects().length === 0) return;
+      if (Math.abs(target.getBoundingClientRect().top) < 2) return;
+      const lenis = lenisRef.current;
+      if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
+      else target.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return null;
 }

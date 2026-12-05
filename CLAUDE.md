@@ -53,8 +53,11 @@ The app needs `NEXT_PUBLIC_API_URL` (the CMS backend); see `.env.example`.
 - `src/app/(site)/layout.tsx` (through `SiteDocument`) holds the persistent
   chrome (navigation, footer, smooth scroll). Each route renders its page
   body and `<EffectsRuntime data={fx} />`.
-- `src/components/framer/BreakpointSwitch.tsx` renders all three layouts. CSS
-  in `breakpoints.css` shows one of them.
+- `src/components/framer/BreakpointSwitch.tsx` renders all three layouts on
+  the server; CSS in `breakpoints.css` shows one of them. After hydration
+  (and on client-side navigation) only the active layout stays mounted, so
+  anchors such as `#about-me` and DOM queries find the visible copy.
+  `EffectsRuntime` re-initialises the effects after a breakpoint change.
 - `src/lib/fx/`: the client effects runtime, booted by
   `providers/EffectsRuntime.tsx`. `index.ts` wires every module.
 - `src/data/fx/<page>.json` (`layout.json` for nav and footer): effect

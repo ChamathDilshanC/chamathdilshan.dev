@@ -105,7 +105,10 @@ docs/frontend/CMS_MAPPING.md   which CMS field fills which block
 Each section renders its desktop, tablet and phone layouts side by side.
 The `.hidden-*` classes in `breakpoints.css` hide two of them with media
 queries, so the HTML is correct before any JavaScript runs and there is no
-layout shift on hydration.
+layout shift on hydration. Once hydrated, `BreakpointSwitch` keeps only the
+active layout mounted (client-side navigations mount only that one), which
+keeps page switches light and makes in-page anchors resolve to the visible
+copy.
 
 The markup is a faithful port of the original pages. It keeps their class
 names (`framer-xxxxxx`), which the stylesheets target, and their inline

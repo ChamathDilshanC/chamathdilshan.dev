@@ -202,12 +202,37 @@ export function Media({
   useEffect(() => {
     const v = videoRef.current;
     if (!v || !isVideo) return;
-    if (inViewForVideo && autoPlay) v.play().catch(() => undefined);
-    else if (!inViewForVideo) v.pause();
+    let retry: (() => void) | null = null;
+    let active = true;
+    const stopRetrying = () => {
+      if (!retry) return;
+      window.removeEventListener("touchend", retry);
+      window.removeEventListener("click", retry);
+      retry = null;
+    };
+    if (inViewForVideo && autoPlay) {
+      // iOS only plays an inline video without a tap when it is muted and
+      // inline at the moment play() is called, so set both as properties.
+      v.muted = muted;
+      v.defaultMuted = muted;
+      v.playsInline = true;
+      v.play().catch((error: unknown) => {
+        if (!active || !(error instanceof DOMException) || error.name !== "NotAllowedError") return;
+        // Autoplay is blocked (iOS Low Power Mode, "Auto-Play Video
+        // Previews" turned off): start on the visitor's next tap instead.
+        retry = () => {
+          v.play().then(stopRetrying, () => undefined);
+        };
+        window.addEventListener("touchend", retry, { passive: true });
+        window.addEventListener("click", retry);
+      });
+    } else if (!inViewForVideo) v.pause();
     return () => {
+      active = false;
+      stopRetrying();
       if (!v.paused) v.pause();
     };
-  }, [inViewForVideo, autoPlay, isVideo]);
+  }, [inViewForVideo, autoPlay, isVideo, muted]);
 
   const hoverVariants = { default: { scale: 1 }, hover: { scale: reduced ? 1 : effect === "zoom" ? 1.15 : 1.1 } };
   const rootStyle: CSSProperties = {

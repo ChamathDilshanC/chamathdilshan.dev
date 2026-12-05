@@ -200,12 +200,13 @@ export async function ExhibitionTablet(): Promise<React.JSX.Element> {
           </div>
           <div className="framer-1z0tcnz" data-framer-name="Video">
             <div className="framer-1n2evh7-container" data-framer-name="Video">
+              {/* Autoplays muted, like desktop. The original template is tap-to-play with controls on this breakpoint; the owner wants motion on mobile too. */}
               <Media
-                autoPlay={false}
+                autoPlay={true}
                 backgroundColor="var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))"
                 captionFont={{"fontFamily":"\"Inter\", \"Inter Placeholder\", sans-serif","fontSize":"24px","fontStyle":"normal","fontWeight":700,"letterSpacing":"-0.04em","lineHeight":"1.1em","textAlign":"left"}}
                 captionMaxWidth={250}
-                controls={true}
+                controls={false}
                 disableHover={true}
                 hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
                 imageFilters={{"brightness":100,"grayscale":0}}

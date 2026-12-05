@@ -731,7 +731,7 @@ export async function FooterMarkup(): Promise<React.JSX.Element> {
                 </div>
                 <div className="ssr-variant hidden-fqooh hidden-acnwf">
                   <div className="framer-1k7dhrd-container" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="framer-1k7dhrd-container">
-                    <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1mlbc0u framer-1gd0ypu" data-framer-name="Desktop" data-highlight="true" href="/404" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                    <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1mlbc0u framer-1gd0ypu" data-framer-name="Desktop" data-highlight="true" href="/404" prefetch={false} tabIndex={0} data-fx-hover-variant="framer-dKOTV">
                       <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40))"}} />
                       <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","opacity":"0","transform":"none"}}>
                         <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
@@ -753,7 +753,7 @@ export async function FooterMarkup(): Promise<React.JSX.Element> {
                 </div>
                 <div className="ssr-variant hidden-1agdyil">
                   <div className="framer-1k7dhrd-container" style={{"opacity":"1","transform":"none"}} data-fx="framer-1k7dhrd-container">
-                    <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1uhrxjp framer-1gd0ypu" data-framer-name="Phone" data-highlight="true" href="/404" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                    <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1uhrxjp framer-1gd0ypu" data-framer-name="Phone" data-highlight="true" href="/404" prefetch={false} tabIndex={0} data-fx-hover-variant="framer-dKOTV">
                       <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40))"}} />
                       <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","opacity":"0","transform":"none"}}>
                         <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
