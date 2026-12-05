@@ -4,13 +4,13 @@
  *              CMS article body split around its first two images (all breakpoints).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import { Media } from "@/components/media/Media";
 import type { Article } from "@/content/contracts";
 import { NO_IMAGE } from "@/content/site";
-import { ArticleBlocks, articleBlocks, splitArticle } from "../ArticleBlocks";
+import { ArticleBlocks, articleBlocks, splitArticle, splitLead } from "../ArticleBlocks";
 
 /**
  * Thought article template — “Section 3 - Article” section (all breakpoints).
@@ -26,7 +26,8 @@ import { ArticleBlocks, articleBlocks, splitArticle } from "../ArticleBlocks";
  * <Article article={article} />
  */
 export function Article({ article }: { article: Article }): React.JSX.Element {
-  const slots = splitArticle(articleBlocks(article));
+  // The opening paragraphs are shown as the Overview lead (see splitLead).
+  const slots = splitArticle(splitLead(articleBlocks(article)).rest);
   return (
     <div className="framer-1iiiua" data-framer-name="Section 3 - Article">
       <div className="framer-184dnyu" data-framer-name="Article 1">

@@ -6,11 +6,12 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-06
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { splitArticle, splitLead } from "../src/components/pages/thought-detail/template/ArticleBlocks";
 import { openingLength, RichBody } from "../src/components/thoughts/rich-body";
 import type { RichNode } from "../src/content/contracts";
 import { mapArticle } from "../src/content/mappers/from-api";
@@ -81,6 +82,22 @@ describe("classic sections", () => {
     expect(converted?.content?.map((n) => n.type)).toEqual(["heading", "paragraph", "image", "video", "paragraph"]);
     expect(richText(converted)).toContain("First");
     expect(sectionsToDocument([{ title: "", paragraphs: [" "] }])).toBeNull();
+  });
+});
+
+describe("article lead", () => {
+  it("takes the opening paragraphs for the Overview and leaves the rest to the body", () => {
+    const image: RichNode = { type: "image", attrs: { src: "/images/a.png", alt: "A" } };
+    const blocks = sectionsToDocument([
+      { title: "", paragraphs: ["Lead one", "Lead two"] },
+      { title: "One", paragraphs: ["Body"], images: [{ url: "/images/a.png", alt: "A" }] },
+    ])!.content!;
+    const { lead, rest } = splitLead(blocks);
+    expect(lead.map((n) => richText(n))).toEqual(["Lead one", "Lead two"]);
+    expect(rest.map((n) => n.type)).toEqual(["heading", "paragraph", "image"]);
+    expect(splitArticle(rest).images[0]).toEqual({ src: "/images/a.png", alt: "A" });
+    expect(splitLead([heading("Start"), paragraph(run("x"))]).lead).toEqual([]);
+    expect(splitLead([image]).rest).toEqual([image]);
   });
 });
 
