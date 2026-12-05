@@ -7,7 +7,7 @@
  */
 
 import { Media } from "@/components/media/Media";
-import { getHomeData, toImage } from "@/content/site";
+import { getHomeData, toVideoSlot } from "@/content/site";
 
 /**
  * Process section — tablet layout (810px – 1199.98px).
@@ -167,6 +167,9 @@ export async function ProcessTablet(): Promise<React.JSX.Element> {
         </div>
       </div>
       <div className="framer-uxqu4v-container" data-framer-name="BG Image">
+        {/* Desktop plays the settle video in a separate overlay that this
+            breakpoint hides; here the background itself plays it (muted,
+            looped, the still image as its poster), so phones get the motion too. */}
         <Media
           autoPlay={true}
           backgroundColor="var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"
@@ -175,10 +178,8 @@ export async function ProcessTablet(): Promise<React.JSX.Element> {
           controls={false}
           disableHover={true}
           hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-          image={toImage(home.settle.image, "")}
           imageFilters={{"brightness":100,"grayscale":0}}
           loop={true}
-          mediaType="image"
           muted={true}
           objectFit="cover"
           overlay={{"blendMode":"difference","blur":0,"color":"rgba(0, 0, 0, 0)"}}
@@ -194,6 +195,7 @@ export async function ProcessTablet(): Promise<React.JSX.Element> {
           variantId="default"
           videoSourceType="upload"
           videoUrl=""
+          {...toVideoSlot(home.settle.video, home.settle.image)}
         />
       </div>
     </section>
