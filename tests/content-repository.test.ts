@@ -6,16 +6,17 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-03
+ * @lastModified 2026-12-05
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { cleanFeatures, completeSentences, plainText, readingMinutes } from "../content/mappers/from-api";
-import { adjacentBySlug, LocalPortfolioRepository, sortProjects } from "../content/repositories/local-repository";
-import type { Project } from "../content/contracts";
+import { cleanFeatures, completeSentences, plainText, readingMinutes } from "../src/content/mappers/from-api";
+import { adjacentBySlug, LocalPortfolioRepository, sortProjects } from "../src/content/repositories/local-repository";
+import type { Project } from "../src/content/contracts";
 import nextConfig from "../next.config";
-import robots from "../app/robots";
-import sitemap from "../app/sitemap";
+import robots from "../src/app/robots";
+import sitemap from "../src/app/sitemap";
+import { sampleArticle, sampleProject } from "./samples";
 
 describe("API mappers", () => {
   it("keeps only complete sentences from truncated summaries", () => {
@@ -57,7 +58,11 @@ describe("repository ordering helpers", () => {
 });
 
 describe("LocalPortfolioRepository", () => {
-  const repository = new LocalPortfolioRepository();
+  // The bundled fixtures are empty (content lives in the CMS): test with samples.
+  const repository = new LocalPortfolioRepository(
+    [sampleProject("alpha"), sampleProject("beta", true)],
+    [sampleArticle("first", "2026-01-02"), sampleArticle("second", "2026-03-04")],
+  );
 
   it("serves projects and articles with unique slugs", async () => {
     const [projects, articles] = await Promise.all([repository.getProjects(), repository.getArticles()]);
@@ -123,9 +128,10 @@ describe("routing and indexing", () => {
     vi.stubEnv("VERCEL_ENV", "production");
     const urls = (await sitemap()).map((entry) => entry.url);
     const repository = new LocalPortfolioRepository();
-    const projects = await repository.getProjects();
+    const [projects, articles] = await Promise.all([repository.getProjects(), repository.getArticles()]);
     expect(urls).toContain("https://chamathdilshan.com/work");
-    expect(urls).toContain(`https://chamathdilshan.com/work/${projects[0]!.slug}`);
+    for (const project of projects) expect(urls).toContain(`https://chamathdilshan.com/work/${project.slug}`);
+    for (const article of articles) expect(urls).toContain(`https://chamathdilshan.com/thoughts/${article.slug}`);
     expect(urls.some((url) => /ChamathDilshanC|\/api\//.test(url))).toBe(false);
   });
 

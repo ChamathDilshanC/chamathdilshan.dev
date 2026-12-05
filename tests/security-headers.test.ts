@@ -1,3 +1,11 @@
+/**
+ * @file security-headers.test.ts
+ * @description Unit tests for security-headers.
+ * @author ChamathDilshanC
+ * @created 2026-11-19
+ * @lastModified 2026-12-05
+ */
+
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { contentSecurityPolicy, securityHeaders } from "@/lib/security-headers";

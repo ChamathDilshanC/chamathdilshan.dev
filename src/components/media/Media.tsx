@@ -1,0 +1,379 @@
+/**
+ * @file Media.tsx
+ * @description Image / video block with the signature interactions of the
+ *              design: a colour "wipe" reveal when scrolled into view, a
+ *              cursor-driven parallax (or zoom) on hover, a caption bubble
+ *              that trails the cursor, and in-view video autoplay.
+ * @author ChamathDilshanC
+ * @created 2026-12-04
+ * @lastModified 2026-12-05
+ */
+
+"use client";
+
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type Transition } from "motion/react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useInView } from "@/hooks/useInView";
+
+/** Image source descriptor. */
+export interface MediaImage {
+  /** Image URL; empty renders only the block's background colour. */
+  src: string;
+  alt?: string;
+  /** "left" | "center" | "right" or a percentage such as "40%". */
+  positionX?: string;
+  positionY?: string;
+}
+
+/** Reveal ("wipe") configuration. */
+export interface MediaReveal {
+  enable: boolean;
+  trigger: "inView" | "onLoad";
+  start: "top" | "center" | "bottom";
+  direction: "top" | "bottom" | "left" | "right" | "split-v" | "split-v-2";
+  replay: boolean;
+}
+
+/** Typography for caption / subtitle text. */
+export type MediaFont = CSSProperties;
+
+/** Props for {@link Media}. */
+export interface MediaProps {
+  mediaType?: "image" | "video";
+  image?: MediaImage;
+  imageFilters?: { brightness: number; grayscale: number };
+  videoSourceType?: "upload" | "url";
+  videoFile?: string;
+  videoUrl?: string;
+  videoPoster?: MediaImage;
+  startTime?: number;
+  autoPlay?: boolean;
+  loop?: boolean;
+  muted?: boolean;
+  controls?: boolean;
+  playInCanvas?: boolean;
+  objectFit?: "cover" | "contain" | "fill" | "fit-height";
+  radius?: number;
+  backgroundColor?: string;
+  reveal?: MediaReveal;
+  transition?: Transition;
+  disableHover?: boolean;
+  hoverSettings?: { effect: "zoom" | "parallax" | "none"; cursorDelay: boolean };
+  overlay?: { color: string; blur: number; blendMode: CSSProperties["mixBlendMode"] };
+  textColor?: string;
+  caption?: string;
+  captionMaxWidth?: number;
+  captionFont?: MediaFont;
+  subtitle?: string;
+  subtitleMaxWidth?: number;
+  subtitleFont?: MediaFont;
+  variantId?: string;
+}
+
+/** Spring used when the caption trails the cursor. */
+const CURSOR_SPRING = { damping: 30, stiffness: 300, mass: 0.5 };
+/** Spring used for the hover parallax offset. */
+const PARALLAX_SPRING = { damping: 25, stiffness: 150, mass: 0.5 };
+
+/**
+ * Renders an image or video with reveal, hover and caption behaviours.
+ *
+ * Behaviour:
+ * - Reveal: an overlay in `backgroundColor` scales away when the block
+ *   enters the viewport (`start` sets how much must be visible).
+ * - Hover: `zoom` scales the media; `parallax` shifts it ±4% following the
+ *   pointer (smoothed by a spring).
+ * - Caption: when `caption`/`subtitle` exist a bubble follows the pointer.
+ * - Video: plays while ≥10% visible, pauses otherwise. Nothing is
+ *   downloaded until the video is first scrolled into view.
+ *
+ * State: hover flag for the caption and a one-shot "revealed" flag.
+ * Side effects: IntersectionObservers and video play/pause.
+ *
+ * @param {MediaProps} props - Media configuration.
+ * @returns {React.JSX.Element} The media block.
+ * @example
+ * <Media image={{ src: "https://res.cloudinary.com/<cloud>/image/upload/photo.jpg", alt: "" }} reveal={{ enable: true, trigger: "inView", start: "top", direction: "top", replay: false }} />
+ */
+export function Media({
+  mediaType = "image",
+  imageFilters = { brightness: 100, grayscale: 0 },
+  image = { src: "" },
+  videoSourceType = "upload",
+  videoFile,
+  videoUrl,
+  startTime = 0,
+  videoPoster,
+  autoPlay = true,
+  loop = true,
+  muted = true,
+  controls = false,
+  objectFit = "cover",
+  radius = 12,
+  backgroundColor = "#f0f0f0",
+  reveal = { enable: true, trigger: "inView", direction: "top", start: "top", replay: false },
+  transition = { type: "spring", damping: 30, stiffness: 200 },
+  disableHover = false,
+  hoverSettings = { effect: "zoom", cursorDelay: true },
+  overlay = { color: "rgba(0,0,0,0.5)", blur: 0, blendMode: "normal" },
+  textColor = "#ffffff",
+  caption = "",
+  captionMaxWidth = 250,
+  captionFont = { fontSize: 24, fontWeight: 700 },
+  subtitle = "",
+  subtitleMaxWidth = 250,
+  subtitleFont = { fontSize: 16, fontWeight: 400 },
+  variantId = "default",
+}: MediaProps): React.JSX.Element {
+  const reduced = useReducedMotion() ?? false;
+  const isVideo = mediaType === "video";
+  const src = image.src ?? "";
+  const poster = videoPoster?.src;
+  const videoSrc = videoSourceType === "upload" ? videoFile : videoUrl;
+  const { effect, cursorDelay } = hoverSettings;
+  const hoverEnabled = !disableHover && effect !== "none" && !isVideo;
+  const isParallax = effect === "parallax";
+  const parallaxScale = objectFit === "fit-height" ? 1.2 : 1.12;
+  const revealEnabled = reveal.enable && !reduced;
+  const isSplit = revealEnabled && (reveal.direction === "split-v" || reveal.direction === "split-v-2");
+  const isSplit2 = reveal.direction === "split-v-2";
+  const bgSize = objectFit === "fit-height" ? "auto 100%" : objectFit === "fill" ? "100% 100%" : objectFit;
+  // Keywords from the original, or a percentage focal point set in the CMS.
+  const isPos = (v: string | undefined, keys: string[]) => v !== undefined && (keys.includes(v) || /^\d+(\.\d+)?%$/.test(v));
+  const posX = isPos(image.positionX, ["left", "right"]) ? image.positionX : "center";
+  const posY = isPos(image.positionY, ["top", "bottom"]) ? image.positionY : "center";
+  const position = `${posX} ${posY}`;
+  const filter = `brightness(${imageFilters.brightness}%) grayscale(${imageFilters.grayscale}%)`;
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const revealRef = useRef<HTMLDivElement>(null);
+  const inViewForVideo = useInView(rootRef, { amount: 0.1 });
+  const revealInView = useInView(revealRef, {
+    once: !reveal.replay,
+    amount: reveal.start === "top" ? 0.1 : reveal.start === "center" ? 0.5 : 0.8,
+  });
+  // `useInView` latches when `once` is set (no replay) and follows visibility
+  // otherwise, which is exactly the original "revealed" state machine.
+  const revealed = revealInView;
+  const playReveal = revealEnabled && (reveal.trigger === "onLoad" || (reveal.trigger === "inView" && revealed));
+
+  // Pointer tracking (caption + parallax)
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const sx = useSpring(px, PARALLAX_SPRING);
+  const sy = useSpring(py, PARALLAX_SPRING);
+  const tx = useTransform(sx, [-0.5, 0.5], ["4%", "-4%"]);
+  const ty = useTransform(sy, [-0.5, 0.5], ["4%", "-4%"]);
+  const cx = useMotionValue(0);
+  const cy = useMotionValue(0);
+  const cxs = useSpring(cx, CURSOR_SPRING);
+  const cys = useSpring(cy, CURSOR_SPRING);
+  const [hovered, setHovered] = useState(false);
+
+  const onMove = (e: MouseEvent<HTMLDivElement>) => {
+    const r = rootRef.current?.getBoundingClientRect();
+    if (!r) return;
+    cx.set(e.clientX - r.left);
+    cy.set(e.clientY - r.top);
+    if (isParallax && !isVideo && !reduced) {
+      px.set((e.clientX - r.left) / r.width - 0.5);
+      py.set((e.clientY - r.top) / r.height - 0.5);
+    }
+  };
+  const onEnter = () => {
+    if (!disableHover && effect !== "none" && (caption || subtitle)) setHovered(true);
+  };
+  const onLeave = () => {
+    px.set(0);
+    py.set(0);
+    setHovered(false);
+  };
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !isVideo) return;
+    if (inViewForVideo && autoPlay) v.play().catch(() => undefined);
+    else if (!inViewForVideo) v.pause();
+    return () => {
+      if (!v.paused) v.pause();
+    };
+  }, [inViewForVideo, autoPlay, isVideo]);
+
+  const hoverVariants = { default: { scale: 1 }, hover: { scale: reduced ? 1 : effect === "zoom" ? 1.15 : 1.1 } };
+  const rootStyle: CSSProperties = {
+    width: "100%",
+    height: "100%",
+    minWidth: 5,
+    minHeight: 5,
+    backgroundColor,
+    borderRadius: radius,
+    overflow: "hidden",
+    position: "relative",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+  };
+  const fill: CSSProperties = { width: "100%", height: "100%", position: "relative" };
+  const bgImage: CSSProperties = {
+    width: "100%",
+    height: "100%",
+    backgroundImage: `url(${src})`,
+    backgroundSize: bgSize,
+    backgroundPosition: position,
+    backgroundRepeat: "no-repeat",
+    filter,
+    WebkitFilter: filter,
+  };
+  const videoStyle: CSSProperties = {
+    width: objectFit === "fit-height" ? "auto" : "100%",
+    height: "100%",
+    objectFit: objectFit === "fit-height" ? "contain" : objectFit === "fill" ? "fill" : objectFit,
+    objectPosition: position,
+    display: "block",
+    filter,
+    WebkitFilter: filter,
+    backfaceVisibility: "hidden",
+    transform: "translateZ(0)",
+  };
+  const clip: CSSProperties = { width: "100%", height: "100%", borderRadius: radius, overflow: "hidden", position: "relative" };
+  const vertical = reveal.direction === "top" || reveal.direction === "bottom";
+  const coverStyle: CSSProperties = {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    backgroundColor,
+    willChange: "transform",
+    transformOrigin:
+      reveal.direction === "top" ? "top center" : reveal.direction === "bottom" ? "bottom center" : reveal.direction === "left" ? "left center" : "right center",
+  };
+  const coverFrom = vertical ? { scaleY: 1 } : { scaleX: 1 };
+  const coverTo = playReveal ? (vertical ? { scaleY: 0 } : { scaleX: 0 }) : coverFrom;
+  const interactive = hoverEnabled && !reduced;
+  const motionStyle = interactive && isParallax ? { ...fill, x: tx, y: ty, scale: parallaxScale } : fill;
+
+  const splitCovers = (
+    <>
+      <motion.div
+        style={{ position: "absolute", top: 0, left: 0, width: "50%", height: "100%", backgroundColor, willChange: "transform", transformOrigin: isSplit2 ? "top center" : "bottom center" }}
+        initial={{ scaleY: 1 }}
+        animate={playReveal ? { scaleY: 0 } : { scaleY: 1 }}
+        transition={transition}
+        aria-hidden="true"
+      />
+      <motion.div
+        style={{ position: "absolute", top: 0, right: 0, width: "calc(50% + 1px)", height: "100%", backgroundColor, willChange: "transform", transformOrigin: isSplit2 ? "bottom center" : "top center" }}
+        initial={{ scaleY: 1 }}
+        animate={playReveal ? { scaleY: 0 } : { scaleY: 1 }}
+        transition={transition}
+        aria-hidden="true"
+      />
+    </>
+  );
+
+  return (
+    <motion.div ref={rootRef} style={rootStyle} onMouseMove={onMove} onMouseEnter={onEnter} onMouseLeave={onLeave}>
+      {!isVideo && src && (
+        <motion.div key={variantId} ref={revealRef} style={clip} role="presentation">
+          <motion.div
+            style={motionStyle}
+            variants={interactive ? hoverVariants : undefined}
+            whileHover={interactive ? "hover" : undefined}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            role="presentation"
+          >
+            <div style={bgImage} role="img" aria-label={image.alt || undefined} />
+            {revealEnabled && !isSplit && <motion.div style={coverStyle} initial={coverFrom} animate={coverTo} transition={transition} aria-hidden="true" />}
+            {isSplit && splitCovers}
+          </motion.div>
+        </motion.div>
+      )}
+      {isVideo && (
+        <motion.div key={variantId} ref={revealRef} style={clip} role="presentation">
+          <div style={fill} role="presentation">
+            <video
+              ref={videoRef}
+              src={videoSrc}
+              poster={poster}
+              // No `autoPlay` attribute and `preload="none"`: playback (and
+              // therefore the download) starts from the in-view effect above.
+              // Videos inside hidden breakpoint layouts or far below the fold
+              // then cost nothing, keeping the first load light.
+              loop={loop}
+              muted={muted}
+              controls={controls}
+              playsInline
+              preload="none"
+              style={videoStyle}
+              onLoadedMetadata={(e) => {
+                if (startTime > 0) e.currentTarget.currentTime = startTime;
+              }}
+              title={caption || "Video content"}
+            />
+            {revealEnabled && !isSplit && <motion.div style={coverStyle} initial={coverFrom} animate={coverTo} transition={transition} aria-hidden="true" />}
+            {isSplit && splitCovers}
+          </div>
+        </motion.div>
+      )}
+      {!disableHover && effect !== "none" && (caption || subtitle) && (
+        <motion.div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            pointerEvents: "none",
+            zIndex: 10,
+            opacity: hovered ? 1 : 0,
+            willChange: hovered ? "transform, opacity" : "auto",
+            transition: hovered ? "opacity 0.2s ease" : "opacity 0.4s ease",
+            backgroundColor: overlay.color,
+            backdropFilter: overlay.blur > 0 ? `blur(${overlay.blur}px)` : undefined,
+            WebkitBackdropFilter: overlay.blur > 0 ? `blur(${overlay.blur}px)` : undefined,
+            mixBlendMode: overlay.blendMode,
+            padding: "8px 12px",
+            borderRadius: 4,
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+            x: cursorDelay ? cxs : cx,
+            y: cursorDelay ? cys : cy,
+          }}
+          animate={{ scale: hovered ? 1 : 0 }}
+          transition={{ scale: { duration: hovered ? 0.2 : 0.4, ease: "easeOut" } }}
+          aria-hidden="true"
+        >
+          {caption && (
+            <div style={{ maxWidth: `${captionMaxWidth}px`, width: "max-content", color: textColor, ...captionFont, overflow: "hidden", textOverflow: "ellipsis", overflowWrap: "break-word" }}>
+              {caption}
+            </div>
+          )}
+          {subtitle && (
+            <div style={{ maxWidth: `${subtitleMaxWidth}px`, width: "max-content", color: textColor, ...subtitleFont, overflow: "hidden", textOverflow: "ellipsis", overflowWrap: "break-word" }}>
+              {subtitle}
+            </div>
+          )}
+        </motion.div>
+      )}
+      {(caption || subtitle) && (
+        <div
+          style={{
+            position: "absolute",
+            width: 1,
+            height: 1,
+            padding: 0,
+            margin: -1,
+            overflow: "hidden",
+            clip: "rect(0, 0, 0, 0)",
+            whiteSpace: "nowrap",
+            border: 0,
+          }}
+        >
+          {caption && `Caption: ${caption}`}
+          {subtitle && `. ${subtitle}`}
+        </div>
+      )}
+    </motion.div>
+  );
+}

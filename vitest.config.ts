@@ -6,7 +6,7 @@ export default defineConfig({
   // postcss.config.mjs, whose Next-specific plugin string form Vite rejects.
   css: { postcss: {} },
   // Same "@/…" imports as tsconfig.json.
-  resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
     environment: "node",

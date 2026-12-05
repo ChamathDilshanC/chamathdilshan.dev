@@ -1,0 +1,1025 @@
+{
+ "effects": {
+  "framer-10178gn-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-13igkpr-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.2,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-141zyiu-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-16tueag-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.1,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-1a0p3lw-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.1,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-1aid4s1-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.3,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-1b15l63-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.5,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-1e9y5wi-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.3,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-1g0ozqk": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 0
+     },
+     "exit": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "transition": {
+       "bounce": 0.2,
+       "delay": 0,
+       "duration": 0.4,
+       "type": "spring"
+      },
+      "x": 0,
+      "y": 0
+     },
+     "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+     },
+     "animateOnce": false,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-1k1bd9g": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": -131
+     },
+     "transition": {
+      "delay": 0,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.29,
+       1
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-1k1scr7-container": {
+   "default": {
+    "hover": {
+     "opacity": 0.6,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1.1,
+     "skewX": 0,
+     "skewY": 0,
+     "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+     }
+    }
+   }
+  },
+  "framer-1k7dhrd-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.5,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-1rqze5n-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.4,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-1tjztsx-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.1,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-1u610mo-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.4,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-1yabvot-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.4,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-3bwkte-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.6,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-5ba36-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.2,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-6ublu5": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 60
+     },
+     "transition": {
+      "delay": 0.1,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-hzjire": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 210
+     },
+     "transition": {
+      "delay": 0.3,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.29,
+       1
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-iqvq7m-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-jwy20o-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.2,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-kwnj7k-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.3,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-nk2pa4-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.5,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-sk310a-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.7,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
+  "framer-wooal2": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 60
+     },
+     "transition": {
+      "delay": 0,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "framer-z5x5c2-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.6,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  }
+ },
+ "appear": {
+  "1d3mi44": {
+   "default": {
+    "initial": {
+     "opacity": 0.001,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "x": -240,
+     "y": 0
+    },
+    "animate": {
+     "opacity": 1,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "transition": {
+      "delay": 1,
+      "duration": 1,
+      "ease": [
+       0.32,
+       0.43,
+       0.22,
+       1
+      ],
+      "type": "tween"
+     },
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  "1n4rgvz": {
+   "default": {
+    "initial": {
+     "opacity": 0.001,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "x": 330,
+     "y": 0
+    },
+    "animate": {
+     "opacity": 1,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "transition": {
+      "delay": 1,
+      "duration": 1,
+      "ease": [
+       0.32,
+       0.43,
+       0.22,
+       1
+      ],
+      "type": "tween"
+     },
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  "1wmyckn": {
+   "default": {
+    "initial": {
+     "opacity": 1,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "x": 0,
+     "y": -80
+    },
+    "animate": {
+     "opacity": 1,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "transition": {
+      "delay": 0.6,
+      "duration": 1.1,
+      "ease": [
+       0.32,
+       0.43,
+       0.22,
+       1
+      ],
+      "type": "tween"
+     },
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  "acibs0": {
+   "default": {
+    "initial": {
+     "opacity": 0.001,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "x": 0,
+     "y": -100
+    },
+    "animate": {
+     "opacity": 1,
+     "rotate": 0,
+     "rotateX": 0,
+     "rotateY": 0,
+     "scale": 1,
+     "skewX": 0,
+     "skewY": 0,
+     "transition": {
+      "delay": 0.2,
+      "duration": 1.4,
+      "ease": [
+       0.89,
+       0.13,
+       0.05,
+       0.84
+      ],
+      "type": "tween"
+     },
+     "x": 0,
+     "y": 0
+    }
+   }
+  }
+ }
+}

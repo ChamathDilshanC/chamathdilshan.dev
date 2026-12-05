@@ -1,6 +1,14 @@
+/**
+ * @file experience.test.ts
+ * @description Unit tests for experience.
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-05
+ */
+
 import { describe, expect, it } from "vitest";
 
-import { formatDuration, monthLabel, monthsBetween, roleRange, tenure, thisMonth, yearRange } from "../lib/experience";
+import { formatDuration, monthLabel, monthsBetween, roleRange, tenure, thisMonth, yearRange } from "../src/lib/experience";
 
 const role = (start: string, end: string | null) => ({
   title: "Engineer",

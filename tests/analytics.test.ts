@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { linkEvent, mayTrack } from "../lib/analytics";
+import { linkEvent, mayTrack } from "../src/lib/analytics";
 
 describe("analytics privacy", () => {
   it("honours opt-outs, automation and the owner flag", () => {

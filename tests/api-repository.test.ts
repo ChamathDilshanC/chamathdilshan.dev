@@ -9,11 +9,11 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { editorialFallback } from "../content/fixtures/editorial";
-import { fromSections, toSections, type Sections } from "../content/mappers/sections";
-import { ApiPortfolioRepository } from "../content/repositories/api-repository";
-import type { apiGet } from "../lib/api";
-import { safePath } from "../lib/preview";
+import { editorialFallback } from "../src/content/fixtures/editorial";
+import { fromSections, toSections, type Sections } from "../src/content/mappers/sections";
+import { ApiPortfolioRepository } from "../src/content/repositories/api-repository";
+import type { apiGet } from "../src/lib/api";
+import { safePath } from "../src/lib/preview";
 
 const published = (): Sections => structuredClone(toSections(editorialFallback));
 
@@ -94,8 +94,9 @@ describe("ApiPortfolioRepository", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const repository = new ApiPortfolioRepository({ get: fakeApi({}).get, previewToken: visitor });
     expect((await repository.getProfile()).name).toBe(editorialFallback.profile.name);
-    expect((await repository.getProjects()).length).toBeGreaterThan(0);
-    expect((await repository.getArticles()).length).toBeGreaterThan(0);
+    // The bundled fixtures hold no projects or articles: the site shows empty lists.
+    expect(await repository.getProjects()).toEqual([]);
+    expect(await repository.getArticles()).toEqual([]);
     expect(log).toHaveBeenCalled();
   });
 

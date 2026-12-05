@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { changedFields, groupSections, PREVIEW_DEVICES, stable } from "../lib/admin/sections";
+import { changedFields, groupSections, PREVIEW_DEVICES, stable } from "../src/lib/admin/sections";
 
 const section = (key: string, group: string, title = key) => ({ key, group, title, description: "", updatedAt: null, hasDraft: false });
 

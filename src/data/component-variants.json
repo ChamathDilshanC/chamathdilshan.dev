@@ -1,0 +1,411 @@
+{
+  "framer-ZHLJA": {
+    "variants": {
+      "CjOOV2adp": "framer-v-3bafss",
+      "yC6Gze2sz": "framer-v-x44uc1"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-QWBZb": {
+    "variants": {
+      "DKO5lHVbe": "framer-v-yw03vf",
+      "oSistdOr8": "framer-v-1vy2m4l",
+      "pk8yM6QQZ": "framer-v-s6da5e",
+      "QdzZd_Gco": "framer-v-6jtti8",
+      "XGMHhs8Qf": "framer-v-y2d6lm",
+      "Xj6YtCs4i": "framer-v-eiou5m"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.6,
+      "type": "spring"
+    }
+  },
+  "framer-QjXAv": {
+    "variants": {
+      "GL1MIbVpx": "framer-v-12muk18",
+      "mahtZtfMM": "framer-v-lrk0n4"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-Si27M": {
+    "variants": {
+      "gvOLtlXD_": "framer-v-dmhvyv",
+      "TR_pyOhJB": "framer-v-1bh7qw"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.8,
+      "type": "spring"
+    }
+  },
+  "framer-lVMz4": {
+    "variants": {
+      "aPCD0XeXp": "framer-v-jlzz6t",
+      "fBtNAWdLk": "framer-v-1mm9jcq",
+      "H3HtBT5Ld": "framer-v-1psgvim",
+      "jQXqmYpVH": "framer-v-btlqpw",
+      "uxSaBvegm": "framer-v-1bop4k0"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-JPNPb": {
+    "variants": {
+      "cFG7GzAJx": "framer-v-i2sboq",
+      "dRIs1Vf7e": "framer-v-1uxdmql",
+      "fzndskIsN": "framer-v-1ityxbo",
+      "Yk3eO_eey": "framer-v-ypuoqc",
+      "zXWd0P4a0": "framer-v-1u4qwgp"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-SI9Nz": {
+    "variants": {
+      "jCaZ9LOjS": "framer-v-10gtjpf",
+      "WTEdt0CUA": "framer-v-sznv34"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-6Hiio": {
+    "variants": {
+      "kmBoQ1oxv": "framer-v-1b21jq",
+      "YdKjf0fB_": "framer-v-1t1igws"
+    },
+    "transition": {
+      "delay": 1,
+      "duration": 1.2,
+      "ease": [
+        0,
+        0.95,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-WzYnb": {
+    "variants": {
+      "aQ1mSduEc": "framer-v-yisfly",
+      "TFKibhsj4": "framer-v-763lt6"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 0.7,
+      "ease": [
+        0.15,
+        0.75,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-rUASS": {
+    "variants": {
+      "D9niybKKv": "framer-v-jkgpt5",
+      "Y676PO8VP": "framer-v-1djmaao"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 1,
+      "ease": [
+        0,
+        0.74,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-dKOTV": {
+    "variants": {
+      "fMrKSvgfX": "framer-v-1j0wmhs",
+      "FnUPyS5z5": "framer-v-1uhrxjp",
+      "NCNXfgc_j": "framer-v-1wrx456",
+      "NtjCjN_x1": "framer-v-x8ggv7",
+      "RsiM2q5tm": "framer-v-nhbwpa",
+      "xNRtJ_9JC": "framer-v-1mlbc0u"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 0.6,
+      "ease": [
+        0,
+        0.76,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-LvqtL": {
+    "variants": {
+      "JvRnjXvTr": "framer-v-19vyz3p",
+      "mE3Nk5mJx": "framer-v-l0tesr",
+      "peoVy5wa9": "framer-v-1foczkq",
+      "VqTvVyRT3": "framer-v-1vupi3y"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 0.6,
+      "ease": [
+        0,
+        0.85,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-GpaTP": {
+    "variants": {
+      "cjOeJo1ks": "framer-v-fqooh",
+      "JNP0LgoPB": "framer-v-acnwf",
+      "oLdmWPrT5": "framer-v-1agdyil"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 0.6,
+      "ease": [
+        0,
+        0.85,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-IJspn": {
+    "variants": {
+      "HOzdZbz3d": "framer-v-17ocl68",
+      "VnjMQHBL2": "framer-v-n1c9wr"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-DbpBs": {
+    "variants": {
+      "MBtYRc2rt": "framer-v-1g4r7mr",
+      "oUOooZfgg": "framer-v-12zmyrm"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-lopx2": {
+    "variants": {
+      "AsfJ4oCVa": "framer-v-a6xej7",
+      "JQB0fK6X1": "framer-v-6x2tw0"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 1,
+      "ease": [
+        0.15,
+        0.75,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-hCom3": {
+    "variants": {
+      "GQ6h17_u1": "framer-v-p55os3",
+      "pcYW6VwM5": "framer-v-t7fpxu",
+      "s23nVC8jY": "framer-v-1f2ajvb",
+      "YZ1lxBoYS": "framer-v-113ehfv",
+      "ZYXS_w4OM": "framer-v-1ttjjiy"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-EMArK": {
+    "variants": {
+      "pHsDPJSQP": "framer-v-1b9ehh4",
+      "ZdZeDVDJZ": "framer-v-fctnvn",
+      "ZHXG9lSGN": "framer-v-1xsfaud"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-cZWXG": {
+    "variants": {
+      "cWK1Fb2cU": "framer-v-jpc8xd"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-APKZw": {
+    "variants": {
+      "CLktqKPd0": "framer-v-1rfwmai",
+      "e9QaVxdbC": "framer-v-z60blq",
+      "MqVmyARDn": "framer-v-to2klo"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-iLlmb": {
+    "variants": {
+      "pIEU5WhaR": "framer-v-1gh65sb"
+    },
+    "transition": null
+  },
+  "framer-4SGL6": {
+    "variants": {
+      "OsaGFipuP": "framer-v-1804j3v",
+      "RplllZ3wl": "framer-v-147ebue",
+      "X2xctxuYs": "framer-v-1qb745e"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 0.8,
+      "ease": [
+        0,
+        0.76,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-2unnL": {
+    "variants": {
+      "bvm7SGiKe": "framer-v-7spl7l",
+      "enlYrruhf": "framer-v-xq6k6",
+      "KxqjjOz2K": "framer-v-17r62gn",
+      "NYaPTIwxO": "framer-v-1frbu88",
+      "PNgOLTy7a": "framer-v-1lbjbnh",
+      "tt0EZdi3p": "framer-v-ywnbn9"
+    },
+    "transition": {
+      "delay": 0,
+      "duration": 0.2,
+      "ease": [
+        0.44,
+        0,
+        0.56,
+        1
+      ],
+      "type": "tween"
+    }
+  },
+  "framer-5XE3w": {
+    "variants": {
+      "hsUfvEhcC": "framer-v-2m0q8e",
+      "iWBb68JI9": "framer-v-1hkvtrx",
+      "nqpOHmjp7": "framer-v-clalpn",
+      "unboxx99F": "framer-v-1dunb3h",
+      "WahxRnCTQ": "framer-v-1iah68q",
+      "ZYN9ZXI2E": "framer-v-v9961d"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-SswRe": {
+    "variants": {
+      "FHzZNvocS": "framer-v-srp7zy",
+      "uWTealvw2": "framer-v-86vrul",
+      "zIh9wdzRT": "framer-v-7yw1h3"
+    },
+    "transition": {
+      "bounce": 0,
+      "delay": 0,
+      "duration": 0.6,
+      "type": "spring"
+    }
+  },
+  "framer-xiC12": {
+    "variants": {
+      "Jp6wN38bA": "framer-v-1wm7xwd",
+      "NbcCBiNbB": "framer-v-xkywix",
+      "TihOiXFav": "framer-v-7ktlzg"
+    },
+    "transition": {
+      "bounce": 0,
+      "delay": 0,
+      "duration": 0.6,
+      "type": "spring"
+    }
+  },
+  "framer-ZmKDJ": {
+    "variants": {
+      "jFVfDNI0z": "framer-v-xv0sum",
+      "JsWzSFfNU": "framer-v-19o2g7z",
+      "PeStfSmrB": "framer-v-16j8s0n"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  },
+  "framer-Nq9qI": {
+    "variants": {
+      "SXp5jB3ug": "framer-v-neoxop",
+      "v4614OSpn": "framer-v-1dawarm",
+      "XXyD84tKZ": "framer-v-4o36um"
+    },
+    "transition": {
+      "bounce": 0.2,
+      "delay": 0,
+      "duration": 0.4,
+      "type": "spring"
+    }
+  }
+}

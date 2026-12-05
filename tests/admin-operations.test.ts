@@ -8,10 +8,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { toSections } from "../content/mappers/sections";
-import { editorialFallback } from "../content/fixtures/editorial";
-import { change, duration, rangeDates } from "../lib/admin/operations";
-import { previewPath, PUBLIC_PAGES } from "../lib/admin/pages";
+import { toSections } from "../src/content/mappers/sections";
+import { editorialFallback } from "../src/content/fixtures/editorial";
+import { change, duration, rangeDates } from "../src/lib/admin/operations";
+import { previewPath, PUBLIC_PAGES } from "../src/lib/admin/pages";
 
 describe("analytics ranges", () => {
   const now = new Date("2026-12-04T20:00:00Z"); // already the 5th in Sri Lanka

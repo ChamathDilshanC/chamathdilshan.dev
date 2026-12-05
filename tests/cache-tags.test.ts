@@ -1,6 +1,14 @@
+/**
+ * @file cache-tags.test.ts
+ * @description Unit tests for cache-tags.
+ * @author ChamathDilshanC
+ * @created 2026-09-07
+ * @lastModified 2026-12-05
+ */
+
 import { describe, expect, it } from "vitest";
 
-import { TAG, TTL, paper, post, project } from "../lib/cache-tags";
+import { TAG, TTL, paper, post, project } from "../src/lib/cache-tags";
 
 /**
  * These tags are a contract with the backend: it invalidates by the exact same

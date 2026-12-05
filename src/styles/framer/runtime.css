@@ -1,0 +1,110 @@
+/**
+ * @file runtime.css
+ * @description Styles for markup that the effects runtime injects on the
+ *              client (content that exists only in a component's
+ *              client-side variant, so it is not part of the server markup
+ *              and its stylesheet was never emitted). Hand-written: not
+ *              produced by the converter.
+ * @author ChamathDilshanC
+ * @created 2026-12-04
+ * @lastModified 2026-12-05
+ */
+
+/* "Arrow Right" icon shown by the Work Types arrow (variant "To"). */
+.framer-S1bqu {
+  -webkit-mask: var(--framer-icon-mask);
+  mask: var(--framer-icon-mask);
+  aspect-ratio: 1;
+  display: block;
+  width: 16px;
+}
+
+/*
+ * GitHub icon for the social icon rows (About, Contact). Built like the
+ * template's other social icons (.framer-3BIb2 and friends): an alpha mask
+ * on a 16x16 box, coloured by the slot's --3gcdfe variable, so it inherits
+ * the same hover colour changes. The glyph is GitHub's Octicon "mark-github",
+ * scaled to 15px to sit at the same visual size as the Vimeo glyph.
+ */
+.social-icon-github {
+  --social-icon-github: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='black' transform='translate(0.5 0.5) scale(0.9375)' d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/></svg>");
+  -webkit-mask: var(--social-icon-github) alpha no-repeat center / auto;
+  mask: var(--social-icon-github) alpha no-repeat center / auto;
+  aspect-ratio: 1;
+  background-color: var(--3gcdfe);
+  width: 16px;
+}
+
+/* --------------------------------------------------------------------------
+ * Article body (thought template). Headings and paragraphs reuse the
+ * template's text presets; these rules style the block types the original
+ * article never had (lists, code, tables, figures, embeds), in its ink and
+ * spacing (20px rhythm, 4px radius, graphite #4a4a4a rules).
+ * ------------------------------------------------------------------------ */
+.article-list,
+.article-code,
+.article-rule,
+.article-table,
+.article-figure,
+.article-embed {
+  margin: 0 0 20px;
+}
+.article-list {
+  padding-left: 1.25em;
+  color: var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9));
+}
+.article-list > li + li {
+  margin-top: 8px;
+}
+.article-code {
+  overflow-x: auto;
+  padding: 16px 20px;
+  border-radius: 4px;
+  background: var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9));
+  color: var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255));
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.article-code:focus-visible,
+.article-table:focus-visible {
+  outline: 2px solid var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40));
+  outline-offset: 2px;
+}
+.article-rule {
+  border: 0;
+  border-top: 1px solid var(--token-d75a04c6-16ee-4d83-b412-3f5471de2e18, rgb(74, 74, 74));
+}
+.article-table {
+  overflow-x: auto;
+}
+.article-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 500 16px/1.4 "Inter", "Inter Placeholder", sans-serif;
+  color: var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9));
+}
+.article-table th,
+.article-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--token-d75a04c6-16ee-4d83-b412-3f5471de2e18, rgb(74, 74, 74));
+  text-align: left;
+  vertical-align: top;
+}
+.article-table th {
+  font-weight: 700;
+}
+.article-figure img,
+.article-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+.article-figure figcaption {
+  margin-top: 8px;
+}
+.article-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}

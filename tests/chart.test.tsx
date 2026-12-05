@@ -10,7 +10,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Chart } from "../components/admin/charts/line-chart";
+import { Chart } from "../src/components/admin/charts/line-chart";
 
 const render = (compare?: number[]) =>
   renderToStaticMarkup(

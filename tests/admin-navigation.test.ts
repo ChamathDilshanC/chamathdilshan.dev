@@ -1,10 +1,18 @@
+/**
+ * @file admin-navigation.test.ts
+ * @description Unit tests for admin-navigation.
+ * @author ChamathDilshanC
+ * @created 2026-11-12
+ * @lastModified 2026-12-05
+ */
+
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ADMIN, ADMIN_NAV } from "@/components/admin/shell";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 describe("GitHub AI Project Studio navigation", () => {
