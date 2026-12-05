@@ -64,6 +64,7 @@ export const home: HomeContent = {
       "framelo",
       "spendsight-mobile-application",
     ],
+    placeholders: [],
   },
 
   principles: {
@@ -121,6 +122,7 @@ export const home: HomeContent = {
     statement: ["Interfaces become tools.", "Services become products."],
     body: "Typed contracts set the pace. Tests hold the line. Each project started as a question and shipped as something people can use.",
     projectSlugs: ["main-docmind-ai", "vibenet-main", "nexuscart-microservices-monorepo"],
+    placeholders: [],
   },
 
   archive: {
@@ -216,6 +218,7 @@ export const home: HomeContent = {
     label: ["Case study", "AI / RAG"],
     heading: ["Document", "intelligence"],
     code: "RAG",
+    placeholders: [],
   },
 
   // Quotes are added by the owner in the CMS; none are invented here.

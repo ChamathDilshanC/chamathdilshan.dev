@@ -180,6 +180,34 @@ export function toVideoSlot(video: MediaAsset | null | undefined, still: MediaAs
 }
 
 /**
+ * A project-driven image, or the block's placeholder when no project fills
+ * the spot (or the project has no image for it).
+ *
+ * @param image - The image from the project (may be empty).
+ * @param placeholder - The block's placeholder for this spot, if any.
+ * @returns The image to show.
+ * @example
+ * orPlaceholder(projectImage(gallery[2]), home.gallery.placeholders?.[2]);
+ */
+export function orPlaceholder(image: MediaImage, placeholder: MediaAsset | null | undefined): MediaImage {
+  return image.src ? image : toImage(placeholder);
+}
+
+/**
+ * A project-driven media slot, or the placeholder's when the project gives
+ * it nothing to show.
+ *
+ * @param slot - The slot from the project (see `toMedia`).
+ * @param placeholder - The block's placeholder for this spot, if any.
+ * @returns The slot to render.
+ * @example
+ * <Media {...orPlaceholderMedia(toMedia(spotlight?.cover), home.spotlight.placeholders?.[1])} />
+ */
+export function orPlaceholderMedia(slot: MediaSlot, placeholder: MediaAsset | null | undefined): MediaSlot {
+  return slot.image.src || slot.videoFile ? slot : toMedia(placeholder);
+}
+
+/**
  * A short stack label for small captions: a project's first two technologies.
  *
  * @param project - A project, or nothing.

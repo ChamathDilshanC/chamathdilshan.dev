@@ -8,7 +8,7 @@
 
 import { Media } from "@/components/media/Media";
 import { Chars } from "@/components/framer/Words";
-import { galleryImage, getHomeData, projectImage, sentences, toImage } from "@/content/site";
+import { galleryImage, getHomeData, orPlaceholder, projectImage, sentences, toImage } from "@/content/site";
 
 /**
  * Featured Study section — tablet layout (810px – 1199.98px).
@@ -22,6 +22,7 @@ import { galleryImage, getHomeData, projectImage, sentences, toImage } from "@/c
  */
 export async function FeaturedStudyTablet(): Promise<React.JSX.Element> {
   const { home, selected } = await getHomeData();
+  const placeholders = home.selectedWork.placeholders ?? [];
   const body = sentences(home.selectedWork.body).map((s) => s.toUpperCase());
   return (
     <section className="framer-osy6z0" data-framer-name="Featured Study">
@@ -80,7 +81,7 @@ export async function FeaturedStudyTablet(): Promise<React.JSX.Element> {
             <div className="framer-iLlmb framer-T1Fbv framer-1gh65sb framer-v-1gh65sb" data-framer-name="Variant 1" style={{"willChange":"transform","opacity":"0","transform":"translateY(110px)"}} data-fx="framer-1gh65sb">
               <div className="framer-yl3kqx" data-framer-name="Image" id="zFJEJGUiR-yl3kqx" style={{"filter":"grayscale(1)","WebkitFilter":"grayscale(1)"}}>
                 <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                  <img loading="lazy" decoding="async" width="1200" height="1600" src={(projectImage(selected[0])).src || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                  <img loading="lazy" decoding="async" width="1200" height="1600" src={orPlaceholder(projectImage(selected[0]), placeholders[0]).src || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                 </div>
               </div>
               <div className="framer-c2o2az" data-framer-name="Caption" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","--framer-paragraph-spacing":"0px","transform":"none"}}>
@@ -94,7 +95,7 @@ export async function FeaturedStudyTablet(): Promise<React.JSX.Element> {
             <div className="framer-iLlmb framer-T1Fbv framer-1gh65sb framer-v-1gh65sb" data-framer-name="Variant 1" style={{"willChange":"transform","opacity":"0","transform":"translateY(110px)"}} data-fx="framer-1gh65sb">
               <div className="framer-yl3kqx" data-framer-name="Image" id="wcdj68aot-yl3kqx" style={{"filter":"grayscale(1)","WebkitFilter":"grayscale(1)"}}>
                 <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                  <img loading="lazy" decoding="async" width="1600" height="2400" src={(projectImage(selected[1])).src || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                  <img loading="lazy" decoding="async" width="1600" height="2400" src={orPlaceholder(projectImage(selected[1]), placeholders[1]).src || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                 </div>
               </div>
               <div className="framer-c2o2az" data-framer-name="Caption" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","--framer-paragraph-spacing":"0px","transform":"none"}}>
@@ -108,7 +109,7 @@ export async function FeaturedStudyTablet(): Promise<React.JSX.Element> {
             <div className="framer-iLlmb framer-T1Fbv framer-1gh65sb framer-v-1gh65sb" data-framer-name="Variant 1" style={{"willChange":"transform","opacity":"0","transform":"translateY(110px)"}} data-fx="framer-1gh65sb">
               <div className="framer-yl3kqx" data-framer-name="Image" id="kD5F4sXUm-yl3kqx" style={{"filter":"grayscale(1)","WebkitFilter":"grayscale(1)"}}>
                 <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                  <img loading="lazy" decoding="async" width="2400" height="2400" src={(projectImage(selected[2])).src || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                  <img loading="lazy" decoding="async" width="2400" height="2400" src={orPlaceholder(projectImage(selected[2]), placeholders[2]).src || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                 </div>
               </div>
               <div className="framer-c2o2az" data-framer-name="Caption" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","--framer-paragraph-spacing":"0px","transform":"none"}}>
@@ -131,7 +132,7 @@ export async function FeaturedStudyTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={toImage(selected[0]?.cover, selected[0]?.title)}
+              image={orPlaceholder(toImage(selected[0]?.cover, selected[0]?.title), placeholders[3])}
               imageFilters={{"brightness":100,"grayscale":0}}
               loop={true}
               mediaType="image"
@@ -163,7 +164,7 @@ export async function FeaturedStudyTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={galleryImage(selected[0], 0)}
+              image={orPlaceholder(galleryImage(selected[0], 0), placeholders[4])}
               imageFilters={{"brightness":100,"grayscale":0}}
               loop={true}
               mediaType="image"

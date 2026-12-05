@@ -82,6 +82,19 @@ describe("section mapping", () => {
     // And it goes back to the CMS unchanged.
     expect((toSections(fromSections(sections, editorialFallback))["v2.home.settle"] as { video: unknown }).video).toEqual(video);
   });
+
+  it("reads placeholder media lists, dropping empty items and missing lists", () => {
+    const sections = published();
+    const image = { kind: "image", url: "https://res.cloudinary.com/demo/image/upload/a.jpg", alt: "A", poster: null };
+    sections["v2.home.gallery"] = { ...(sections["v2.home.gallery"] as object), placeholders: [image, { ...image, url: "" }] };
+    const { placeholders: _dropped, ...older } = sections["v2.home.spotlight"] as Record<string, unknown>;
+    void _dropped;
+    sections["v2.home.spotlight"] = older;
+    const { home } = fromSections(sections, editorialFallback);
+    expect(home.gallery.placeholders).toEqual([{ kind: "image", src: image.url, alt: "A", poster: null }]);
+    expect(home.spotlight.placeholders).toEqual([]);
+    expect((toSections(fromSections(sections, editorialFallback))["v2.home.gallery"] as { placeholders: unknown }).placeholders).toEqual([image]);
+  });
 });
 
 describe("ApiPortfolioRepository", () => {

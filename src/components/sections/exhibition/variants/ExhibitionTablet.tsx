@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import { Media } from "@/components/media/Media";
-import { getHomeData, projectStatus, projectYears, toImage, toMedia } from "@/content/site";
+import { getHomeData, orPlaceholder, orPlaceholderMedia, projectStatus, projectYears, toImage, toMedia } from "@/content/site";
 
 /**
  * Exhibition section — tablet layout (810px – 1199.98px).
@@ -22,6 +22,7 @@ import { getHomeData, projectStatus, projectYears, toImage, toMedia } from "@/co
  */
 export async function ExhibitionTablet(): Promise<React.JSX.Element> {
   const { profile, home, spotlight } = await getHomeData();
+  const placeholders = home.spotlight.placeholders ?? [];
   const years = projectYears(spotlight);
   return (
     <section className="framer-1v9h8mu" data-framer-name="Exhibition">
@@ -37,7 +38,7 @@ export async function ExhibitionTablet(): Promise<React.JSX.Element> {
               controls={false}
               disableHover={true}
               hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
-              image={toImage(spotlight?.cover, spotlight?.title)}
+              image={orPlaceholder(toImage(spotlight?.cover, spotlight?.title), placeholders[0])}
               imageFilters={{"brightness":100,"grayscale":50}}
               loop={true}
               mediaType="image"
@@ -224,7 +225,7 @@ export async function ExhibitionTablet(): Promise<React.JSX.Element> {
                 variantId="default"
                 videoSourceType="upload"
                 videoUrl=""
-                {...toMedia(spotlight?.gallery[0] ?? spotlight?.cover)}
+                {...orPlaceholderMedia(toMedia(spotlight?.gallery[0] ?? spotlight?.cover), placeholders[1])}
               />
             </div>
           </div>
