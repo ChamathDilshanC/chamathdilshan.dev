@@ -3,7 +3,7 @@
  * @description Thoughts (blog) index — “Thoughts (CMS)” section (all breakpoints).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import Link from "next/link";
@@ -48,6 +48,9 @@ export function ThoughtsList({ articles }: { articles: Article[] }): React.JSX.E
  * @returns The row markup.
  */
 function ThoughtCard({ a }: { a: Article }): React.JSX.Element {
+  // The byline photo comes from Profile & branding → avatar portrait. Without
+  // one the photo frame is left out, so no broken image or alt text shows.
+  const avatar = optimizedImage(toImage(a.author.avatar, a.author.name).src, 640) || undefined;
   return (
     <>
         <div className="ssr-variant hidden-kwz4zx hidden-gg0fzl">
@@ -86,11 +89,13 @@ function ThoughtCard({ a }: { a: Article }): React.JSX.Element {
                     </div>
                   </div>
                   <div className="framer-1e19ofq" data-framer-name="Bottom">
-                    <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
-                      <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                        <img loading="lazy" decoding="async" width="635" height="800" src={optimizedImage(toImage(a.author.avatar, a.author.name).src, 640) || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                    {avatar ? (
+                      <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
+                        <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
+                          <img loading="lazy" decoding="async" width="635" height="800" src={avatar} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                        </div>
                       </div>
-                    </div>
+                    ) : null}
                     <div className="framer-iz8yqq" data-framer-name="Author" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="framer-iz8yqq">
                       <div className="framer-vm23aj" data-framer-name="Written by" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","--framer-paragraph-spacing":"0px","transform":"none"}}>
                         <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9)))"}}>
@@ -181,11 +186,13 @@ function ThoughtCard({ a }: { a: Article }): React.JSX.Element {
                     </div>
                   </div>
                   <div className="framer-1e19ofq" data-framer-name="Bottom">
-                    <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
-                      <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                        <img loading="lazy" decoding="async" width="635" height="800" src={optimizedImage(toImage(a.author.avatar, a.author.name).src, 640) || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                    {avatar ? (
+                      <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
+                        <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
+                          <img loading="lazy" decoding="async" width="635" height="800" src={avatar} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                        </div>
                       </div>
-                    </div>
+                    ) : null}
                     <div className="framer-iz8yqq" data-framer-name="Author" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="framer-iz8yqq">
                       <div className="framer-vm23aj" data-framer-name="Written by" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","--framer-paragraph-spacing":"0px","transform":"none"}}>
                         <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9)))"}}>
@@ -276,11 +283,13 @@ function ThoughtCard({ a }: { a: Article }): React.JSX.Element {
                     </div>
                   </div>
                   <div className="framer-1e19ofq" data-framer-name="Bottom">
-                    <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
-                      <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                        <img loading="lazy" decoding="async" width="635" height="800" src={optimizedImage(toImage(a.author.avatar, a.author.name).src, 640) || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                    {avatar ? (
+                      <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
+                        <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
+                          <img loading="lazy" decoding="async" width="635" height="800" src={avatar} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                        </div>
                       </div>
-                    </div>
+                    ) : null}
                     <div className="framer-iz8yqq" data-framer-name="Author" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="framer-iz8yqq">
                       <div className="framer-vm23aj" data-framer-name="Written by" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","--framer-paragraph-spacing":"0px","transform":"none"}}>
                         <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9)))"}}>

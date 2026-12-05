@@ -4,7 +4,7 @@
  *              (rendered inside the shared site layout).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import { Header } from "./sections/Header";
@@ -13,9 +13,11 @@ import { Article } from "./sections/Article";
 import { Summary } from "./sections/Summary";
 import { MoreThoughts } from "./sections/MoreThoughts";
 import type { ThoughtProps } from "./data";
+import { THOUGHTS_TYPE_CLASS } from "@/lib/fonts";
 
-/** Class list of the page root; scopes the page's styles and typography presets. */
-const PAGE_CLASS = "framer-xIPrT framer-HOb5R framer-XYXoI framer-e68eR framer-18X1S framer-G6qzp framer-hxJ1T framer-gQ3c2 framer-2kKui framer-oBUW1 framer-SjGrE framer-1guz46k";
+/** Class list of the page root; scopes the page's styles and typography presets,
+ *  including the Thoughts fonts (Stack Sans titles, Inter text). */
+const PAGE_CLASS = `framer-xIPrT framer-HOb5R framer-XYXoI framer-e68eR framer-18X1S framer-G6qzp framer-hxJ1T framer-gQ3c2 framer-2kKui framer-oBUW1 framer-SjGrE framer-1guz46k ${THOUGHTS_TYPE_CLASS}`;
 
 /**
  * Thought (article) template page.
