@@ -3,13 +3,16 @@
  * @description Server component that renders one layout per breakpoint and
  *              lets CSS decide which is visible. Because the switch happens
  *              in CSS, the correct layout is shown on first paint with no
- *              hydration mismatch or layout shift.
+ *              hydration mismatch or layout shift. Each layout also gets its
+ *              breakpoint in context, so media inside it is fetched at a
+ *              size that suits it.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 
 import type { ReactNode } from "react";
+import { BreakpointProvider } from "./BreakpointContext";
 
 /** Props for {@link BreakpointSwitch}. */
 export interface BreakpointSwitchProps {
@@ -43,13 +46,13 @@ export function BreakpointSwitch({ desktop, tablet, phone }: BreakpointSwitchPro
   return (
     <>
       <div className={VARIANT_CLASS.desktop} data-breakpoint="desktop">
-        {desktop}
+        <BreakpointProvider breakpoint="desktop">{desktop}</BreakpointProvider>
       </div>
       <div className={VARIANT_CLASS.phone} data-breakpoint="phone">
-        {phone}
+        <BreakpointProvider breakpoint="phone">{phone}</BreakpointProvider>
       </div>
       <div className={VARIANT_CLASS.tablet} data-breakpoint="tablet">
-        {tablet}
+        <BreakpointProvider breakpoint="tablet">{tablet}</BreakpointProvider>
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 /**
  * @file next.config.ts
- * @description Next.js configuration: security headers, Cloudinary image
+ * @description Next.js configuration: security headers (incl. the public CSP), Cloudinary image
  *              delivery, long-lived caching of the self-hosted fonts, and the
  *              permanent redirects that keep the old /projects and /blog URLs
  *              working.
@@ -11,7 +11,7 @@
 
 import path from "node:path";
 import type { NextConfig } from "next";
-import { securityHeaders } from "./src/lib/security-headers";
+import { publicContentSecurityPolicy, securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Public pages are prerendered, so their policy is static. The admin gets
+      // a strict per-request nonce policy from src/proxy.ts instead.
+      {
+        source: "/:path((?!ChamathDilshanC(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy", value: publicContentSecurityPolicy() }],
+      },
       // The admin surface must never be stored by a shared cache.
       { source: "/ChamathDilshanC/:path*", headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }] },
       // Font files are named after a content hash, so they can be cached "forever".

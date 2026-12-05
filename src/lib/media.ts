@@ -26,6 +26,43 @@ function transform(src: string, kind: "image" | "video", params: string): string
   return `${head}${params}/${src.slice(at + marker.length)}`;
 }
 
+/**
+ * Longest edge requested per breakpoint layout: covers a full-bleed image on
+ * a 2x screen at each range's typical width (1200–1440 px desktop, 810–1199 px
+ * tablet, 390 px at 3x phone) without fetching multi-megapixel originals.
+ */
+export const MEDIA_WIDTH = { desktop: 2400, tablet: 2048, phone: 1200 } as const;
+
+/** One of the three layouts BreakpointSwitch renders. */
+export type Breakpoint = keyof typeof MEDIA_WIDTH;
+
+/** A transformation segment such as `f_auto,q_auto,w_800` (not a version or folder). */
+const TRANSFORMATION = /^[a-z]{1,3}_[^,/]+(,[a-z]{1,3}_[^,/]+)*$/;
+
+/** True when the image URL already carries a transformation right after `/upload/`. */
+function isTransformed(src: string): boolean {
+  const marker = "/image/upload/";
+  const rest = src.slice(src.indexOf(marker) + marker.length);
+  return TRANSFORMATION.test(rest.split("/")[0] ?? "");
+}
+
+/**
+ * A Cloudinary image at most `width` pixels wide, in the best format the
+ * browser accepts (AVIF/WebP) at automatic quality. Other URLs, SVGs (which
+ * must stay vectors) and already-transformed URLs are returned unchanged.
+ *
+ * @param src - Image URL.
+ * @param width - Largest width to deliver; smaller originals are not upscaled.
+ * @returns The optimized URL.
+ * @example optimizedImage("https://res.cloudinary.com/c/image/upload/a.jpg", 1200)
+ * // "https://res.cloudinary.com/c/image/upload/f_auto,q_auto,c_limit,w_1200/a.jpg"
+ */
+export function optimizedImage(src: string, width: number): string {
+  if (!isCloudinary(src) || !src.includes("/image/upload/") || /\.svg(\?|$)/i.test(src)) return src;
+  if (isTransformed(src)) return src;
+  return transform(src, "image", `f_auto,q_auto,c_limit,w_${width}`);
+}
+
 /** next/image loader for Cloudinary image URLs. */
 export function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
   if (!src.includes("/image/upload/")) return src;

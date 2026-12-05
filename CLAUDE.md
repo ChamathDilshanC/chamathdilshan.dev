@@ -71,7 +71,9 @@ The app needs `NEXT_PUBLIC_API_URL` (the CMS backend); see `.env.example`.
 - Contact form: `src/lib/fx/effects/contact-form.ts` posts from the browser
   to the backend's `POST /api/contact`, which validates, rate-limits and
   emails it.
-- `src/proxy.ts`: the nonce-based Content Security Policy. Don't weaken it.
+- `src/proxy.ts`: the admin's per-request nonce Content Security Policy
+  (matched to `/ChamathDilshanC` only). Public pages get the static policy
+  from `publicContentSecurityPolicy` via `next.config.ts`. Don't weaken either.
 
 ## Rules for changes
 
@@ -96,11 +98,15 @@ The app needs `NEXT_PUBLIC_API_URL` (the CMS backend); see `.env.example`.
 - **No template media.** The repository is public: never commit the original
   template's photos, videos, icons or copy. Owner assets live in
   `public/images/brand`; fonts in `public/fonts`.
-- **Public pages render per request.** `SiteDocument` calls `connection()` so
-  Next puts the CSP nonce on every script. Don't add `generateStaticParams`
-  or other prerendering to public routes; CMS reads are cached instead.
+- **Public pages are static.** They are prerendered (`○`/`●` in the build
+  output), served from the CDN and revalidated when the admin publishes.
+  Never read the request (`headers()`, `connection()`, cookies outside draft
+  mode) in public pages, their layout or the chrome: one call makes every
+  page dynamic and slow again.
 - **Keep it fast.** Don't add `autoPlay`/eager preloading to videos, and use
-  `loading="lazy"` on images below the fold.
+  `loading="lazy"` on images below the fold. Cloudinary images go through
+  `optimizedImage` (`src/lib/media.ts`); client components take the width
+  from `useMediaWidth()` (set per layout by BreakpointSwitch).
 
 ## Documentation standard (required)
 

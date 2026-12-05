@@ -13,7 +13,9 @@
 
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type Transition } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useMediaWidth } from "@/components/framer/BreakpointContext";
 import { useInView } from "@/hooks/useInView";
+import { MEDIA_WIDTH, optimizedImage } from "@/lib/media";
 
 /** Image source descriptor. */
 export interface MediaImage {
@@ -127,8 +129,15 @@ export function Media({
 }: MediaProps): React.JSX.Element {
   const reduced = useReducedMotion() ?? false;
   const isVideo = mediaType === "video";
-  const src = image.src ?? "";
-  const poster = videoPoster?.src;
+  // Cloudinary images are fetched at the size this breakpoint layout needs, in
+  // the browser's best format, instead of the full-size original. Background
+  // images in hidden layouts are never fetched, so they can vary by layout;
+  // posters are fetched even when hidden, so they keep one URL (one download)
+  // across the three layouts. Videos play the uploaded file: re-encoding the
+  // already-compressed uploads made them larger, and slower on first request.
+  const width = useMediaWidth();
+  const src = optimizedImage(image.src ?? "", width);
+  const poster = videoPoster?.src ? optimizedImage(videoPoster.src, MEDIA_WIDTH.desktop) : undefined;
   const videoSrc = videoSourceType === "upload" ? videoFile : videoUrl;
   const { effect, cursorDelay } = hoverSettings;
   const hoverEnabled = !disableHover && effect !== "none" && !isVideo;

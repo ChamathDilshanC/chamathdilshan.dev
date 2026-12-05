@@ -11,6 +11,7 @@ import { GlitchImage } from "@/components/effects/GlitchImage";
 import { socialLinkProps } from "@/data/social";
 import { Chars } from "@/components/framer/Words";
 import { getHomeData, sentences, toImage } from "@/content/site";
+import { optimizedImage } from "@/lib/media";
 
 /**
  * About section — desktop layout (>= 1200px).
@@ -61,7 +62,7 @@ export async function AboutDesktop(): Promise<React.JSX.Element> {
             <div className="framer-kpmnl9" data-framer-name="Signature">
               <div className="framer-fuo7et" data-framer-name="Signo" style={{"height":"auto","aspectRatio":"3.892857142857143"}}>
                 <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                  <img decoding="async" width="109" height="28" src={signature.src} alt={signature.alt} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                  <img decoding="async" width="109" height="28" src={optimizedImage(signature.src, 400)} alt={signature.alt} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                 </div>
               </div>
               <div className="framer-i5ly5t" data-framer-name="Subtitle" data-framer-component-type="RichTextContainer" style={{"justifyContent":"flex-end","transform":"none"}} data-fx="framer-i5ly5t">

@@ -64,12 +64,18 @@ npm run lint && npm run typecheck && npm test && npm run build   # all must pass
   `src/content` (repositories, `getHomeData`, `toImage` / `toMedia`). Never
   commit template photography, video, icons or copy: the repository is public.
   Owner assets live in `public/images/brand`.
-- **Security:** do not weaken `src/proxy.ts` (nonce CSP) or
-  `src/lib/security-headers.ts`. Public pages render per request
-  (`connection()` in `SiteDocument`) so the nonce reaches every script; don't
-  add `generateStaticParams` or other prerendering to public routes.
+- **Security:** do not weaken `src/lib/security-headers.ts`. The admin gets a
+  per-request nonce CSP from `src/proxy.ts` (matched to `/ChamathDilshanC`
+  only); public pages are prerendered and get the static
+  `publicContentSecurityPolicy` from `next.config.ts`.
+- **Static public pages:** public routes must stay `○`/`●` in the build output
+  (served from the CDN, revalidated when the admin publishes). Don't read the
+  request (`headers()`, `cookies()` outside draft mode, `connection()`) in
+  public pages, layouts or the chrome.
 - **Performance:** don't autoplay or preload videos eagerly; keep CMS reads
-  cached (the repositories tag them for revalidation).
+  cached (the repositories tag them for revalidation). Pass Cloudinary image URLs
+  through `optimizedImage` (`src/lib/media.ts`); inside client components use
+  `useMediaWidth()` for the layout's width.
 
 ## Documentation (required for every file)
 

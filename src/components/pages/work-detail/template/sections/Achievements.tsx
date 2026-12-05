@@ -9,6 +9,7 @@
 import { Words } from "@/components/framer/Words";
 import { toImage } from "@/content/site";
 import { type WorkProps } from "../data";
+import { optimizedImage } from "@/lib/media";
 
 /**
  * Work case-study template — “Section 7 - Achievements” section (all breakpoints).
@@ -82,7 +83,7 @@ export function Achievements({ project, testimonial }: WorkProps): React.JSX.Ele
                 <div className="framer-192x5r6" data-framer-name="Image 1">
                   <div className="framer-1gfhox" data-framer-name="Image 1">
                     <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                      <img loading="lazy" decoding="async" width="1800" height="1350" src={(toImage(project.cover, project.title)).src || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                      <img loading="lazy" decoding="async" width="1800" height="1350" src={optimizedImage(toImage(project.cover, project.title).src, 1800) || undefined} alt="" style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                     </div>
                   </div>
                 </div>

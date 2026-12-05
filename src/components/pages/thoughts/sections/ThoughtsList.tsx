@@ -12,6 +12,7 @@ import { Chars } from "@/components/framer/Words";
 import type { Article } from "@/content/contracts";
 import { formatArticleDate } from "@/content/posts";
 import { articleImage, toImage } from "@/content/site";
+import { optimizedImage } from "@/lib/media";
 
 /**
  * Thoughts (blog) index — “Thoughts (CMS)” section (all breakpoints).
@@ -87,7 +88,7 @@ function ThoughtCard({ a }: { a: Article }): React.JSX.Element {
                   <div className="framer-1e19ofq" data-framer-name="Bottom">
                     <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
                       <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                        <img loading="lazy" decoding="async" width="635" height="800" src={toImage(a.author.avatar, a.author.name).src || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                        <img loading="lazy" decoding="async" width="635" height="800" src={optimizedImage(toImage(a.author.avatar, a.author.name).src, 640) || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                       </div>
                     </div>
                     <div className="framer-iz8yqq" data-framer-name="Author" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="framer-iz8yqq">
@@ -182,7 +183,7 @@ function ThoughtCard({ a }: { a: Article }): React.JSX.Element {
                   <div className="framer-1e19ofq" data-framer-name="Bottom">
                     <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
                       <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                        <img loading="lazy" decoding="async" width="635" height="800" src={toImage(a.author.avatar, a.author.name).src || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                        <img loading="lazy" decoding="async" width="635" height="800" src={optimizedImage(toImage(a.author.avatar, a.author.name).src, 640) || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                       </div>
                     </div>
                     <div className="framer-iz8yqq" data-framer-name="Author" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="framer-iz8yqq">
@@ -277,7 +278,7 @@ function ThoughtCard({ a }: { a: Article }): React.JSX.Element {
                   <div className="framer-1e19ofq" data-framer-name="Bottom">
                     <div className="framer-c0jsw7" data-framer-name="Photo" style={{"willChange":"transform","opacity":"0","transform":"translateY(21px)"}} data-fx="framer-c0jsw7">
                       <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                        <img loading="lazy" decoding="async" width="635" height="800" src={toImage(a.author.avatar, a.author.name).src || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
+                        <img loading="lazy" decoding="async" width="635" height="800" src={optimizedImage(toImage(a.author.avatar, a.author.name).src, 640) || undefined} alt={a.author.name} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"cover"}} />
                       </div>
                     </div>
                     <div className="framer-iz8yqq" data-framer-name="Author" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="framer-iz8yqq">

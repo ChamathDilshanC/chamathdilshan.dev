@@ -8,6 +8,7 @@
 
 import { Chars, Words } from "@/components/framer/Words";
 import { getHomeData, toImage } from "@/content/site";
+import { optimizedImage } from "@/lib/media";
 
 /**
  * Creative Philosophy section — tablet layout (810px – 1199.98px).
@@ -43,7 +44,7 @@ export async function CreativePhilosophyTablet(): Promise<React.JSX.Element> {
           <div className="framer-yhcxop" data-framer-name="Rabbit">
             <div className="framer-cpxzkh" data-framer-name="Graphic Static" style={{"willChange":"transform","opacity":"0","transform":"scale(0.4)"}} data-fx="framer-cpxzkh">
               <div style={{"position":"absolute","borderRadius":"inherit","cornerShape":"inherit","top":"0","right":"0","bottom":"0","left":"0"}} data-framer-background-image-wrapper="true">
-                {emblem.src ? <img decoding="async" width="143" height="269" src={emblem.src} alt={emblem.alt} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"contain"}} /> : null}
+                {emblem.src ? <img decoding="async" width="143" height="269" src={optimizedImage(emblem.src, 600)} alt={emblem.alt} style={{"display":"block","width":"100%","height":"100%","borderRadius":"inherit","cornerShape":"inherit","objectPosition":"center","objectFit":"contain"}} /> : null}
               </div>
             </div>
             <div className="framer-1ms0q0v-container" data-framer-name="Circular Text Animation" style={{"opacity":"0.6","transform":"none"}} data-fx="framer-1ms0q0v-container">

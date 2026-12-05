@@ -15,6 +15,7 @@
 import { startTransition, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { MEDIA_WIDTH, optimizedImage } from "@/lib/media";
 
 /** Props for {@link GlitchImage}. */
 export interface GlitchImageProps {
@@ -206,6 +207,10 @@ export function GlitchImage({
   backgroundColor = "#000000",
   overflow = false,
 }: GlitchImageProps): React.JSX.Element {
+  // One optimized URL for every layout and glitch layer: <img> tags inside
+  // hidden breakpoint layouts are still fetched, so a per-layout size would
+  // download the portrait three times.
+  const src = optimizedImage(image.src, MEDIA_WIDTH.desktop);
   const reduced = useReducedMotion();
   const [frame, setFrame] = useState<GlitchFrame>(EMPTY_FRAME);
   const [paused, setPaused] = useState(false);
@@ -277,7 +282,7 @@ export function GlitchImage({
       aria-label={image.alt || "Glitch effect image"}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- layered absolute images, sizing handled manually */}
-      <img src={image.src} alt={image.alt ?? ""} style={{ ...LAYER, zIndex: 1, transform: hovered ? "none" : skew, transition: `transform ${hoverFadeDuration}s ease-out` }} />
+      <img src={src} alt={image.alt ?? ""} decoding="async" style={{ ...LAYER, zIndex: 1, transform: hovered ? "none" : skew, transition: `transform ${hoverFadeDuration}s ease-out` }} />
       {active && (
         <div
           style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 2, opacity: hovered ? 0 : 1, transition: `opacity ${hoverFadeDuration}s ease-out`, pointerEvents: "none" }}
@@ -286,9 +291,9 @@ export function GlitchImage({
           {chromaticAberration.enabled && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element -- channel-split copy */}
-              <img src={image.src} alt="" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.r}px, ${rgb.g}px) ${skew}` }} />
+              <img src={src} alt="" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.r}px, ${rgb.g}px) ${skew}` }} />
               {/* eslint-disable-next-line @next/next/no-img-element -- channel-split copy */}
-              <img src={image.src} alt="" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.b}px, ${rgb.r}px) ${skew}` }} />
+              <img src={src} alt="" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.b}px, ${rgb.r}px) ${skew}` }} />
             </>
           )}
           {slices.map((s) => (
@@ -308,7 +313,7 @@ export function GlitchImage({
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- sliced copy */}
               <img
-                src={image.src}
+                src={src}
                 alt=""
                 style={{
                   ...LAYER,
