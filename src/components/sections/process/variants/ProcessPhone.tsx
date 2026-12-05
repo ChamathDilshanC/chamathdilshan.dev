@@ -7,7 +7,7 @@
  */
 
 import { Media } from "@/components/media/Media";
-import { getHomeData, toVideoSlot } from "@/content/site";
+import { getHomeData, toImage, toVideoSlot } from "@/content/site";
 
 /**
  * Process section — phone layout (<= 809.98px).
@@ -167,9 +167,39 @@ export async function ProcessPhone(): Promise<React.JSX.Element> {
         </div>
       </div>
       <div className="framer-uxqu4v-container" data-framer-name="BG Image">
-        {/* Desktop plays the settle video in a separate overlay that this
-            breakpoint hides; here the background itself plays it (muted,
-            looped, the still image as its poster), so phones get the motion too. */}
+        <Media
+          autoPlay={true}
+          backgroundColor="var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"
+          captionFont={{"fontFamily":"\"Inter\", \"Inter Placeholder\", sans-serif","fontSize":"24px","fontStyle":"normal","fontWeight":700,"letterSpacing":"-0.04em","lineHeight":"1.1em","textAlign":"left"}}
+          captionMaxWidth={250}
+          controls={false}
+          disableHover={true}
+          hoverSettings={{"cursorDelay":true,"effect":"parallax"}}
+          image={toImage(home.settle.image, "")}
+          imageFilters={{"brightness":100,"grayscale":0}}
+          loop={true}
+          mediaType="image"
+          muted={true}
+          objectFit="cover"
+          overlay={{"blendMode":"difference","blur":0,"color":"rgba(0, 0, 0, 0)"}}
+          playInCanvas={true}
+          radius={0}
+          reveal={{"direction":"right","enable":false,"replay":false,"start":"center","trigger":"inView"}}
+          startTime={0}
+          subtitle=""
+          subtitleFont={{"fontFamily":"\"Inter\", \"Inter Placeholder\", sans-serif","fontSize":"12px","fontStyle":"normal","fontWeight":600,"letterSpacing":"-0.04em","lineHeight":"1.1em","textAlign":"left"}}
+          subtitleMaxWidth={250}
+          textColor="var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))"
+          transition={{"delay":0,"duration":1.8,"ease":[0.08,0.75,0.42,1.02],"type":"tween"}}
+          variantId="default"
+          videoSourceType="upload"
+          videoUrl=""
+        />
+      </div>
+      {/* The settle video as a multiply overlay over the background image,
+          fading in on scroll, exactly like the desktop layout. The original
+          template shows it on desktop only; phones and tablets get it too. */}
+      <div className="framer-1yfq0ng-container" data-framer-name="Video Overlay" style={{"willChange":"transform","opacity":"0","transform":"none"}} data-fx="framer-1yfq0ng-container">
         <Media
           autoPlay={true}
           backgroundColor="var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"
@@ -183,9 +213,9 @@ export async function ProcessPhone(): Promise<React.JSX.Element> {
           muted={true}
           objectFit="cover"
           overlay={{"blendMode":"difference","blur":0,"color":"rgba(0, 0, 0, 0)"}}
-          playInCanvas={true}
+          playInCanvas={false}
           radius={0}
-          reveal={{"direction":"right","enable":false,"replay":false,"start":"center","trigger":"inView"}}
+          reveal={{"direction":"bottom","enable":false,"replay":false,"start":"center","trigger":"inView"}}
           startTime={0}
           subtitle=""
           subtitleFont={{"fontFamily":"\"Inter\", \"Inter Placeholder\", sans-serif","fontSize":"12px","fontStyle":"normal","fontWeight":600,"letterSpacing":"-0.04em","lineHeight":"1.1em","textAlign":"left"}}

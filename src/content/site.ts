@@ -4,7 +4,7 @@
  *              (through the repository) and shaped for the ported layouts:
  *              images become `Media` descriptors, and the home page's project
  *              slots (gallery, selected work, spotlight) are resolved to
- *              published projects.
+ *              the projects the owner chose for them.
  * @author ChamathDilshanC
  * @created 2026-12-05
  * @lastModified 2026-12-05
@@ -75,25 +75,37 @@ export function articleImage(article: Article | null | undefined): MediaImage {
   return article ? toImage(article.cover, article.title) : NO_IMAGE;
 }
 
-/** Picks projects by slug in order, then fills up with the rest (featured first). */
-function pick(projects: Project[], slugs: readonly string[], count: number): Project[] {
-  const chosen = slugs.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => Boolean(p));
-  for (const p of projects) {
-    if (chosen.length >= count) break;
-    if (!chosen.includes(p)) chosen.push(p);
-  }
-  return chosen.slice(0, count);
+/**
+ * The projects the owner chose for a home section, in their order. Sections
+ * are never filled up with other projects: a spot without a chosen project
+ * keeps the section's own image from the CMS, so publishing a project never
+ * changes the home page by itself.
+ *
+ * @param projects - Every published project.
+ * @param slugs - The section's chosen project slugs, in order.
+ * @param count - How many spots the section has.
+ * @returns The chosen projects that exist, at most `count`.
+ * @example pickProjects(projects, ["jobmail"], 6) // [the JobMail project] or []
+ */
+export function pickProjects(projects: Project[], slugs: readonly string[], count: number): Project[] {
+  return slugs
+    .map((slug) => projects.find((p) => p.slug === slug))
+    .filter((p): p is Project => Boolean(p))
+    .slice(0, count);
 }
 
 /**
  * Everything the home page renders, read once per request.
  *
  * - `gallery`: up to six projects for the floating image gallery
- *   (CMS: Home → Floating gallery, else the newest featured projects).
- * - `selected`: three projects for the featured study's artifacts
- *   (CMS: Home → Selected work, else the newest featured projects).
+ *   (CMS: Home → Floating gallery → Projects).
+ * - `selected`: up to three projects for the featured study's artifacts
+ *   (CMS: Home → Selected work → Projects).
  * - `spotlight`: the "Featured project" exhibition block
- *   (CMS: Home → Spotlight, else the first project).
+ *   (CMS: Home → Spotlight → Project), or null.
+ *
+ * Only chosen projects appear; every other spot shows the section's own
+ * images (`placeholders` in the CMS).
  *
  * @returns Profile, home sections and the resolved projects.
  */
@@ -104,13 +116,13 @@ export const getHomeData = cache(async () => {
     repository.getHomeContent(),
     repository.getProjects(),
   ]);
-  const spotlight = pick(projects, home.spotlight.projectSlug ? [home.spotlight.projectSlug] : [], 1)[0] ?? null;
+  const spotlight = pickProjects(projects, home.spotlight.projectSlug ? [home.spotlight.projectSlug] : [], 1)[0] ?? null;
   return {
     profile,
     home,
     projects,
-    gallery: pick(projects, home.gallery.projectSlugs, 6),
-    selected: pick(projects, home.selectedWork.projectSlugs, 3),
+    gallery: pickProjects(projects, home.gallery.projectSlugs, 6),
+    selected: pickProjects(projects, home.selectedWork.projectSlugs, 3),
     spotlight,
   };
 });
