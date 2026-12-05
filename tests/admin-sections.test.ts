@@ -4,7 +4,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-05
  */
 import { describe, expect, it } from "vitest";
 
@@ -20,7 +20,14 @@ describe("section helpers", () => {
   });
 
   it("searches titles", () => {
-    expect(groupSections(all, "hero").flatMap((g) => g.items.map((i) => i.key))).toEqual(["v2.home.hero"]);
+    expect(groupSections(all, "Hero").flatMap((g) => g.items.map((i) => i.title))).toContain("Hero");
+  });
+
+  it("finds the profile by its key and by the hero portrait it holds", () => {
+    const keys = (q: string) => groupSections(all, q).flatMap((g) => g.items.map((i) => i.key));
+    expect(keys("v2.profile")).toEqual(["v2.profile"]);
+    expect(keys("hero")).toEqual(["v2.home.hero", "v2.profile"]);
+    expect(keys("portrait")).toEqual(["v2.profile"]);
   });
 
   it("ignores key order when comparing versions", () => {

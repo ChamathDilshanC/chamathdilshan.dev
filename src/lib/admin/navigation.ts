@@ -69,7 +69,7 @@ export const NAV_GROUPS: Array<{ title: string; items: NavEntry[] }> = [
     title: "Design",
     items: [
       { href: `${ADMIN}/media`, label: "Media library", icon: ImageIcon, keywords: "images videos cloudinary cleanup" },
-      { href: `${ADMIN}/sections/v2.profile`, label: "Branding & appearance", icon: PaletteIcon, keywords: "logo signature portraits name" },
+      { href: `${ADMIN}/sections/v2.profile`, label: "Branding & appearance", icon: PaletteIcon, keywords: "logo signature portraits name hero portrait photo picture avatar profile v2.profile" },
       { href: `${ADMIN}/sections/v2.seo`, label: "SEO", icon: SearchIcon, keywords: "titles descriptions social image" },
       { href: `${ADMIN}/sections/v2.navigation`, label: "Navigation & social links", icon: NavigationIcon, keywords: "menu header footer" },
       { href: `${ADMIN}/sections/v2.interface`, label: "Interface text", icon: TypeIcon, keywords: "labels headings buttons wording footer form 404" },
