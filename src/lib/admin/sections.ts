@@ -22,13 +22,27 @@ const GROUPS: Array<[name: string, title: string, description: string]> = [
 ];
 
 /**
+ * Words people search for that a section's title doesn't contain: the
+ * images and settings it holds. The profile section, for example, owns the
+ * home hero portrait, so a search for "hero" must find it too.
+ */
+const SECTION_KEYWORDS: Record<string, string> = {
+  "v2.profile": "hero portrait portraits photo picture image about quote contact background avatar logo signature brand branding name email socials",
+  "v2.navigation": "menu links header footer",
+  "v2.seo": "title description social image share google",
+};
+
+/**
  * @param sections - Sections as listed by the API.
- * @param query - Optional search over titles and descriptions.
+ * @param query - Optional search over keys, titles, descriptions, groups and
+ * the keywords of what each section holds (SECTION_KEYWORDS).
  * @returns Non-empty groups in editing order; unknown groups come last.
+ * @example groupSections(all, "hero") // the Home hero section and the Profile (hero portrait)
  */
 export function groupSections(sections: SectionSummary[], query = ""): SectionGroup[] {
   const wanted = query.trim().toLowerCase();
-  const matches = sections.filter((s) => !wanted || `${s.title} ${s.description} ${s.group}`.toLowerCase().includes(wanted));
+  const haystack = (s: SectionSummary) => `${s.key} ${s.title} ${s.description} ${s.group} ${SECTION_KEYWORDS[s.key] ?? ""}`.toLowerCase();
+  const matches = sections.filter((s) => !wanted || haystack(s).includes(wanted));
   const known = new Set(GROUPS.map(([name]) => name));
   const extra = [...new Set(matches.map((s) => s.group).filter((g) => !known.has(g)))].map((g): [string, string, string] => [g, g, ""]);
   return [...GROUPS, ...extra]
