@@ -8,7 +8,7 @@
  *              around two large images.
  * @author ChamathDilshanC
  * @created 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import type { ReactNode } from "react";
@@ -76,6 +76,23 @@ export function splitArticle(blocks: RichNode[]): ArticleSlots {
     }
   }
   return { text, images };
+}
+
+/**
+ * Takes the article's opening paragraphs (those before its first heading,
+ * image or other block) for the template's large "Overview" lead. The
+ * original template sets the article's intro there; an article that opens
+ * with a heading has no lead, and the Overview text is then left out.
+ *
+ * @param blocks - Top-level blocks of the body.
+ * @returns The lead paragraphs and the blocks after them.
+ * @example
+ * splitLead([p1, h2, p2]); // { lead: [p1], rest: [h2, p2] }
+ */
+export function splitLead(blocks: RichNode[]): { lead: RichNode[]; rest: RichNode[] } {
+  let end = 0;
+  while (end < blocks.length && blocks[end]!.type === "paragraph") end += 1;
+  return { lead: blocks.slice(0, end), rest: blocks.slice(end) };
 }
 
 /** Applies text marks (bold, italic, code, links…) to a text node. */

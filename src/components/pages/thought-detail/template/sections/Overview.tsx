@@ -3,11 +3,13 @@
  * @description Thought article template — “Section 2 - Overview” section (all breakpoints).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import { Media } from "@/components/media/Media";
 import { articleImage } from "@/content/site";
+import { richText } from "@/lib/richtext";
+import { articleBlocks, splitLead } from "../ArticleBlocks";
 import type { ThoughtProps } from "../data";
 
 /**
@@ -18,11 +20,22 @@ import type { ThoughtProps } from "../data";
  * Class names are stable hashes styled by the global and per-route
  * stylesheets; `data-fx*` attributes are read by the effects runtime.
  *
+ * Shows the article cover, then its lead (the paragraphs before the first
+ * heading or image, see `splitLead`) in the template's large type. Without a
+ * lead the text is left out rather than showing placeholder copy.
+ *
+ * @param props.article - The article shown.
  * @returns {React.JSX.Element} The rendered markup.
  * @example
- * <Overview />
+ * <Overview article={article} more={more} previous={null} />
  */
 export function Overview({ article }: ThoughtProps): React.JSX.Element {
+  // The article's opening paragraphs, one blank line apart (the text box keeps
+  // line breaks). The Article section leaves them out of the body.
+  const lead = splitLead(articleBlocks(article))
+    .lead.map((node) => richText(node).trim())
+    .filter(Boolean)
+    .join("\n\n");
   return (
     <div className="framer-1kd0we9" data-framer-name="Section 2 - Overview">
       <div className="framer-143rf36-container" data-framer-name="Main Image" style={{"willChange":"transform","opacity":"1","transform":"scale(1.4)"}} data-fx="framer-143rf36-container">
@@ -56,24 +69,28 @@ export function Overview({ article }: ThoughtProps): React.JSX.Element {
           subtitle={article.author.name}
         />
       </div>
-      <div className="ssr-variant hidden-1wiy2vc hidden-ziyve2">
-        <div className="framer-1f9r00p" data-framer-name="Overview" data-framer-component-type="RichTextContainer" style={{"willChange":"transform","opacity":"0","transform":"translateY(75px)"}} data-fx="framer-1f9r00p">
-          <h4 className="framer-text framer-styles-preset-djcwi0" data-styles-preset="M_J4yC9uA">
-            <span style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}} className="framer-text">
-              {"Open your phone and everything competes for urgency. Notifications pulse. Content scrolls endlessly. News cycles reset every hour. Speed has quietly become our baseline condition.\n\nWhich makes slowness… revolutionary.\n\nAcross contemporary art, motion work, performance, photography, and installation design, creators are deliberately embracing pacing that resists modern tempo. Moments stretch. Sequences linger. Time becomes material.\n\nThis isn’t sentimental longing for the past. It’s a conscious cultural intervention."}
-            </span>
-          </h4>
+      {lead ? (
+        <>
+        <div className="ssr-variant hidden-1wiy2vc hidden-ziyve2">
+          <div className="framer-1f9r00p" data-framer-name="Overview" data-framer-component-type="RichTextContainer" style={{"willChange":"transform","opacity":"0","transform":"translateY(75px)"}} data-fx="framer-1f9r00p">
+            <h4 className="framer-text framer-styles-preset-djcwi0" data-styles-preset="M_J4yC9uA">
+              <span style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}} className="framer-text">
+                {lead}
+              </span>
+            </h4>
+          </div>
         </div>
-      </div>
-      <div className="ssr-variant hidden-1guz46k">
-        <div className="framer-1f9r00p" data-framer-name="Overview" data-framer-component-type="RichTextContainer" style={{"opacity":"1","transform":"none"}} data-fx="framer-1f9r00p">
-          <h4 className="framer-text framer-styles-preset-djcwi0" data-styles-preset="M_J4yC9uA">
-            <span style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}} className="framer-text">
-              {"Open your phone and everything competes for urgency. Notifications pulse. Content scrolls endlessly. News cycles reset every hour. Speed has quietly become our baseline condition.\n\nWhich makes slowness… revolutionary.\n\nAcross contemporary art, motion work, performance, photography, and installation design, creators are deliberately embracing pacing that resists modern tempo. Moments stretch. Sequences linger. Time becomes material.\n\nThis isn’t sentimental longing for the past. It’s a conscious cultural intervention."}
-            </span>
-          </h4>
+        <div className="ssr-variant hidden-1guz46k">
+          <div className="framer-1f9r00p" data-framer-name="Overview" data-framer-component-type="RichTextContainer" style={{"opacity":"1","transform":"none"}} data-fx="framer-1f9r00p">
+            <h4 className="framer-text framer-styles-preset-djcwi0" data-styles-preset="M_J4yC9uA">
+              <span style={{"--framer-text-color":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"}} className="framer-text">
+                {lead}
+              </span>
+            </h4>
+          </div>
         </div>
-      </div>
+        </>
+      ) : null}
     </div>
   );
 }
