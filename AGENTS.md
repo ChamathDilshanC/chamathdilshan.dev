@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -8,104 +8,77 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Project rules — chamathdilshan.dev frontend
+<!-- BEGIN:nextjs-agent-upgrade -->
 
-`CLAUDE.md` imports this file, so these rules apply to every coding agent and contributor.
+## Next.js upgrade reminders
 
-## Scope and safety
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
-- The public site lives in `app/(public)`. The admin CMS (`app/ChamathDilshanC`, `components/admin`,
-  `lib/admin`, `lib/api.ts`) is out of scope for public-site work. Do not remove or restyle it
-  unless a task says so.
-- Never work on `main` directly, force-push, rewrite history, or run destructive Git cleanup
-  (`reset --hard`, `clean -fd`, `stash` of someone else's work). A push to `main` deploys to
-  production.
-- Never change backend code, the backend submodule pointer, Supabase data or schemas,
-  production environment variables, or DNS/Cloudflare/Cloudinary/Vercel settings.
-- Never commit secrets (`.env*` other than `.env.example`), third-party reference media, or
-  screenshots with private browser content.
-- Do not weaken `proxy.ts` (nonce CSP) or `lib/security-headers.ts` to make an effect or asset
-  work. Public pages render per request (`connection()` in `PublicChrome`) so the nonce applies.
+<!-- END:nextjs-agent-upgrade -->
 
-## Design fidelity
+# Coding-agent instructions
 
-- The public design recreates the layout and motion of https://vertical.framer.media/ as
-  documented in `docs/frontend/REFERENCE_DESIGN_AUDIT.md`. Map changes to a row in
-  `docs/frontend/TRACEABILITY.md` and keep that table current.
-- Never copy Framer bundles, CSS, photography, copy or illustrations. Never hotlink reference
-  assets. Use the owner's content through the repository.
-- Use the tokens in `app/globals.css` (`docs/frontend/DESIGN_SYSTEM.md`). Do not add ad-hoc
-  colours. Text must meet WCAG 2.2 AA: use `steel`/`smoke` on light grounds, `ash`/`mist` on ink,
-  and `mist` only for large text on paper.
-- Breakpoints are `m` 810, `l` 1200, `xl` 1600. Check 320–1920 px for horizontal overflow (grid
-  children with long words need `min-w-0`).
-- Motion follows `docs/frontend/MOTION_SYSTEM.md`:
-  - server-rendered final state;
-  - scroll effects through `useScrollProgress` (no React state on scroll);
-  - animate only transform, opacity, clip-path or colour;
-  - every effect has a reduced-motion fallback that shows content immediately.
-- Never claim pixel-perfect matching, test results or measurements without evidence. Evidence of
-  this build only goes in `artifacts/frontend-redesign/`.
+## Project
 
-## Content
+Chamath Dilshan's portfolio: a Next.js 16 (App Router, React 19, TypeScript)
+port of the "Vertical" editorial layout, filled from the portfolio CMS, plus
+the CMS admin at `/ChamathDilshanC`. Every public page keeps pixel and motion
+parity with the original layout at three breakpoints:
 
-- Admin screens use the controls in `components/admin/ui.tsx` (shadcn/ui primitives live in
-  `components/admin/shadcn`) and `lucide-react` icons. Do not import them into public pages.
-- Edits to sections, projects, articles, experience and skills go through drafts
-  (`components/admin/draft-editor.tsx`). Do not add an editor that overwrites published content
-  as the owner types or saves.
-- Pages read content only through `getRepository()` (`content/repositories`). Never import
-  fixtures or call the API from a component.
-- Do not invent qualifications, employers, projects, metrics or achievements. Report data
-  problems to the owner instead of silently editing them (`docs/frontend/CONTENT_MODEL.md`).
-- The contact form posts to the backend's `/api/contact`. It reports success only after the API
-  accepts the message; never claim a message was sent otherwise.
-- Rich article bodies are JSON, never HTML. Keep `lib/richtext.ts` and the API's allow-list
-  (`app/schemas/richtext.py` in the backend) in step, and do not render them with
-  `dangerouslySetInnerHTML`.
-- Testimonials come only from the CMS. Never add placeholder or invented quotes.
-- Protected experience documents are served by the API. Never put a storage address for them in
-  markup, content or logs.
+- desktop ≥ 1200 px
+- tablet 810–1199.98 px
+- phone ≤ 809.98 px
 
-## Code conventions
+See `README.md` for how it works and `docs/frontend/CMS_MAPPING.md` for
+which CMS field fills which block.
 
-- TypeScript strict. Server Components by default; add `"use client"` only for state, effects or
-  browser APIs.
-- Next.js 16: async `params`, `proxy.ts` (not middleware), and `next/image` with `loading="eager"`
-  + `fetchPriority="high"` for the LCP image. `images.qualities` is `[75, 85]`.
-- Tailwind v4 utilities; CSS variables via `m:top-(--gy)` syntax; shared effects live in
-  `styles/editorial.css`.
-- Accessibility: one `h1` per page, labelled landmarks, visible focus, `aria-hidden` on decorative
-  or duplicated split text with an `sr-only` copy, and 24 px minimum targets.
-
-## Documentation and authorship standard
-
-Every source file starts with a JSDoc header:
-
-```ts
-/**
- * @file name.ts
- * @description What the file is for and why it exists.
- *
- * @author ChamathDilshanC
- * @created YYYY-MM-DD      (keep the original date when editing; find it in git history)
- * @lastModified YYYY-MM-DD (the actual date of this change)
- */
-```
-
-- Public functions and components get JSDoc. Comments explain *why*, not *what*.
-- No AI attribution in file headers, comments, commits or PR descriptions. No `Co-Authored-By`
-  trailers for AI tools and no "Generated with" footers. Hooks and CI reject them.
-- Commits: author and committer `ChamathDilshanC`, using the configured local email. Use
-  `.gitmessage` with types `feat|fix|docs|refactor|test|chore|perf|security`. Keep commits
-  focused.
-
-## Verify before claiming done
+## Setup and checks
 
 ```bash
-npm run lint && npm run typecheck && npm test
-npm run build && npm run test:e2e        # Playwright against the production server on :3100
+npm install
+npm run dev
+npm run lint && npm run typecheck && npm test && npm run build   # all must pass cleanly
 ```
 
-Record results honestly in `docs/frontend/TESTING_REPORT.md` and
-`docs/frontend/PERFORMANCE_REPORT.md`, including failures and gaps.
+## Conventions
+
+- **Markup:** home sections live in `src/components/sections/<name>/variants/`.
+  Other pages live in `src/components/pages/<page>/`. Keep the `framer-*`
+  class names (CSS depends on them) and edit all three breakpoint copies
+  together.
+- **Effects:** effects are declarative. Tag an element with `data-fx="key"`
+  and configure it in `src/data/fx/<page>.json` (`layout.json` for nav and
+  footer). Component behaviour goes in its own module under
+  `src/lib/fx/effects/`, and that module must be registered in
+  `src/lib/fx/index.ts`.
+- **Transforms:** don't write `element.style.transform` for elements managed
+  by `FxNode`. Use `FxNode` layers or the CSS `translate`, `scale` or `rotate`
+  properties.
+- **Effect requirements:** every effect must honour `prefers-reduced-motion`
+  and return a cleanup function.
+- **CSS:** put hand-written CSS in `src/styles/framer/runtime.css`. Styles
+  used by one page only belong in `src/styles/pages/<page>.css`.
+- **Links:** use `next/link` for internal links, with `prefetch` on links to
+  `[slug]` routes.
+- **Content:** text and media come from the CMS through
+  `src/content` (repositories, `getHomeData`, `toImage` / `toMedia`). Never
+  commit template photography, video, icons or copy: the repository is public.
+  Owner assets live in `public/images/brand`.
+- **Security:** do not weaken `src/proxy.ts` (nonce CSP) or
+  `src/lib/security-headers.ts`. Public pages render per request
+  (`connection()` in `SiteDocument`) so the nonce reaches every script; don't
+  add `generateStaticParams` or other prerendering to public routes.
+- **Performance:** don't autoplay or preload videos eagerly; keep CMS reads
+  cached (the repositories tag them for revalidation).
+
+## Documentation (required for every file)
+
+- **File header:** start each file with a header containing `@file`,
+  `@description`, `@author ChamathDilshanC`, `@created` and `@lastModified`.
+  Update `@lastModified` on every edit.
+- **Functions and methods:** use JSDoc/TSDoc with `@param`, `@returns`,
+  `@throws` (when relevant) and `@example`.
+- **Components and hooks:** components document their purpose, props and
+  behaviour. Hooks document their state and side effects.
+- **Inline comments:** explain complex logic, including any values ported
+  from the original (eases, delays, offsets).
