@@ -39,15 +39,15 @@ Rules that apply everywhere:
 | --- | --- | --- |
 | Hero | Hero | `slogan[3]`, `phases[4]`, `indexLabel`, `year`, `disciplines[5]` |
 | Intro | Statement | `image`, `lead`, `continuation`, `callout`, `body` (split after its first sentence) |
-| Image gallery | Floating gallery | `projectSlugs` → six projects: card image, title, category, first two technologies; `placeholders[6]` fill frames without a project |
+| Image gallery | Floating gallery | `projectSlugs` → up to six chosen projects (card image, title, category, first two technologies), in frame order; frames without a chosen project show the section's own `placeholders[6]` images. Publishing a project never fills a frame by itself |
 | Concept | Principles | `image`, `eyebrow[2]`, `tag`, `title[3]`, `panelTitle[3]`, `cards[2]`, `panelImage`, `panelVideo` (optional; plays over the panel image, which is its still frame), `panelStatement` |
 | Process | Settle | `image`, `video` (optional; plays on desktop with `image` as its still frame), `tag`, `title[2]`, `subline[2]`, `source` ("Label — note"), `modules[4]` |
-| Featured study | Selected work | `title[2]`, `label[2]`, `statement[2]`, `body`, `projectSlugs` → three thumbnails; the first project's cover and gallery fill the two large images; `placeholders[5]` (three thumbnails, cover, detail) fill any spot a project leaves empty |
+| Featured study | Selected work | `title[2]`, `label[2]`, `statement[2]`, `body`, `projectSlugs` → up to three chosen projects for the thumbnails; the first chosen project's cover and gallery fill the two large images; `placeholders[5]` (three thumbnails, cover, detail) show wherever no chosen project supplies an image |
 | Work types | Archive + Disciplines | `word`, `statement[2]`, `storageLabel`, `storageAside`; `disciplines[5]` (`index`, `title`, `description`) |
 | Artist statement | Unknown | `image`, `secondImage`, `keywords[4]`, `imageStatement[3]`, `titleTop`, `titleBottom`, `intro`, `mono`, `closingStatement[2]`, `closingMono[2]`, `closingImageStatement[2]` |
 | Creative philosophy | Emblem + Pillars | `ring`, `left`, `right`, `word`, `caption`; `pillars[3]` |
 | Showcase | Quote | `text`, `attribution`; image = `profile.portraits.quote` |
-| Exhibition | Spotlight | `projectSlug` → cover, title, summary, introduction, status, years, category, first four technologies, gallery[0] (image or video); `label[2]`, `heading[2]`, `code`; `placeholders[2]` (cover, media panel) stand in until the project is set |
+| Exhibition | Spotlight | `projectSlug` → cover, title, summary, introduction, status, years, category, first four technologies, gallery[0] (image or video); `label[2]`, `heading[2]`, `code`; `placeholders[2]` (cover, media panel) show while no project is chosen |
 | About | About | `greeting`, `tagline`, `statement` (two sentences), `maxim`, `practice` (`lead` bright, `dim` grey, `note`), `services[8]` |
 
 Home → Layout (order/visibility) and Testimonials are not used by this design;
