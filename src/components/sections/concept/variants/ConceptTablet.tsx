@@ -8,7 +8,7 @@
 
 import { Media } from "@/components/media/Media";
 import { Words } from "@/components/framer/Words";
-import { getHomeData, toImage, toMedia } from "@/content/site";
+import { getHomeData, toImage, toVideoSlot } from "@/content/site";
 
 /**
  * Concept section — tablet layout (810px – 1199.98px).
@@ -177,7 +177,7 @@ export async function ConceptTablet(): Promise<React.JSX.Element> {
                 variantId="default"
                 videoSourceType="upload"
                 videoUrl=""
-                {...toMedia(home.principles.panelImage)}
+                {...toVideoSlot(home.principles.panelVideo, home.principles.panelImage)}
               />
             </div>
           </div>

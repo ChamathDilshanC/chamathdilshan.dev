@@ -65,6 +65,23 @@ describe("section mapping", () => {
     sections["v2.profile"] = { ...(sections["v2.profile"] as object), brand: { logo: null, signature: null } };
     expect(fromSections(sections, editorialFallback).profile.brand.logo).toBeNull();
   });
+
+  it("reads optional slot videos, and treats a missing or empty one as none", () => {
+    const sections = published();
+    const video = { kind: "video", url: "https://res.cloudinary.com/demo/video/upload/a.mp4", alt: "Loop", poster: null };
+    sections["v2.home.settle"] = { ...(sections["v2.home.settle"] as object), video };
+    sections["v2.home.principles"] = { ...(sections["v2.home.principles"] as object), panelVideo: { ...video, url: "" } };
+    const { home } = fromSections(sections, editorialFallback);
+    expect(home.settle.video).toEqual({ kind: "video", src: video.url, alt: "Loop", poster: null });
+    expect(home.principles.panelVideo).toBeNull();
+    // Content saved before the field existed has no key at all.
+    const { panelVideo: _dropped, ...older } = sections["v2.home.principles"] as Record<string, unknown>;
+    void _dropped;
+    sections["v2.home.principles"] = older;
+    expect(fromSections(sections, editorialFallback).home.principles.panelVideo).toBeNull();
+    // And it goes back to the CMS unchanged.
+    expect((toSections(fromSections(sections, editorialFallback))["v2.home.settle"] as { video: unknown }).video).toEqual(video);
+  });
 });
 
 describe("ApiPortfolioRepository", () => {

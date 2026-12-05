@@ -102,6 +102,12 @@ const HOME_IMAGES: Partial<Record<keyof HomeContent, string[]>> = {
   unknown: ["image", "secondImage"],
 };
 
+/** Optional slot videos of home blocks (`{ kind, url, alt, poster }` in the CMS). */
+const HOME_VIDEOS: Partial<Record<keyof HomeContent, string[]>> = {
+  principles: ["panelVideo"],
+  settle: ["video"],
+};
+
 /** Home blocks that are lists in the contracts but objects in the CMS, and the list's field. */
 const LIST_BLOCKS: Partial<Record<keyof HomeContent, string>> = { layout: "blocks", disciplines: "items", pillars: "items" };
 
@@ -115,6 +121,13 @@ interface SectionVideo {
 const toVideo = (asset: MediaAsset): SectionVideo => ({ kind: asset.kind, url: asset.src, alt: asset.alt, poster: asset.poster ?? null });
 
 const fromVideo = (video: SectionVideo): MediaAsset => ({ kind: video.kind, src: video.url, alt: video.alt ?? "", poster: video.poster ?? null });
+
+/** A slot video to the CMS shape; nothing stays null. */
+const toSlotVideo = (asset: MediaAsset | null | undefined): SectionVideo | null => (asset?.src ? toVideo(asset) : null);
+
+/** A CMS slot video to an asset; anything without a URL (or absent, in older content) is null. */
+const fromSlotVideo = (video: unknown): MediaAsset | null =>
+  video && typeof video === "object" && (video as SectionVideo).url ? fromVideo({ ...(video as SectionVideo), kind: "video" }) : null;
 
 const PORTRAITS = ["hero", "about", "quote", "contact", "avatar"] as const;
 
@@ -149,7 +162,13 @@ export function toSections(content: EditorialContent): Sections {
   for (const [block, key] of Object.entries(HOME_KEYS) as Array<[keyof HomeContent, string]>) {
     const value = home[block];
     const list = LIST_BLOCKS[block];
-    sections[key] = list ? { [list]: value } : mapImages(value as object, HOME_IMAGES[block] ?? [], toImage as (image: never) => unknown);
+    sections[key] = list
+      ? { [list]: value }
+      : mapImages(
+          mapImages(value as object, HOME_IMAGES[block] ?? [], toImage as (image: never) => unknown),
+          HOME_VIDEOS[block] ?? [],
+          toSlotVideo as (video: never) => unknown,
+        );
   }
 
   for (const [slug, key] of [["privacy-policy", "v2.legal.privacy"], ["terms-of-use", "v2.legal.terms"]] as const) {
@@ -193,7 +212,8 @@ export function fromSections(sections: Sections, fallback: EditorialContent): Ed
     home[block] = read<unknown>(key, fallback.home[block], (data) => {
       const list = LIST_BLOCKS[block];
       if (list) return data[list];
-      const value = mapImages<Json>(data, HOME_IMAGES[block] ?? [], fromImage as (image: never) => unknown);
+      const images = mapImages<Json>(data, HOME_IMAGES[block] ?? [], fromImage as (image: never) => unknown);
+      const value = mapImages<Json>(images, HOME_VIDEOS[block] ?? [], fromSlotVideo as (video: never) => unknown);
       // The API trims strings; the ring needs its trailing gap to repeat cleanly.
       if (block === "emblem" && typeof value.ring === "string") value.ring = `${value.ring.trimEnd()} `;
       return value;

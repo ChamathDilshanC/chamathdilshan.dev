@@ -162,6 +162,24 @@ export function toMedia(asset: MediaAsset | null | undefined, alt = ""): MediaSl
 }
 
 /**
+ * A media slot that plays an optional CMS video over a still image: the
+ * video when there is one (with the still as its poster), else the image.
+ *
+ * @param video - The slot's video, or nothing.
+ * @param still - The slot's image; also the video's poster.
+ * @param alt - Fallback alt text for the still.
+ * @returns Props for a `Media` slot.
+ * @example
+ * <Media {...toVideoSlot(home.settle.video, home.settle.image)} />
+ */
+export function toVideoSlot(video: MediaAsset | null | undefined, still: MediaAsset | null | undefined, alt = ""): MediaSlot {
+  if (!video?.src) return toMedia(still, alt);
+  const poster = toImage(still, alt);
+  const ownPoster = video.poster ? { ...poster, src: video.poster } : poster;
+  return { mediaType: "video", image: poster, videoFile: video.src, videoPoster: ownPoster };
+}
+
+/**
  * A short stack label for small captions: a project's first two technologies.
  *
  * @param project - A project, or nothing.
