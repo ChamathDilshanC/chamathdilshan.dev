@@ -7,7 +7,7 @@
  *              produced by the converter.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 /* "Arrow Right" icon shown by the Work Types arrow (variant "To"). */
@@ -209,4 +209,26 @@ video:not([controls])::-webkit-media-controls {
 }
 .selected-work--stack .framer-iLlmb .framer-yl3kqx {
   grid-row: 1 / span 2;
+}
+
+/* Thoughts typography: titles and headings in Stack Sans Headline, paragraphs
+   in Inter. The scope class sits on the Thoughts page roots only (see
+   src/lib/fonts.ts). `.framer-text` and the element type lift these rules
+   above the presets' `.framer-xxxxx .preset:not(.rich-text-wrapper)` (0,3,0)
+   at every breakpoint. The face stops at weight 700, so the presets' 900 bold
+   renders at 700. */
+.thoughts-type :is(
+  h1.framer-text.framer-styles-preset-15p5pto,
+  h2.framer-text.framer-styles-preset-mt8van,
+  h3.framer-text.framer-styles-preset-1oxe2wz,
+  h3.framer-text.framer-styles-preset-4op7i6,
+  .framer-1iiiua h6.framer-text.framer-styles-preset-179ygvw
+),
+/* h4: article sections, the summary title and More thoughts. The subtitle
+   (excerpt) under the title and the overview lead are paragraphs: Inter. */
+.thoughts-type h4.framer-text.framer-styles-preset-djcwi0:not(:is(.framer-f0pawl, .framer-1f9r00p) *) {
+  --framer-font-family: var(--font-stack-sans), "Inter", "Inter Placeholder", sans-serif;
+  --framer-font-family-bold: var(--font-stack-sans), "Inter", sans-serif;
+  --framer-font-family-bold-italic: var(--font-stack-sans), "Inter", sans-serif;
+  --framer-font-family-italic: var(--font-stack-sans), "Inter", "Inter Placeholder", sans-serif;
 }

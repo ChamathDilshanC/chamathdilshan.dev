@@ -3,15 +3,17 @@
  * @description Thoughts (blog) index page body (rendered inside the shared site layout).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-06
  */
 
 import type { Article, ThoughtsPageContent } from "@/content/contracts";
 import { Header } from "./sections/Header";
 import { ThoughtsList } from "./sections/ThoughtsList";
+import { THOUGHTS_TYPE_CLASS } from "@/lib/fonts";
 
-/** Class list of the page root; scopes the page's styles and typography presets. */
-const PAGE_CLASS = "framer-gvTdB framer-T1Fbv framer-G6qzp framer-wrdywn";
+/** Class list of the page root; scopes the page's styles and typography presets,
+ *  including the Thoughts fonts (Stack Sans titles, Inter text). */
+const PAGE_CLASS = `framer-gvTdB framer-T1Fbv framer-G6qzp framer-wrdywn ${THOUGHTS_TYPE_CLASS}`;
 
 /**
  * Thoughts (blog) index page.
