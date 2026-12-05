@@ -10,9 +10,8 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { ContactError, MESSAGE_MAX, sendContactMessage, validateContact } from "../lib/contact";
-import { scrollProgress } from "../lib/hooks/use-scroll-progress";
-import { absoluteUrl, indexable, pageMetadata, serializeJsonLd, STATIC_ROUTES } from "../lib/seo";
+import { ContactError, MESSAGE_MAX, sendContactMessage, validateContact } from "../src/lib/contact";
+import { absoluteUrl, indexable, pageMetadata, serializeJsonLd, STATIC_ROUTES } from "../src/lib/seo";
 
 const valid = { firstName: "Ada", lastName: "Byron", email: "ada@example.com", category: "Project enquiry", message: "Let us build something useful." };
 const empty = { firstName: " ", lastName: "", email: "", category: "", message: "" };
@@ -99,23 +98,5 @@ describe("serializeJsonLd", () => {
     const json = serializeJsonLd({ name: "</script><script>alert(1)</script>" });
     expect(json).not.toContain("</script>");
     expect(JSON.parse(json)).toEqual({ name: "</script><script>alert(1)</script>" });
-  });
-});
-
-describe("scrollProgress", () => {
-  const range = { start: 0.9, end: 0.55 };
-
-  it("is 0 before the range, 1 after it and linear in between", () => {
-    // viewport 1000, element 100 tall: starts at top=900, ends at top=450.
-    expect(scrollProgress(950, 100, 1000, range)).toBe(0);
-    expect(scrollProgress(900, 100, 1000, range)).toBe(0);
-    expect(scrollProgress(675, 100, 1000, range)).toBeCloseTo(0.5);
-    expect(scrollProgress(450, 100, 1000, range)).toBe(1);
-    expect(scrollProgress(-200, 100, 1000, range)).toBe(1);
-  });
-
-  it("handles a zero-length range without dividing by zero", () => {
-    expect(scrollProgress(10, 0, 1000, { start: 0.5, end: 0.5 })).toBe(1);
-    expect(scrollProgress(900, 0, 1000, { start: 0.5, end: 0.5 })).toBe(0);
   });
 });

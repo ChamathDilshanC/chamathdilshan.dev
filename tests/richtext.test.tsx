@@ -11,10 +11,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { openingLength, RichBody } from "../components/thoughts/rich-body";
-import type { RichNode } from "../content/contracts";
-import { mapArticle } from "../content/mappers/from-api";
-import { cleanDocument, markdownRuns, richText, safeHref, safeMediaUrl, sectionsToDocument, youtubeId } from "../lib/richtext";
+import { openingLength, RichBody } from "../src/components/thoughts/rich-body";
+import type { RichNode } from "../src/content/contracts";
+import { mapArticle } from "../src/content/mappers/from-api";
+import { cleanDocument, markdownRuns, richText, safeHref, safeMediaUrl, sectionsToDocument, youtubeId } from "../src/lib/richtext";
 
 const doc = (...content: RichNode[]): RichNode => ({ type: "doc", content });
 const run = (text: string, ...marks: RichNode["marks"] & object): RichNode => ({ type: "text", text, ...(marks.length ? { marks } : {}) });

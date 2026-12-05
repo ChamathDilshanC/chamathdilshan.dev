@@ -1,137 +1,212 @@
-# chamathdilshan.dev — Frontend
+# chamathdilshan.dev
 
-Next.js 16 (App Router) application serving the public portfolio and the
-owner-only admin UI.
+Chamath Dilshan's portfolio: a Next.js 16 site with an editorial layout ported
+from the "Vertical" Framer template, filled entirely from the portfolio CMS,
+plus the CMS admin panel at `/ChamathDilshanC`.
 
-This repository is a **submodule** of
-[ChamathDilshanC/chamathdilshan](https://github.com/ChamathDilshanC/chamathdilshan).
-It deploys on its own, with the repo root as the app root.
+The layout keeps visual and motion parity with the original at three
+breakpoints:
 
----
+| Breakpoint | Width            |
+| ---------- | ---------------- |
+| Desktop    | ≥ 1200 px        |
+| Tablet     | 810 – 1199.98 px |
+| Phone      | ≤ 809.98 px      |
 
-## Run locally
+> **Content & licensing.** The repository ships none of the template's
+> photography, video, copy or icons. All content and media come from the CMS
+> (backend API + Cloudinary). Bundled assets are the owner's logo and
+> signature (`public/images/brand`), generated line patterns
+> (`public/patterns`) and open-licensed fonts (Inter, Figtree, Fragment Mono,
+> IBM Plex Mono — SIL Open Font License 1.1). The footer keeps a text credit to
+> the template's designer.
+
+## Routes
+
+| Route                | Page                                                     |
+| -------------------- | -------------------------------------------------------- |
+| `/`                  | Home (About section at `/#about-me`)                     |
+| `/work`              | Every published project                                  |
+| `/work/[slug]`       | Case study of one project                                |
+| `/thoughts`          | Every published article                                  |
+| `/thoughts/[slug]`   | One article                                              |
+| `/contact`           | Contact form (posts to the backend's `/api/contact`)     |
+| `/privacy-policy`    | Privacy policy                                           |
+| `/terms-of-use`      | Terms of use                                             |
+| `/ChamathDilshanC`   | CMS admin (sign-in required, not indexed)                |
+| anything else        | 404 page                                                 |
+
+`/projects`, `/blog` and `/about` (the previous site's URLs) redirect
+permanently to `/work`, `/thoughts` and `/`.
+
+Public pages render per request (`ƒ` in the build output): Next.js only puts
+the CSP nonce on its scripts for pages rendered for the request
+(`src/proxy.ts`, `SiteDocument`). CMS reads are cached and revalidated when the
+admin publishes (`/api/revalidate`), so this stays cheap.
+
+## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local     # NEXT_PUBLIC_API_URL etc. (needed by the admin UI)
-npm run dev                    # http://localhost:3000
+cp .env.example .env.local   # set NEXT_PUBLIC_API_URL
+npm run dev                  # http://localhost:3000
 ```
 
-With `NEXT_PUBLIC_API_URL` set, the **public site** reads the API and falls
-back to bundled content if it is unreachable; without it, it runs on the
-bundled content alone. The **admin UI** (`/ChamathDilshanC`) still needs the backend
-(default `http://localhost:8000`).
+| Script              | What it does                                             |
+| ------------------- | -------------------------------------------------------- |
+| `npm run dev`       | Development server (Turbopack)                           |
+| `npm run build`     | Production build                                         |
+| `npm run start`     | Serve the production build                               |
+| `npm run lint`      | ESLint (must report 0 problems)                          |
+| `npm run typecheck` | Route types + `tsc --noEmit`                             |
+| `npm test`          | Unit tests (Vitest)                                      |
+| `npm run gen:api`   | Regenerate `src/lib/api-types.ts` from the backend spec  |
 
----
+Without `NEXT_PUBLIC_API_URL` the site renders the bundled fallback content
+(profile and copy, no projects or articles) and the admin cannot sign in. See
+`.env.example` for the other variables.
 
-## Structure
+## Project structure
 
-```text
-app/
-├── (public)/          home, work, work/[slug], about, thoughts, thoughts/[slug],
-│                      contact, privacy-policy, terms-of-use (per-request render)
-├── ChamathDilshanC/   admin UI — force-dynamic, no-store, noindex
-├── api/revalidate/    on-demand cache invalidation endpoint (secret-protected)
-├── not-found.tsx      editorial 404
-├── layout.tsx         root layout, fonts (Inter + IBM Plex Mono), metadata
-├── globals.css        design tokens (Tailwind v4 @theme)
-├── sitemap.ts         environment-aware (empty on previews)
-└── robots.ts
-components/
-├── layout/   header (blend mode + mobile menu), footer, public chrome
-├── home/     one file per home section
-├── work/ thoughts/ about/ contact/ legal/ media/
-├── motion/   scroll engine primitives: reveals, parallax, in-view, marquee
-└── ui/       icons, roll text, highlight link, fit text
-content/
-├── contracts/     typed content model
-├── fixtures/      snapshot of the public API + editorial copy
-├── mappers/       API → contract mapping
-└── repositories/  PortfolioContentRepository: API-backed, with a local fallback
-lib/          seo, text, format, contact, media, api client (admin), cache tags
-styles/editorial.css   motion keyframes, textures, effect classes
-tests/        Vitest suites; tests/e2e Playwright specs
-docs/frontend/        design, architecture, QA and integration documents
+```
+public/
+  fonts/              self-hosted open-licensed fonts (woff2)
+  images/brand/       owner logo and signature (fallbacks when the CMS has none)
+  patterns/           line patterns used as section backgrounds
+src/
+  app/
+    (site)/           public routes; layout.tsx renders SiteDocument (nav, footer, smooth scroll)
+    ChamathDilshanC/  admin panel (its own <html>, Tailwind)
+    api/              preview and revalidate endpoints
+    global-not-found.tsx, sitemap.ts, robots.ts
+  components/
+    sections/<name>/variants/*.tsx   home sections: Desktop / Tablet / Phone markup
+    pages/<page>/                    other pages; work-detail/template and thought-detail/template render any CMS item
+    layout/                          SiteDocument, navigation, footer
+    framer/                          BreakpointSwitch, Words / Chars / Highlighted
+    media/Media.tsx                  image/video with reveal, hover and caption
+    admin/                           admin UI
+  content/            contracts, repositories (API with fallback), mappers, site.ts (home data and media helpers)
+  lib/fx/             declarative effects runtime (see below)
+  lib/                api client, SEO, security headers, contact client, rich text
+  data/fx/            effect configs per page; social.ts holds fallback social URLs
+  styles/framer/      fonts, shared styles, breakpoints, runtime.css (hand-written)
+  styles/pages/       per-page styles
+tests/                Vitest unit tests
+docs/frontend/CMS_MAPPING.md   which CMS field fills which block
 ```
 
----
+## How it works
 
-## Design
+### Markup: one server-rendered layout per breakpoint
 
-The public site is an independent recreation of the layout and motion of the
-"Vertical" editorial template (https://vertical.framer.media/), adapted to this
-portfolio's own content. No template code or media is used. Start with
-`docs/frontend/IMPLEMENTATION_PLAN.md`, which indexes every design document.
+Each section renders its desktop, tablet and phone layouts side by side.
+The `.hidden-*` classes in `breakpoints.css` hide two of them with media
+queries, so the HTML is correct before any JavaScript runs and there is no
+layout shift on hydration.
 
-- **Tokens:** `app/globals.css`, documented in `docs/frontend/DESIGN_SYSTEM.md`.
-- **Breakpoints:** `m:` 810 px, `l:` 1200 px, `xl:` 1600 px.
-- **Motion:** CSS keyframes plus one small scroll engine
-  (`lib/hooks/use-scroll-progress.ts`). Everything respects
-  `prefers-reduced-motion`. See `docs/frontend/MOTION_SYSTEM.md`.
-- **Contact:** validates the form and posts it to the backend's `/api/contact`,
-  which emails it to the owner. Success is shown only once the API accepts it.
-- **Assistant, testimonials and documents:** the AI assistant (`v2.chat`) and
-  testimonials (`v2.home.testimonials`) are controlled from the CMS. Protected
-  experience documents are viewed through the API; their storage address is
-  never sent to the browser.
+The markup is a faithful port of the original pages. It keeps their class
+names (`framer-xxxxxx`), which the stylesheets target, and their inline
+starting styles (for example `opacity: 0; transform: translateY(…)` for
+elements that animate in). It was generated once by a conversion script and
+is now maintained by hand like any other source file.
 
-## Content
+Text and media in that markup come from the CMS. Word- and letter-split text
+is rendered by `Words` / `Chars` (`src/components/framer/Words.tsx`), which
+produce exactly the spans the effects animate, so CMS text keeps the original
+motion. `docs/frontend/CMS_MAPPING.md` lists which field fills which block.
 
-Pages read content only through `getRepository()`
-(`content/repositories/index.ts`). It uses the API when configured; the bundled
-fixtures are the fallback and the offline default:
+### Motion: a small declarative runtime (`src/lib/fx`)
 
-```bash
-npm run snapshot:content   # refresh content/fixtures/*.json from the public API (GET only)
+Each route renders `<EffectsRuntime data={pageFx} />` with its
+`data/fx/<page>.json`. The runtime merges it with `fx/layout.json` and reads
+these hooks after hydration (and again after every client-side navigation):
+
+| Hook                       | Meaning                                                                 |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `data-fx="<key>"`          | looks up `effects[key]` for the active breakpoint                       |
+| `data-fx-variant='{…}'`    | "variant appear": switch a component's variant class when in view      |
+| `data-fx-hover-variant`    | add a `hover` class on pointer-enter (nav links, buttons)              |
+| `data-fx-ticker='{…}'`     | endless marquee (`velocity` px/s, `gap`, `direction`)                   |
+| `data-framer-appear-id`    | on-load appear animation from `appear[id]`                              |
+
+`effects` entries are `{ default, tablet?, phone? }`. A breakpoint value of
+`null` means that effect is off at that breakpoint. Supported effect types:
+
+| Effect            | Module                        | Behaviour                                                        |
+| ----------------- | ----------------------------- | ---------------------------------------------------------------- |
+| `styleAppear`     | `effects/style-appear.ts`     | animate from an `enter` state when in view / on scroll direction |
+| `parallax`        | `effects/parallax.ts`         | scroll speed relative to the page                                |
+| `scrollTransform` | `effects/scroll-transform.ts` | spring-smoothed keyframes driven by scroll progress              |
+| `loop`            | `effects/loop.ts`             | mirrored/repeating loop, paused off-screen                       |
+| `text`            | `effects/text-reveal.ts`      | per word/character/line staggered text reveal                    |
+| `hover`           | `effects/hover.ts`            | `whileHover`-style transform                                     |
+
+Several transforms can drive the same element (an appear plus a parallax, for
+example). `FxNode` (`fx-node.ts`) composes them into one `transform`/`opacity`
+write per frame: translations and rotations add, scale and opacity multiply.
+A percentage translate in the server-rendered style (Framer's
+`translate(-50%, -50%)` centring) is kept in front of the composed transform.
+
+Component behaviours of the original are ported as dedicated modules:
+
+| Module                          | Behaviour                                                              |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `effects/variants.ts`           | FLIP-animated variant switching (marker lines, arrows, buttons)        |
+| `effects/variant-content.ts`    | elements that exist only in one variant (Work Types arrow icon)         |
+| `effects/phone-menu.ts`         | phone navigation open/close                                            |
+| `effects/scroll-text-reveal.ts` | characters light up while scrolling (home quote, case-study overview)  |
+| `effects/stroke-draw.ts`        | SVG icon stroke draw-in                                                |
+| `effects/image-fade.ts`         | logo sizing to its aspect ratio + fade-in                              |
+| `effects/scroll-to-top.ts`      | footer "back to top" button                                            |
+| `effects/contact-form.ts`       | contact form: Disabled / Default / Loading / Success / Error button    |
+| `effects/share-buttons.ts`      | "share this" icons: share dialogs, spring hover / focus                |
+| `effects/ticker.ts`             | 404 page "404 404 …" marquees                                          |
+
+`prefers-reduced-motion` is respected: elements jump to their final state and
+scroll-linked motion is disabled.
+
+### Performance
+
+- **Media**: images and videos are served by Cloudinary. `<img>` tags are
+  lazy, and media inside hidden breakpoint layouts is not downloaded.
+- **Video**: `preload="none"`; a video loads only when it first scrolls into
+  view.
+- **Fonts**: `font-display: swap`; the two Inter weights used by most headings
+  are preloaded. `/fonts` is served with `Cache-Control: immutable`.
+- **Data**: one cached read per CMS resource per request
+  (`getHomeData` is memoised with React `cache`).
+
+## Editing guide
+
+- **Change content:** sign in at `/ChamathDilshanC` and edit Profile,
+  Sections (home blocks, page copy, SEO), Projects or Blog. Publishing
+  revalidates the site.
+- **Change layout or motion:** edit the section markup (all three breakpoint
+  copies) or its entry in `src/data/fx/<page>.json`.
+- **Wire a new CMS field into the markup:** pass it as a prop or read it with
+  `getHomeData()`; render split text with `Words` / `Chars` so effects keep
+  working; use `toImage` / `toMedia` for media.
+- **Add an effect to an element:** add `data-fx="my-key"` and a matching entry
+  in the page's fx file, with a starting inline style equal to its `enter`
+  state.
+
+## Documentation conventions
+
+Every source file starts with a header:
+
+```ts
+/**
+ * @file Name.tsx
+ * @description What the file contains.
+ * @author ChamathDilshanC
+ * @created YYYY-MM-DD
+ * @lastModified YYYY-MM-DD
+ */
 ```
 
-Edit content in the admin CMS; saves revalidate the affected pages.
-`npm run export:seed:v2` writes the new-site section defaults for the API.
-The CMS integration is described in `docs/frontend/CMS_INTEGRATION.md`.
-
-## Rendering, caching and SEO
-
-- Public pages render per request so the nonce-based CSP in `proxy.ts`
-  applies to every script. The CSP is not relaxed.
-- Admin pages: `force-dynamic` + `force-no-store`. Admin server reads go
-  through `lib/api.ts`; tags in `lib/cache-tags.ts` match the backend's.
-- Only production deployments are indexable. Previews serve `Disallow: /`
-  and an empty sitemap. The old `/projects…` and `/blog…` URLs redirect
-  (308) to `/work…` and `/thoughts…`.
-
----
-
-## API types
-
-Types are generated from the backend OpenAPI schema — never hand-written:
-
-```bash
-npm run gen:api        # writes lib/api-types.ts (gitignored)
-```
-
----
-
-## Scripts
-
-| Command | Does |
-|---|---|
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest (unit and integration) |
-| `npm run test:e2e` | Playwright e2e, axe and reduced motion (run `npm run build` first) |
-| `npm run snapshot:content` | Refresh public content fixtures from the API |
-| `npm run gen:api` | Regenerate API types from OpenAPI |
-
-Visual regression is opt-in:
-`VISUAL=1 npm run test:e2e -- visual.spec.ts` (create baselines once with
-`--update-snapshots`).
-
----
-
-## Commit policy
-
-Author and committer must be `ChamathDilshanC`. No AI attribution trailers.
-Source files carry the JSDoc header described in `AGENTS.md`. See `GITPUSH.md`
-in the main repo.
+Exported functions, components and hooks use JSDoc/TSDoc with `@param`,
+`@returns`, `@throws` (when relevant) and `@example`. Component docs describe
+purpose, props and behaviour; hook docs describe state and side effects.
+Non-obvious logic carries inline comments. See `CLAUDE.md` and `AGENTS.md` for
+the instructions given to coding agents.

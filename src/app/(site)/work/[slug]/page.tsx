@@ -1,0 +1,68 @@
+/**
+ * @file page.tsx
+ * @description Route `/work/[slug]`: one work case study, read from the CMS.
+ *              Rendered per request (CSP nonce, see SiteDocument); CMS reads
+ *              are cached and revalidated when the admin publishes.
+ * @author ChamathDilshanC
+ * @created 2026-12-04
+ * @lastModified 2026-12-05
+ */
+
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { WorkDetailPage } from "@/components/pages/work-detail/template/WorkDetailPage";
+import { EffectsRuntime } from "@/components/providers/EffectsRuntime";
+import { getRepository } from "@/content/repositories";
+import fx from "@/data/fx/work-detail.json";
+import type { FxData } from "@/lib/fx/types";
+import { pageMetadata } from "@/lib/seo";
+import "@/styles/pages/work-detail.css";
+
+/** Route parameters. */
+interface Params {
+  slug: string;
+}
+
+/**
+ * SEO metadata of the requested project (its SEO fields, else title and summary).
+ *
+ * @param {{ params: Promise<Params> }} props - Route props.
+ * @returns {Promise<Metadata>} Page metadata.
+ */
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getRepository().getProjectBySlug(slug);
+  if (!project) return { title: "Project not found", robots: { index: false } };
+  const image = project.thumbnail?.src || project.cover.src || null;
+  return pageMetadata({
+    title: project.seo.title || project.title,
+    description: project.seo.description || project.summary,
+    path: `/work/${slug}`,
+    image,
+  });
+}
+
+/**
+ * Renders a work case study.
+ *
+ * @param {{ params: Promise<Params> }} props - Route props.
+ * @returns {Promise<React.JSX.Element>} The page.
+ * @throws {Error} Triggers the 404 page (via `notFound()`) for unknown slugs.
+ */
+export default async function Page({ params }: { params: Promise<Params> }): Promise<React.JSX.Element> {
+  const { slug } = await params;
+  const repository = getRepository();
+  const [project, projects, home] = await Promise.all([
+    repository.getProjectBySlug(slug),
+    repository.getProjects(),
+    repository.getHomeContent(),
+  ]);
+  if (!project) notFound();
+  const testimonial = home.testimonials.items.find((t) => t.visible && t.projectSlug === slug) ?? null;
+  return (
+    <>
+      <WorkDetailPage project={project} more={projects.filter((p) => p.slug !== slug)} testimonial={testimonial} />
+      <EffectsRuntime data={fx as unknown as FxData} />
+    </>
+  );
+}

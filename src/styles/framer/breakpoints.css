@@ -1,0 +1,37 @@
+/**
+ * @file breakpoints.css
+ * @description Breakpoint visibility helpers for every page and the shared layout. Desktop >= 1200px, Tablet 810-1199.98px, Phone <= 809.98px.
+ * @author ChamathDilshanC
+ * @created 2026-12-04
+ * @lastModified 2026-12-04
+ */
+@media(min-width: 1200px){.hidden-147ebue{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-1qb745e{display:none!important}}
+@media(max-width: 809.98px){.hidden-1804j3v{display:none!important}}
+@media(min-width: 1200px){.hidden-1agdyil{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-acnwf{display:none!important}}
+@media(max-width: 809.98px){.hidden-fqooh{display:none!important}}
+@media(min-width: 1200px){.hidden-1gqnpdj{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-hm6o2c{display:none!important}}
+@media(max-width: 809.98px){.hidden-1bo8khc{display:none!important}}
+@media(min-width: 1200px){.hidden-wrdywn{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-gg0fzl{display:none!important}}
+@media(max-width: 809.98px){.hidden-kwz4zx{display:none!important}}
+@media(min-width: 1200px){.hidden-1qv14n6{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-1nkpurq{display:none!important}}
+@media(max-width: 809.98px){.hidden-1smrl3k{display:none!important}}
+@media(min-width: 1200px){.hidden-1c3y1d0{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-l0x41m{display:none!important}}
+@media(max-width: 809.98px){.hidden-138cugt{display:none!important}}
+@media(min-width: 1200px){.hidden-14y2miu{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-1fftapx{display:none!important}}
+@media(max-width: 809.98px){.hidden-n8m6gu{display:none!important}}
+@media(min-width: 1200px){.hidden-vep1vu{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-1ej6ncf{display:none!important}}
+@media(max-width: 809.98px){.hidden-p44r6z{display:none!important}}
+@media(min-width: 1200px){.hidden-1yhvz1a{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-oabn1r{display:none!important}}
+@media(max-width: 809.98px){.hidden-10d7mb8{display:none!important}}
+@media(min-width: 1200px){.hidden-1guz46k{display:none!important}}
+@media(min-width: 810px) and (max-width: 1199.98px){.hidden-ziyve2{display:none!important}}
+@media(max-width: 809.98px){.hidden-1wiy2vc{display:none!important}}

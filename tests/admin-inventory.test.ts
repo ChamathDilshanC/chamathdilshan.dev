@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { filterAssets, likelyDuplicates, parseManifest, sortBy, uncovered, type Asset, type CleanupPlan } from "../lib/admin/inventory";
+import { filterAssets, likelyDuplicates, parseManifest, sortBy, uncovered, type Asset, type CleanupPlan } from "../src/lib/admin/inventory";
 
 const asset = (publicId: string, extra: Partial<Asset> = {}): Asset => ({
   publicId, kind: "image", format: "jpg", bytes: 10, width: 4, height: 3, ratio: "4:3", duration: null, createdAt: null,

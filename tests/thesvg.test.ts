@@ -14,7 +14,7 @@ import {
   parseIconUrl,
   searchIcons,
   type TheSvgIcon,
-} from "../lib/thesvg";
+} from "../src/lib/thesvg";
 
 const icon = (
   slug: string,

@@ -1,7 +1,15 @@
+/**
+ * @file media.test.ts
+ * @description Unit tests for media.
+ * @author ChamathDilshanC
+ * @created 2026-11-05
+ * @lastModified 2026-12-05
+ */
+
 import { describe, expect, it } from "vitest";
 
-import { cloudinaryLoader, faceArea, faceInfoUrl, isCloudinary, placeholderUrl, videoPoster, videoSrc } from "../lib/media";
-import { DOCUMENT_LIMIT, normalizeUploadFolder, rejectDocumentReason } from "../lib/admin/upload";
+import { cloudinaryLoader, faceArea, faceInfoUrl, isCloudinary, placeholderUrl, videoPoster, videoSrc } from "../src/lib/media";
+import { DOCUMENT_LIMIT, normalizeUploadFolder, rejectDocumentReason } from "../src/lib/admin/upload";
 
 const image = "https://res.cloudinary.com/demo/image/upload/v1730000000/site/shot.png";
 const video = "https://res.cloudinary.com/demo/video/upload/v1730000000/site/demo.mp4";

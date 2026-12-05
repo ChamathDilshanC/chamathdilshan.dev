@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { acceptFor, checkMedia, formatOf, requirements, type MediaSpec } from "../lib/admin/media-specs";
+import { acceptFor, checkMedia, formatOf, requirements, type MediaSpec } from "../src/lib/admin/media-specs";
 
 const cover: MediaSpec = {
   key: "project.cover",

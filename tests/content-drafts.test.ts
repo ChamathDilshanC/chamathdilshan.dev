@@ -9,11 +9,11 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { omit, withoutFields } from "../components/admin/draft-editor";
-import { ApiPortfolioRepository } from "../content/repositories/api-repository";
-import type { apiGet } from "../lib/api";
-import { contentPath, draftIds, VISIBILITY_FIELDS } from "../lib/admin/content";
-import { leavesEditor, type LinkClick } from "../lib/admin/unsaved";
+import { omit, withoutFields } from "../src/components/admin/draft-editor";
+import { ApiPortfolioRepository } from "../src/content/repositories/api-repository";
+import type { apiGet } from "../src/lib/api";
+import { contentPath, draftIds, VISIBILITY_FIELDS } from "../src/lib/admin/content";
+import { leavesEditor, type LinkClick } from "../src/lib/admin/unsaved";
 
 describe("versioned items", () => {
   it("addresses one item", () => {

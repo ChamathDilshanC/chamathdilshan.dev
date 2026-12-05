@@ -8,8 +8,8 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { ADMIN, ADMIN_NAV, activeEntry, breadcrumbs, NAV_GROUPS } from "../lib/admin/navigation";
-import { matches } from "../lib/admin/search";
+import { ADMIN, ADMIN_NAV, activeEntry, breadcrumbs, NAV_GROUPS } from "../src/lib/admin/navigation";
+import { matches } from "../src/lib/admin/search";
 
 describe("admin navigation", () => {
   it("groups every module with a unique destination", () => {
