@@ -121,6 +121,8 @@ export const home: HomeContent = {
     label: ["Index — 26.09", "Selected work"],
     statement: ["Interfaces become tools.", "Services become products."],
     body: "Typed contracts set the pace. Tests hold the line. Each project started as a question and shipped as something people can use.",
+    coverImage: null,
+    detailImage: null,
     projectSlugs: ["main-docmind-ai", "vibenet-main", "nexuscart-microservices-monorepo"],
     placeholders: [],
   },

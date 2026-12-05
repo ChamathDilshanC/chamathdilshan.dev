@@ -30,6 +30,7 @@ const SECTION_KEYWORDS: Record<string, string> = {
   "v2.profile": "hero portrait portraits photo picture image about quote contact background avatar logo signature brand branding name email socials",
   "v2.navigation": "menu links header footer",
   "v2.seo": "title description social image share google",
+  "v2.home.selected-work": "right image cover detail thumbnails projects links shipped systems",
 };
 
 /**

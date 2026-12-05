@@ -102,6 +102,19 @@ const HOME_IMAGES: Partial<Record<keyof HomeContent, string[]>> = {
   unknown: ["image", "secondImage"],
 };
 
+/**
+ * Optional owner images of home blocks: empty in the CMS (`url: ""`) or
+ * missing from content saved before the field existed, they read as null.
+ */
+const HOME_OPTIONAL_IMAGES: Partial<Record<keyof HomeContent, string[]>> = {
+  selectedWork: ["coverImage", "detailImage"],
+};
+
+const EMPTY_IMAGE: SectionImage = { url: "", alt: "", focalX: null, focalY: null };
+
+/** Writes an optional image back in the CMS shape; nothing becomes an empty slot. */
+const toOptionalImage = (asset: MediaAsset | null | undefined): SectionImage => (asset ? toImage(asset) : EMPTY_IMAGE);
+
 /** Optional slot videos of home blocks (`{ kind, url, alt, poster }` in the CMS). */
 const HOME_VIDEOS: Partial<Record<keyof HomeContent, string[]>> = {
   principles: ["panelVideo"],
@@ -180,7 +193,8 @@ export function toSections(content: EditorialContent): Sections {
       sections[key] = { [list]: value };
       continue;
     }
-    const images = mapImages<Json>(value as object, HOME_IMAGES[block] ?? [], toImage as (image: never) => unknown);
+    const required = mapImages<Json>(value as object, HOME_IMAGES[block] ?? [], toImage as (image: never) => unknown);
+    const images = mapImages<Json>(required, HOME_OPTIONAL_IMAGES[block] ?? [], toOptionalImage as (image: never) => unknown);
     const videos = mapImages<Json>(images, HOME_VIDEOS[block] ?? [], toSlotVideo as (video: never) => unknown);
     sections[key] = mapImages<Json>(videos, HOME_MEDIA_LISTS[block] ?? [], toMediaList as (items: never) => unknown);
   }
@@ -226,7 +240,8 @@ export function fromSections(sections: Sections, fallback: EditorialContent): Ed
     home[block] = read<unknown>(key, fallback.home[block], (data) => {
       const list = LIST_BLOCKS[block];
       if (list) return data[list];
-      const images = mapImages<Json>(data, HOME_IMAGES[block] ?? [], fromImage as (image: never) => unknown);
+      const required = mapImages<Json>(data, HOME_IMAGES[block] ?? [], fromImage as (image: never) => unknown);
+      const images = mapImages<Json>(required, HOME_OPTIONAL_IMAGES[block] ?? [], optionalImage as (image: never) => unknown);
       const videos = mapImages<Json>(images, HOME_VIDEOS[block] ?? [], fromSlotVideo as (video: never) => unknown);
       const value = mapImages<Json>(videos, HOME_MEDIA_LISTS[block] ?? [], fromMediaList as (items: never) => unknown);
       // The API trims strings; the ring needs its trailing gap to repeat cleanly.

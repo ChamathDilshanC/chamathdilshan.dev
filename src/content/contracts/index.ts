@@ -350,6 +350,10 @@ export interface HomeContent {
     label: [string, string];
     statement: [string, string];
     body: string;
+    /** The owner's own right-hand image (top); empty means the first project's cover. */
+    coverImage?: MediaAsset | null;
+    /** The owner's own right-hand image (bottom); empty means the first project's first gallery image. */
+    detailImage?: MediaAsset | null;
     projectSlugs: string[];
     /** Stand-in media for spots no project fills yet (three thumbnails, then the cover and the detail image). */
     placeholders?: MediaAsset[];
