@@ -256,6 +256,14 @@ video:not([controls])::-webkit-media-controls {
     --framer-line-height: 1.6em;
   }
 }
+/* Body paragraphs are justified (owner's request); hyphenation keeps the
+   word gaps even on the narrow phone column. Lists stay start-aligned. */
+.thoughts-type p.framer-text.article-text {
+  --framer-text-alignment: justify;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
 .thoughts-type .article-text strong {
   color: var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9));
 }
