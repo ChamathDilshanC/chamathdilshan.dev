@@ -7,13 +7,14 @@
  *              404 page, which renders outside every layout.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 import { preconnect, preload } from "react-dom";
 import { ActiveLinks } from "@/components/layout/ActiveLinks";
 import { Footer } from "@/components/layout/footer/Footer";
 import { Navigation } from "@/components/layout/navigation/Navigation";
+import { NoDrag } from "@/components/layout/NoDrag";
 import { PrefetchRoutes } from "@/components/layout/PrefetchRoutes";
 import { SmoothScrollContainer } from "@/components/layout/SmoothScrollContainer";
 import "@/styles/framer/fonts.css";
@@ -63,6 +64,7 @@ export function SiteDocument({ children }: Readonly<{ children: React.ReactNode 
         <div id="overlay" />
         <ActiveLinks />
         <PrefetchRoutes />
+        <NoDrag />
       </body>
     </html>
   );

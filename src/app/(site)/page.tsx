@@ -6,7 +6,7 @@
  *              the root layout.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 import { SvgTemplates } from "@/components/layout/SvgTemplates";
@@ -23,6 +23,7 @@ import {
   ImageGallery,
   Intro,
   Process,
+  Resume,
   Showcase,
   WorkTypes,
 } from "@/components/sections";
@@ -59,6 +60,8 @@ export default function HomePage(): React.JSX.Element {
           <CreativePhilosophy />
           <Showcase />
           <Exhibition />
+          {/* Before About: About is the template's sticky last section (the footer slides over it), so anything after it would scroll underneath. */}
+          <Resume />
           <About />
         </main>
       </div>
