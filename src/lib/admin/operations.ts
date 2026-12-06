@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 export type Totals = {
@@ -44,6 +44,43 @@ export type AnalyticsReport = {
 
 export type Check = { id: string; label: string; status: "ok" | "error" | "unverified" | "not_configured"; detail: string };
 export type SystemReport = { checkedAt: string; checks: Check[] };
+
+/** Outcome of `POST /api/admin/system/cache/refresh`, per cache layer. */
+export type CacheRefresh = {
+  refreshedAt: string;
+  tags: string[];
+  redis: "ok" | "error" | "skipped";
+  site: "ok" | "error" | "skipped";
+};
+
+/**
+ * Words for the result of "Refresh caches": success only when no layer
+ * failed, and the failed layer named otherwise.
+ *
+ * @param result - The API's answer.
+ * @returns `ok` and a title and description for the toast.
+ * @example refreshSummary({ refreshedAt: "", tags: [], redis: "ok", site: "error" }).ok // false
+ */
+export function refreshSummary(result: CacheRefresh): { ok: boolean; title: string; description: string } {
+  const failed = [result.redis === "error" && "API cache (Redis)", result.site === "error" && "website cache"].filter(
+    (layer): layer is string => Boolean(layer),
+  );
+  if (failed.length > 0) {
+    return {
+      ok: false,
+      title: "Some caches were not refreshed",
+      description: `${failed.join(" and ")} failed; check "Page revalidation" and "Cache" below. Entries still expire within an hour.`,
+    };
+  }
+  const skipped = [result.redis === "skipped" && "API cache", result.site === "skipped" && "website"].filter(Boolean);
+  return {
+    ok: true,
+    title: "Caches refreshed",
+    description: skipped.length
+      ? `Done. Not configured here: ${skipped.join(" and ")}.`
+      : "The API and the website now serve the latest content; main pages are rebuilding.",
+  };
+}
 
 export type RangeKey = "today" | "7" | "30" | "90" | "custom";
 
