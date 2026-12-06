@@ -3,9 +3,10 @@
  * @description Route `/terms-of-use`: Terms of use page.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
+import { StructuredData } from "@/components/layout/StructuredData";
 import { TermsOfUsePage } from "@/components/pages/terms-of-use/TermsOfUsePage";
 import { EffectsRuntime } from "@/components/providers/EffectsRuntime";
 import fx from "@/data/fx/terms-of-use.json";
@@ -25,6 +26,7 @@ export default function Page(): React.JSX.Element {
   return (
     <>
       <TermsOfUsePage />
+      <StructuredData />
       <EffectsRuntime data={fx as unknown as FxData} />
     </>
   );

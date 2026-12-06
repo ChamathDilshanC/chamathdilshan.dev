@@ -6,17 +6,19 @@
  *              the admin publishes.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-07
  */
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StructuredData } from "@/components/layout/StructuredData";
 import { WorkDetailPage } from "@/components/pages/work-detail/template/WorkDetailPage";
 import { EffectsRuntime } from "@/components/providers/EffectsRuntime";
 import { getRepository } from "@/content/repositories";
 import fx from "@/data/fx/work-detail.json";
 import type { FxData } from "@/lib/fx/types";
 import { pageMetadata } from "@/lib/seo";
+import { breadcrumbNode, projectNode } from "@/lib/structured-data";
 import "@/styles/pages/work-detail.css";
 
 /** Route parameters. */
@@ -77,6 +79,7 @@ export default async function Page({ params }: { params: Promise<Params> }): Pro
   return (
     <>
       <WorkDetailPage project={project} more={projects.filter((p) => p.slug !== slug)} testimonial={testimonial} skills={skills} />
+      <StructuredData nodes={[projectNode(project), breadcrumbNode([["Work", "/work"], [project.title, `/work/${slug}`]])]} />
       <EffectsRuntime data={fx as unknown as FxData} />
     </>
   );

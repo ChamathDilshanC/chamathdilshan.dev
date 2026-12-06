@@ -9,6 +9,7 @@
  * @lastModified 2026-12-07
  */
 
+import { StructuredData } from "@/components/layout/StructuredData";
 import { SvgTemplates } from "@/components/layout/SvgTemplates";
 import { routeMetadata } from "@/content/metadata";
 import { EffectsRuntime } from "@/components/providers/EffectsRuntime";
@@ -66,6 +67,8 @@ export default function HomePage(): React.JSX.Element {
         </main>
       </div>
       <SvgTemplates />
+      {/* The home page is the owner's profile page: Person, WebSite and ProfilePage. */}
+      <StructuredData profilePage />
       <EffectsRuntime data={homeFx as unknown as FxData} />
     </>
   );

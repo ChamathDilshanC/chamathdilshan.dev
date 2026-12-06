@@ -5,13 +5,25 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 import type { Metadata } from "next";
 import { createElement, type ReactNode } from "react";
 
-export const siteUrl = "https://chamathdilshan.com";
+/**
+ * The site's canonical origin. Vercel serves the site on www and redirects
+ * the bare domain there (308), so canonical links, Open Graph URLs, the
+ * sitemap and JSON-LD must name www: a canonical URL that redirects tells
+ * search engines two different things about which URL is the real one.
+ */
+export const siteUrl = "https://www.chamathdilshan.com";
 export const siteName = "Chamath Dilshan";
+
+/**
+ * The generated social card (`src/app/og.png/route.tsx`), used whenever a
+ * page and the CMS have no image, so every shared link gets a large preview.
+ */
+export const DEFAULT_OG_IMAGE = { url: "/og.png", width: 1200, height: 630 } as const;
 
 /** Every static public route (sitemap, link checks). Admin routes never belong here. */
 export const STATIC_ROUTES = ["/", "/work", "/thoughts", "/contact", "/privacy-policy", "/terms-of-use"] as const;
@@ -54,7 +66,7 @@ export interface PageMetadataInput {
  */
 export function pageMetadata({ title, description, path, image, type = "website", publishedTime, siteName: name = siteName }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
-  const images = image ? [absoluteUrl(image)] : undefined;
+  const images = [absoluteUrl(image || DEFAULT_OG_IMAGE.url)];
   return {
     title,
     description,
@@ -65,14 +77,14 @@ export function pageMetadata({ title, description, path, image, type = "website"
       description,
       url,
       siteName: name,
-      ...(images ? { images } : {}),
+      images,
       ...(type === "article" && publishedTime ? { publishedTime } : {}),
     },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      ...(images ? { images } : {}),
+      images,
     },
   };
 }

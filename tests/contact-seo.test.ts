@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-04
+ * @lastModified 2026-12-07
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -83,13 +83,15 @@ describe("pageMetadata", () => {
   it("sets a canonical path and matching social cards", () => {
     const meta = pageMetadata({ title: "Work", description: "Projects", path: "/work", image: "https://cdn.example.com/a.jpg" });
     expect(meta.alternates?.canonical).toBe("/work");
-    expect(meta.openGraph).toMatchObject({ url: "https://chamathdilshan.com/work", images: ["https://cdn.example.com/a.jpg"] });
+    expect(meta.openGraph).toMatchObject({ url: "https://www.chamathdilshan.com/work", images: ["https://cdn.example.com/a.jpg"] });
     expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
   });
 
-  it("falls back to a small card without an image and resolves relative paths", () => {
-    expect(pageMetadata({ title: "A", description: "B", path: "/" }).twitter).toMatchObject({ card: "summary" });
-    expect(absoluteUrl("/thoughts/x")).toBe("https://chamathdilshan.com/thoughts/x");
+  it("falls back to the generated card without an image and resolves relative paths", () => {
+    const meta = pageMetadata({ title: "A", description: "B", path: "/" });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["https://www.chamathdilshan.com/og.png"] });
+    expect(meta.openGraph).toMatchObject({ images: ["https://www.chamathdilshan.com/og.png"] });
+    expect(absoluteUrl("/thoughts/x")).toBe("https://www.chamathdilshan.com/thoughts/x");
   });
 });
 

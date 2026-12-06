@@ -187,6 +187,33 @@ scroll-linked motion is disabled.
 - **Data**: one cached read per CMS resource per request
   (`getHomeData` is memoised with React `cache`).
 
+### Search, answer and generative engines (SEO, AEO, GEO)
+
+- **One canonical origin:** `siteUrl` is `https://www.chamathdilshan.com`,
+  the host Vercel serves (the bare domain redirects there). Canonical links,
+  Open Graph URLs, the sitemap and JSON-LD all use it.
+- **Structured data:** every public page prints one JSON-LD `@graph`
+  (`src/components/layout/StructuredData.tsx`, built by
+  `src/lib/structured-data.ts`): the WebSite and the owner as a Person under
+  stable `@id`s (`/#website`, `/#person`), with `sameAs` links to his
+  profiles elsewhere, plus what the page is about: ProfilePage (home),
+  CollectionPage (work), Blog (thoughts), CreativeWork (a project),
+  BlogPosting (an article), ContactPage and BreadcrumbList. All of it comes
+  from the CMS.
+- **AI crawlers:** `robots.txt` names the crawlers of AI assistants and
+  answer engines (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) and
+  allows them the public site, so they can cite it. The admin and API stay
+  disallowed for every crawler.
+- **`/llms.txt`:** a markdown summary of the owner, his profiles, projects,
+  articles and skills for language models (`src/lib/llms.ts`), prerendered
+  and refreshed when the admin publishes.
+- **Social card:** `/og.png` (`src/app/og.png/route.tsx`) is generated from
+  the profile and used whenever a page and the CMS's SEO settings have no
+  image, so every shared link gets a large preview.
+
+After a deploy, submit `https://www.chamathdilshan.com/sitemap.xml` in
+Google Search Console and Bing Webmaster Tools.
+
 ### Christmas season (1–31 December)
 
 Every December, public pages get falling snow, a Lottie Santa in the

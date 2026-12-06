@@ -5,13 +5,13 @@
  *              SEO settings. The admin (/ChamathDilshanC) has its own root layout.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 import type { Metadata, Viewport } from "next";
 import { SiteDocument } from "@/components/layout/SiteDocument";
 import { getRepository } from "@/content/repositories";
-import { absoluteUrl, indexable, siteUrl } from "@/lib/seo";
+import { absoluteUrl, DEFAULT_OG_IMAGE, indexable, siteUrl } from "@/lib/seo";
 
 /**
  * Site-wide metadata defaults from the CMS (SEO defaults and profile).
@@ -21,15 +21,16 @@ import { absoluteUrl, indexable, siteUrl } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const repository = getRepository();
   const [seo, profile] = await Promise.all([repository.getSeoContent(), repository.getProfile()]);
-  const images = seo.socialImage?.src ? [absoluteUrl(seo.socialImage.src)] : undefined;
+  // The CMS social image when set, else the generated card (src/app/og.png).
+  const images = [absoluteUrl(seo.socialImage?.src || DEFAULT_OG_IMAGE.url)];
   return {
     metadataBase: new URL(siteUrl),
     title: { default: seo.defaultTitle, template: `%s — ${seo.siteName}` },
     description: seo.defaultDescription,
     applicationName: seo.siteName,
     authors: [{ name: profile.name, url: siteUrl }],
-    openGraph: { type: "website", siteName: seo.siteName, url: siteUrl, locale: "en_US", ...(images ? { images } : {}) },
-    twitter: { card: images ? "summary_large_image" : "summary", ...(images ? { images } : {}) },
+    openGraph: { type: "website", siteName: seo.siteName, url: siteUrl, locale: "en_US", images },
+    twitter: { card: "summary_large_image", images },
     // Preview deployments must never be indexed.
     robots: indexable() ? { "max-image-preview": "large" } : { index: false, follow: false },
     icons: {

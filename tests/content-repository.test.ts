@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -129,9 +129,9 @@ describe("routing and indexing", () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     const repository = new LocalPortfolioRepository();
     const [projects, articles] = await Promise.all([repository.getProjects(), repository.getArticles()]);
-    expect(urls).toContain("https://chamathdilshan.com/work");
-    for (const project of projects) expect(urls).toContain(`https://chamathdilshan.com/work/${project.slug}`);
-    for (const article of articles) expect(urls).toContain(`https://chamathdilshan.com/thoughts/${article.slug}`);
+    expect(urls).toContain("https://www.chamathdilshan.com/work");
+    for (const project of projects) expect(urls).toContain(`https://www.chamathdilshan.com/work/${project.slug}`);
+    for (const article of articles) expect(urls).toContain(`https://www.chamathdilshan.com/thoughts/${article.slug}`);
     expect(urls.some((url) => /ChamathDilshanC|\/api\//.test(url))).toBe(false);
   });
 
@@ -143,8 +143,10 @@ describe("routing and indexing", () => {
 
   it("blocks only the admin surface and API in production robots", () => {
     vi.stubEnv("VERCEL_ENV", "production");
-    const rules = robots().rules as { disallow: string[] };
-    expect(rules.disallow).toEqual(expect.arrayContaining(["/ChamathDilshanC", "/api/"]));
-    expect(rules.disallow).not.toContain("/_next/");
+    const groups = robots().rules as Array<{ disallow: string[] }>;
+    for (const rules of groups) {
+      expect(rules.disallow).toEqual(expect.arrayContaining(["/ChamathDilshanC", "/api/"]));
+      expect(rules.disallow).not.toContain("/_next/");
+    }
   });
 });

@@ -6,17 +6,19 @@
  *              the admin publishes.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StructuredData } from "@/components/layout/StructuredData";
 import { ThoughtDetailPage } from "@/components/pages/thought-detail/template/ThoughtDetailPage";
 import { EffectsRuntime } from "@/components/providers/EffectsRuntime";
 import { getRepository } from "@/content/repositories";
 import fx from "@/data/fx/thought-detail.json";
 import type { FxData } from "@/lib/fx/types";
 import { pageMetadata } from "@/lib/seo";
+import { articleNode, breadcrumbNode } from "@/lib/structured-data";
 import "@/styles/pages/thought-detail.css";
 
 /** Route parameters. */
@@ -73,6 +75,7 @@ export default async function Page({ params }: { params: Promise<Params> }): Pro
   return (
     <>
       <ThoughtDetailPage article={articles[index]} more={articles.filter((a) => a.slug !== slug)} previous={previous} />
+      <StructuredData nodes={[articleNode(articles[index]), breadcrumbNode([["Thoughts", "/thoughts"], [articles[index].title, `/thoughts/${slug}`]])]} />
       <EffectsRuntime data={fx as unknown as FxData} />
     </>
   );

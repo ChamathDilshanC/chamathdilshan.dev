@@ -3,9 +3,10 @@
  * @description Route `/privacy-policy`: Privacy policy page.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
+import { StructuredData } from "@/components/layout/StructuredData";
 import { PrivacyPolicyPage } from "@/components/pages/privacy-policy/PrivacyPolicyPage";
 import { EffectsRuntime } from "@/components/providers/EffectsRuntime";
 import fx from "@/data/fx/privacy-policy.json";
@@ -25,6 +26,7 @@ export default function Page(): React.JSX.Element {
   return (
     <>
       <PrivacyPolicyPage />
+      <StructuredData />
       <EffectsRuntime data={fx as unknown as FxData} />
     </>
   );
