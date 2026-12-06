@@ -7,7 +7,7 @@
  *              the image is hovered or focused.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 "use client";
@@ -281,8 +281,9 @@ export function GlitchImage({
       role="img"
       aria-label={image.alt || "Glitch effect image"}
     >
+      {/* Lazy: the portrait sits below the fold, and the full-width download must not compete with the first paint. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- layered absolute images, sizing handled manually */}
-      <img src={src} alt={image.alt ?? ""} decoding="async" style={{ ...LAYER, zIndex: 1, transform: hovered ? "none" : skew, transition: `transform ${hoverFadeDuration}s ease-out` }} />
+      <img src={src} alt={image.alt ?? ""} loading="lazy" decoding="async" style={{ ...LAYER, zIndex: 1, transform: hovered ? "none" : skew, transition: `transform ${hoverFadeDuration}s ease-out` }} />
       {active && (
         <div
           style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 2, opacity: hovered ? 0 : 1, transition: `opacity ${hoverFadeDuration}s ease-out`, pointerEvents: "none" }}

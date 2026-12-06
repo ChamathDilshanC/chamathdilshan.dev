@@ -43,10 +43,12 @@ export const CHRISTMAS_ASSETS = {
   wasm: "/seasonal/dotlottie-player.wasm",
   music: "/seasonal/christmas-music.mp3",
   /**
-   * Snow script, vendored from christmas-scripts.arnaullopart.com. Its own
-   * date check is deliberately wider than the season: `isChristmasSeason`
-   * decides whether it loads, and that check reads the end date as UTC
-   * midnight, so `endDate=12-31` would drop most of 31 December.
+   * Snow script, vendored from christmas-scripts.arnaullopart.com, with its
+   * red/green edge glow (a `body::after` inset shadow that tinted the whole
+   * frame orange) removed: only the snowflakes remain. Its own date check is
+   * deliberately wider than the season: `isChristmasSeason` decides whether
+   * it loads, and that check reads the end date as UTC midnight, so
+   * `endDate=12-31` would drop most of 31 December.
    */
   snow: "/seasonal/christmas-snowflakes.min.js?startDate=11-30&endDate=01-02",
 } as const;

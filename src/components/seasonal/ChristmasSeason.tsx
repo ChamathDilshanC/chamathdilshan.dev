@@ -31,8 +31,8 @@ const subscribe = (onChange: () => void) => {
  * The date is checked in the browser, against the visitor's own calendar:
  * public pages are prerendered and served from the CDN, so a server-side
  * check would be frozen at build time. Once in season, the decorations wait
- * for the browser to be idle, so they never compete with the page's own
- * first paint. Takes no props.
+ * for the page's `load` event and then for the browser to be idle, so they
+ * never compete with the page's own loading. Takes no props.
  *
  * @returns The decorations in December, otherwise `null`.
  */
@@ -42,13 +42,27 @@ export function ChristmasSeason(): React.JSX.Element | null {
 
   useEffect(() => {
     if (!inSeason) return;
-    // Safari has no requestIdleCallback; a short timeout serves the same purpose.
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(() => setIdle(true), { timeout: 3000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = globalThis.setTimeout(() => setIdle(true), 1500);
-    return () => globalThis.clearTimeout(id);
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    // Start only once the page itself has finished loading, then wait for
+    // the browser to be idle: the decorations' files (player, wasm and the
+    // animations, about 1.3 MB) must never compete with the page's own
+    // scripts, images and first paint.
+    const whenIdle = () => {
+      // Safari has no requestIdleCallback; a short timeout serves the same purpose.
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(() => setIdle(true), { timeout: 4000 });
+      } else {
+        timerId = setTimeout(() => setIdle(true), 1500);
+      }
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    return () => {
+      window.removeEventListener("load", whenIdle);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      clearTimeout(timerId);
+    };
   }, [inSeason]);
 
   return inSeason && idle ? <ChristmasDecor /> : null;

@@ -1,8 +1,8 @@
 /**
  * @file christmas.test.ts
  * @description Unit tests for the Christmas season: the 1–31 December window,
- *              the CSP allowing the Lottie CDN, and the vendored dotLottie
- *              wasm matching the installed player.
+ *              the CSP allowing the Lottie CDN, the vendored snow script
+ *              (snowflakes only) and dotLottie wasm (matching the player).
  * @author ChamathDilshanC
  * @created 2026-12-07
  * @lastModified 2026-12-07
@@ -48,6 +48,12 @@ describe("seasonal assets", () => {
     for (const url of [CHRISTMAS_ASSETS.wasm, CHRISTMAS_ASSETS.music, CHRISTMAS_ASSETS.snow]) {
       expect(url.startsWith("/seasonal/")).toBe(true);
     }
+  });
+
+  it("vendors the snow script without its full-screen edge glow", () => {
+    const script = readFileSync(path.join(process.cwd(), "public", CHRISTMAS_ASSETS.snow.split("?")[0]), "utf8");
+    expect(script).toContain("__xmas_snowflake__");
+    expect(script).not.toContain("body::after");
   });
 
   it("vendors the exact wasm build of the installed dotLottie player", () => {

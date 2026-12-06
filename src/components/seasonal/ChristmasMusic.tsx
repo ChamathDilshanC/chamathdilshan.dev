@@ -47,10 +47,14 @@ function rememberChoice(on: boolean): void {
  * Music player and its mute button. Client-only (inside ChristmasDecor).
  * Takes no props.
  *
- * Browsers block sound until the visitor interacts with the page, so the
- * music starts on their first click, tap or key press, unless they muted it
- * on an earlier visit. The file is only requested at that moment. It pauses
- * while the tab is hidden and resumes when the visitor comes back.
+ * The music tries to start on its own as soon as the decorations load,
+ * unless the visitor muted it on an earlier visit. Browsers decide whether
+ * a page may play sound before the visitor interacts with it (Chrome allows
+ * it on sites a visitor often plays media on, Safari and Firefox per their
+ * autoplay setting), and no page can override that. When the browser
+ * refuses, the music starts on the visitor's first click, tap or key press
+ * instead. It pauses while the tab is hidden and resumes when the visitor
+ * comes back.
  *
  * State: whether the audio is playing (drives the icon and label) and the
  * visitor's wish (a ref, read by the gesture and visibility listeners).
@@ -66,6 +70,7 @@ export function ChristmasMusic(): React.JSX.Element {
     wantedRef.current = wantsMusic();
 
     const audio = new Audio();
+    // Fetched by the first play() call (right away, or on the first gesture).
     audio.preload = "none";
     audio.loop = true;
     audio.volume = MUSIC_VOLUME;
@@ -86,6 +91,9 @@ export function ChristmasMusic(): React.JSX.Element {
       GESTURES.forEach((type) => window.removeEventListener(type, onGesture));
     };
     GESTURES.forEach((type) => window.addEventListener(type, onGesture, { passive: true }));
+    // Try right away; play() rejects when the browser blocks autoplay, and
+    // the gesture listeners above then start it.
+    play();
 
     // Never keep playing from a background tab; resume only if it was playing.
     const onVisibility = () => {

@@ -6,7 +6,7 @@
  *              that trails the cursor, and in-view video autoplay.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-07
  */
 
 "use client";
@@ -276,16 +276,34 @@ export function Media({
     alignItems: "center",
   };
   const fill: CSSProperties = { width: "100%", height: "100%", position: "relative" };
+  // A slice is the top or bottom half of a box twice the frame's height, so
+  // cover and the focal point apply to the whole picture, not to each half.
+  const sliceBox: CSSProperties = slice ? { position: "absolute", left: 0, height: "200%", [slice]: 0 } : {};
+  // Images render as a lazy <img> (object-fit matches background-size for
+  // cover, contain and fill), so the browser only downloads the ones near the
+  // viewport: images further down the page, or inside hidden breakpoint
+  // layouts, no longer compete with the first paint. "fit-height" has no
+  // object-fit equivalent and keeps the background image.
+  const asImg = objectFit !== "fit-height";
   const bgImage: CSSProperties = {
     width: "100%",
     height: "100%",
-    // A slice is the top or bottom half of a box twice the frame's height, so
-    // cover and the focal point apply to the whole picture, not to each half.
-    ...(slice ? { position: "absolute", left: 0, height: "200%", [slice]: 0 } : {}),
+    ...sliceBox,
     backgroundImage: `url(${src})`,
     backgroundSize: bgSize,
     backgroundPosition: position,
     backgroundRepeat: "no-repeat",
+    filter,
+    WebkitFilter: filter,
+  };
+  const imgStyle: CSSProperties = {
+    display: "block",
+    width: "100%",
+    height: "100%",
+    maxWidth: "none",
+    ...sliceBox,
+    objectFit: objectFit === "fill" ? "fill" : objectFit === "contain" ? "contain" : "cover",
+    objectPosition: position,
     filter,
     WebkitFilter: filter,
   };
@@ -348,7 +366,12 @@ export function Media({
             transition={{ duration: 0.6, ease: "easeOut" }}
             role="presentation"
           >
-            <div style={bgImage} role="img" aria-label={image.alt || undefined} />
+            {asImg ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Cloudinary sizes the file (optimizedImage); next/image would add a second resize step
+              <img src={src} alt={image.alt ?? ""} loading="lazy" decoding="async" draggable={false} style={imgStyle} />
+            ) : (
+              <div style={bgImage} role="img" aria-label={image.alt || undefined} />
+            )}
             {revealEnabled && !isSplit && <motion.div style={coverStyle} initial={coverFrom} animate={coverTo} transition={transition} aria-hidden="true" />}
             {isSplit && splitCovers}
           </motion.div>

@@ -196,17 +196,21 @@ with a mute button (`src/components/seasonal`, mounted in `SiteDocument`).
 - **Gate:** `isChristmasSeason` (`src/lib/christmas.ts`) runs in the browser
   against the visitor's local calendar, because pages are prerendered. An open
   tab drops the decorations at New Year without a reload.
-- **Cost outside December:** none. Everything sits in a lazily imported chunk
-  that is fetched only in season, after the page is idle.
+- **Cost:** none outside December. In December everything waits for the
+  page's `load` event and an idle moment, then loads as one lazy chunk. Santa
+  and the sleigh render in a shared Web Worker (off the main thread), and are
+  skipped with Data Saver on or on 2G-class connections.
 - **Assets:** the two animations stream from `lottie.host` (allowed in the
-  public CSP's `connect-src`). The dotLottie wasm, the snow script and the
-  music are self-hosted in `public/seasonal`. The public CSP also carries
-  `'wasm-unsafe-eval'` so the player can compile its wasm; the admin policy has
-  neither addition. After bumping `@lottiefiles/dotlottie-react`, copy the new
+  public CSP's `connect-src`). The dotLottie wasm, the snow script (vendored
+  with its full-screen glow removed) and the music are self-hosted in
+  `public/seasonal`. The public CSP also carries `'wasm-unsafe-eval'` so the
+  player can compile its wasm; the admin policy has neither addition. After
+  bumping `@lottiefiles/dotlottie-react`, copy the new
   `dotlottie-player.wasm` into `public/seasonal` (a test fails until you do).
-- **Music:** browsers block sound until the visitor interacts, so it starts on
-  the first click, tap or key press. It pauses in background tabs, and the
-  mute choice is remembered in `localStorage`.
+- **Music:** it tries to play as soon as the decorations load. Browsers decide
+  whether sound may start before the visitor interacts; when they refuse, it
+  starts on the first click, tap or key press. It pauses in background tabs,
+  and a mute is remembered in `localStorage`.
 - **Reduced motion:** no snow and no sleigh, and Santa stands still.
 
 ## Editing guide
