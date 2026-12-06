@@ -7,7 +7,7 @@
  *              produced by the converter.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-07
  */
 
 /* "Arrow Right" icon shown by the Work Types arrow (variant "To"). */
@@ -338,4 +338,156 @@ video:not([controls])::-webkit-media-controls {
 }
 @media (max-width: 809.98px) {
   .framer-2WIPV .framer-913fcd.framer-913fcd { height: auto; min-height: 80vh; }
+}
+
+/* --------------------------------------------------------------------------
+ * Public site: text cannot be selected and media cannot be dragged out, at
+ * the owner's request. Form fields (contact form, assistant) stay editable
+ * and selectable. Firefox ignores -webkit-user-drag; NoDrag.tsx cancels the
+ * drag there. This sheet loads only in the public document, never in admin.
+ * ------------------------------------------------------------------------ */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body :is(input, textarea, select, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+body :is(img, video, svg, a) {
+  -webkit-user-drag: none;
+}
+
+/* Hero: pure black behind the portrait. The picture is pinned right at its
+   full height, so on screens wider than 16:9 it stops short of the left
+   edge; the section's near-black (#050609) showed there as a lighter strip
+   beside the photo's own black. (0,2,1) outranks home.css's
+   `.framer-4SGL6 .framer-1ib275q`. */
+.framer-4SGL6 section.framer-1ib275q {
+  background-color: var(--token-88d5059b-bc5d-4e0a-ad79-b21e9a2c4948, rgb(0, 0, 0));
+}
+
+/* --------------------------------------------------------------------------
+ * Experience and education (Resume.tsx), between Exhibition and About (About
+ * is sticky, so nothing may follow it). Not in the
+ * original template: it borrows the About block's ink (near-black ground,
+ * #d9d9d9 display type, green accents, IBM Plex Mono labels, #292929 rules)
+ * and its 24 / 20 px page margins. Desktop: period | role | points.
+ * Tablet: period above, role | points. Phone: one column.
+ * ------------------------------------------------------------------------ */
+.resume {
+  /* Featured Study stays pinned (sticky, z 2) for the rest of the page; every
+     later template section rises above it with z 2-3, so this one does too. */
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 120px;
+  width: 100%;
+  padding: 120px 24px;
+  background-color: var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9));
+  color: var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255));
+}
+.resume__head {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  column-gap: 40px;
+  align-items: end;
+  padding-bottom: 32px;
+}
+.resume__label,
+.resume__count,
+.resume__period {
+  margin: 0;
+  font: 400 13px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--token-1beba44d-f9c2-41a1-ab56-727d8a1054a2, rgb(173, 173, 173));
+}
+.resume__label {
+  align-self: start;
+  padding-top: 12px;
+}
+.resume__count {
+  color: var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40));
+}
+.resume__title {
+  margin: 0;
+  font: 700 120px/0.85 "Inter", "Inter Placeholder", sans-serif;
+  letter-spacing: -0.07em;
+  text-transform: uppercase;
+  color: var(--token-8aca1577-3215-4424-9c20-7dcb48fa6635, rgb(217, 217, 217));
+}
+.resume__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--token-f74c6aad-28b7-4fff-9537-7db6f019ed8a, rgb(41, 41, 41));
+}
+.resume__row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1.15fr);
+  column-gap: 40px;
+  row-gap: 12px;
+  padding: 32px 0;
+  border-top: 1px solid var(--token-f74c6aad-28b7-4fff-9537-7db6f019ed8a, rgb(41, 41, 41));
+}
+.resume__period {
+  padding-top: 6px;
+}
+.resume__role {
+  margin: 0;
+  font: 700 32px/1 "Inter", "Inter Placeholder", sans-serif;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.resume__org {
+  margin: 10px 0 0;
+  font: 600 14px/1.3 "Inter", "Inter Placeholder", sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40));
+}
+.resume__points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.resume__points li {
+  position: relative;
+  padding-left: 22px;
+  font: 400 16px/1.55 "Inter", "Inter Placeholder", sans-serif;
+  letter-spacing: -0.011em;
+  color: var(--token-1beba44d-f9c2-41a1-ab56-727d8a1054a2, rgb(173, 173, 173));
+}
+.resume__points li::before {
+  content: "+";
+  position: absolute;
+  left: 0;
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40));
+}
+@media (min-width: 810px) and (max-width: 1199.98px) {
+  .resume { gap: 96px; padding: 96px 20px; }
+  .resume__head { grid-template-columns: minmax(0, 1fr) auto; }
+  .resume__label { grid-column: 1 / -1; padding: 0 0 16px; }
+  .resume__title { font-size: 88px; }
+  .resume__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .resume__period { grid-column: 1 / -1; padding-top: 0; }
+  .resume__role { font-size: 28px; }
+}
+@media (max-width: 809.98px) {
+  .resume { gap: 72px; padding: 72px 20px; }
+  .resume__head { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 24px; }
+  .resume__label { grid-column: 1 / -1; padding: 0 0 12px; }
+  .resume__title { font-size: 52px; }
+  .resume__row { grid-template-columns: minmax(0, 1fr); row-gap: 14px; padding: 24px 0; }
+  .resume__period { padding-top: 0; }
+  .resume__role { font-size: 24px; }
+  .resume__points li { font-size: 15px; }
 }

@@ -1,39 +1,51 @@
 [
   {
-    "company": "Fiver",
-    "companyUrl": "https://www.fiverr.com/",
+    "company": "Freelancer.com / Fiverr",
+    "companyUrl": null,
     "location": "Remote",
     "roles": [
       {
-        "title": "Web Developer",
+        "title": "Freelance Full-Stack Developer",
         "employmentType": "Freelance",
-        "start": "2025-03",
-        "end": null
-      },
-      {
-        "title": "Grapic Designer",
-        "employmentType": "Freelance",
-        "start": "2024-07",
-        "end": null
+        "start": "2024-11",
+        "end": null,
+        "highlights": [
+          "Managed multiple projects independently across the full SDLC, designing responsive, usability-focused web and mobile interfaces with repeat client engagements."
+        ]
       }
     ]
   },
   {
-    "company": "APPLANTICS (PVT) LTD",
-    "companyUrl": "https://applantics.com/",
-    "location": "Kurunagala - Hybrid",
+    "company": "Applantics (PVT) Ltd",
+    "companyUrl": null,
+    "location": "",
     "roles": [
       {
-        "title": "Associate Software Enginner",
-        "employmentType": "Full-time",
-        "start": "2026-08",
-        "end": "2026-09"
-      },
-      {
-        "title": "Software Enginner Intern",
-        "employmentType": "Full-time",
+        "title": "Software Engineering Intern",
+        "employmentType": "Internship",
         "start": "2026-01",
-        "end": "2026-07"
+        "end": "2026-06",
+        "highlights": [
+          "Developed and tested backend integrations across 10+ live client projects, resolving 150+ production bugs to support on-time client releases.",
+          "Delivered cross-platform features (web, desktop, mobile) with Laravel, Electron, and Flutter within the first 3 weeks, following peer code reviews and SDLC delivery standards."
+        ]
+      }
+    ]
+  },
+  {
+    "company": "Institute of Java Software Engineering",
+    "companyUrl": null,
+    "location": "",
+    "roles": [
+      {
+        "title": "Trainee Software Engineer",
+        "employmentType": "Internship",
+        "start": "2023-08",
+        "end": "2026-03",
+        "highlights": [
+          "Developed scalable full-stack web applications using Java, Spring Boot, Node.js, and React, applying OOP, Data Structures and Algorithms, and RESTful API design with optimized MySQL, PostgreSQL, and MongoDB queries.",
+          "Applied unit testing, debugging, and performance optimization within Agile/Scrum, Git-based team workflows including sprints, GitHub CI practices, and peer code reviews."
+        ]
       }
     ]
   }

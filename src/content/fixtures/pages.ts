@@ -9,7 +9,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 import type { AboutPageContent, ChatContent, LegalDocument, PageContent, SeoContent } from "../contracts";
 
@@ -48,8 +48,15 @@ export const aboutPage: AboutPageContent = {
     { name: "GitHub Actions", role: "CI/CD" },
     { name: "Supabase", role: "Data & Auth" },
   ],
-  // Added by the owner in the CMS; nothing is invented here.
-  education: [],
+  // Mirrors About → Education in the CMS (from the owner's résumé), so the
+  // home page's education list survives an API outage.
+  education: [
+    { title: "Higher National Diploma (HND) in Software Engineering (Top-Up)", organisation: "Institute of Software Engineering", period: "Aug 2023 – Mar 2026", detail: "", link: null },
+    { title: "Certificate in Full Stack Engineer", organisation: "University of Moratuwa", period: "Jun 2025 – Aug 2025", detail: "", link: null },
+    { title: "Diploma in Spoken English", organisation: "Oxbridge College", period: "Mar 2023 – Mar 2024", detail: "", link: null },
+    { title: "GCE Advanced Level — Commerce Stream", organisation: "K/Gurulugomie Maha Vidyalaya", period: "", detail: "Accounting B · Economics C · Business Studies C", link: null },
+    { title: "GCE Ordinary Level", organisation: "K/Gurulugomie Maha Vidyalaya", period: "", detail: "", link: null },
+  ],
   recognition: [],
   videos: [],
 };

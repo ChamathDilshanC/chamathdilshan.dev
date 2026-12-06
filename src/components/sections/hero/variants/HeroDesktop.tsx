@@ -3,7 +3,7 @@
  * @description Hero section — desktop layout (>= 1200px).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 import { GrainEffect } from "@/components/effects/GrainEffect";
@@ -34,7 +34,7 @@ export async function HeroDesktop(): Promise<React.JSX.Element> {
       <div className="framer-13yhu7d-container" data-framer-appear-id="13yhu7d" data-framer-name="Hero Image" style={{"willChange":"transform","opacity":"0.001","transform":"scale(1.3)"}} data-fx="framer-13yhu7d-container">
         <Media
           autoPlay={true}
-          backgroundColor="var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))"
+          backgroundColor="var(--token-88d5059b-bc5d-4e0a-ad79-b21e9a2c4948, rgb(0, 0, 0))"
           captionFont={{"fontFamily":"\"Inter\", \"Inter Placeholder\", sans-serif","fontSize":"24px","fontStyle":"normal","fontWeight":700,"letterSpacing":"-0.04em","lineHeight":"1.1em","textAlign":"left"}}
           captionMaxWidth={250}
           controls={false}
