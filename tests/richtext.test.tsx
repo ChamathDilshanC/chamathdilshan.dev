@@ -11,7 +11,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { splitArticle, splitLead } from "../src/components/pages/thought-detail/template/ArticleBlocks";
+import { ArticleBlocks, splitArticle, splitLead } from "../src/components/pages/thought-detail/template/ArticleBlocks";
 import { openingLength, RichBody } from "../src/components/thoughts/rich-body";
 import type { RichNode } from "../src/content/contracts";
 import { mapArticle } from "../src/content/mappers/from-api";
@@ -151,5 +151,24 @@ describe("mapping", () => {
 
   it("falls back to sections when there is no body", () => {
     expect(mapArticle(post).body).toBeNull();
+  });
+});
+
+describe("article reading type", () => {
+  it("marks body paragraphs and list items, but not headings, for the Thoughts reading style", () => {
+    const markup = renderToStaticMarkup(
+      <ArticleBlocks
+        id="t"
+        nodes={[
+          heading("Title"),
+          paragraph(run("Body "), run("bold", { type: "bold" })),
+          { type: "bulletList", content: [{ type: "listItem", content: [paragraph(run("Item"))] }] },
+        ]}
+      />,
+    );
+    expect(markup.match(/article-text/g)).toHaveLength(2);
+    expect(markup).toMatch(/<p class="[^"]*article-text[^"]*"><span>Body <\/span><span><strong>bold<\/strong><\/span><\/p>/);
+    expect(markup).toMatch(/<li class="[^"]*article-text/);
+    expect(markup).not.toMatch(/<h4 class="[^"]*article-text/);
   });
 });

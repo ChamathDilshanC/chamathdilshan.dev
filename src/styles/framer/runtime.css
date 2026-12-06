@@ -233,6 +233,41 @@ video:not([controls])::-webkit-media-controls {
   --framer-font-family-italic: var(--font-stack-sans), "Inter", "Inter Placeholder", sans-serif;
 }
 
+/* Thoughts reading type. The article body reuses the template's caption
+   preset (Inter 600, 1.1 leading, near-black), which reads as bold in long
+   text. On Thoughts pages only, body paragraphs and list items are set
+   regular with open leading in the graphite gray (#4a4a4a, 8.9:1 on white)
+   the page already uses for its meta text; bold words return to full ink so
+   they still stand out. `:is(p, li)` lifts the rule over the preset's
+   (0,3,0) selectors at every breakpoint. */
+.thoughts-type :is(p, li).framer-text.article-text {
+  --framer-font-weight: 400;
+  --framer-font-weight-italic: 400;
+  --framer-font-weight-bold: 600;
+  --framer-font-weight-bold-italic: 600;
+  --framer-font-size: 17px;
+  --framer-line-height: 1.65em;
+  --framer-letter-spacing: -0.011em;
+  --framer-text-color: var(--token-d75a04c6-16ee-4d83-b412-3f5471de2e18, rgb(74, 74, 74));
+}
+@media (max-width: 809.98px) {
+  .thoughts-type :is(p, li).framer-text.article-text {
+    --framer-font-size: 16px;
+    --framer-line-height: 1.6em;
+  }
+}
+.thoughts-type .article-text strong {
+  color: var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9));
+}
+.thoughts-type .article-text a.framer-text {
+  color: var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.thoughts-type .article-list {
+  color: var(--token-d75a04c6-16ee-4d83-b412-3f5471de2e18, rgb(74, 74, 74));
+}
+
 /* Case study tech stack marquee (TechMarquee.tsx). The row is drawn twice
    and moved by half its width, so the loop has no seam. Logos are greyed to
    match the monochrome page and come to full strength on hover. */
