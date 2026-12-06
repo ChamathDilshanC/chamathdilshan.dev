@@ -5,7 +5,7 @@
  *              markup (see the override below).
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 import { defineConfig, globalIgnores } from "eslint/config";
@@ -33,6 +33,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored third-party script, served as-is (see src/lib/christmas.ts).
+    "public/seasonal/**",
   ]),
 ]);
 

@@ -187,6 +187,28 @@ scroll-linked motion is disabled.
 - **Data**: one cached read per CMS resource per request
   (`getHomeData` is memoised with React `cache`).
 
+### Christmas season (1–31 December)
+
+Every December, public pages get falling snow, a Lottie Santa in the
+bottom-right corner, Santa's sleigh flying across the top, and looping music
+with a mute button (`src/components/seasonal`, mounted in `SiteDocument`).
+
+- **Gate:** `isChristmasSeason` (`src/lib/christmas.ts`) runs in the browser
+  against the visitor's local calendar, because pages are prerendered. An open
+  tab drops the decorations at New Year without a reload.
+- **Cost outside December:** none. Everything sits in a lazily imported chunk
+  that is fetched only in season, after the page is idle.
+- **Assets:** the two animations stream from `lottie.host` (allowed in the
+  public CSP's `connect-src`). The dotLottie wasm, the snow script and the
+  music are self-hosted in `public/seasonal`. The public CSP also carries
+  `'wasm-unsafe-eval'` so the player can compile its wasm; the admin policy has
+  neither addition. After bumping `@lottiefiles/dotlottie-react`, copy the new
+  `dotlottie-player.wasm` into `public/seasonal` (a test fails until you do).
+- **Music:** browsers block sound until the visitor interacts, so it starts on
+  the first click, tap or key press. It pauses in background tabs, and the
+  mute choice is remembered in `localStorage`.
+- **Reduced motion:** no snow and no sleigh, and Santa stands still.
+
 ## Editing guide
 
 - **Change content:** sign in at `/ChamathDilshanC` and edit Profile,

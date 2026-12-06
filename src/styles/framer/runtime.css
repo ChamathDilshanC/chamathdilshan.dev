@@ -499,3 +499,134 @@ body :is(img, video, svg, a) {
   .resume__role { font-size: 24px; }
   .resume__points li { font-size: 15px; }
 }
+
+/*
+ * Christmas season (src/components/seasonal, 1–31 December only).
+ * Santa stands in the bottom-right corner with the music button beside him
+ * (the bottom-left holds the home hero's text and, on phones, the contact
+ * form's submit button). The sleigh animation flies
+ * itself across its own 960×480 canvas, so its box is a wide band centred
+ * under the navigation, with faded edges so the sleigh drifts in and out
+ * instead of popping at the box's sides. Both ignore pointer input, so they
+ * never cover a link. Sizes follow the site's three breakpoints.
+ */
+.christmas-santa,
+.christmas-sleigh {
+  pointer-events: none;
+  position: fixed;
+  user-select: none;
+  z-index: 20;
+}
+
+.christmas-santa canvas,
+.christmas-sleigh canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* Phone (≤ 809.98px) first; the source animation is square (2160×2160). */
+.christmas-santa {
+  aspect-ratio: 1;
+  bottom: 0;
+  right: 4px;
+  width: 88px;
+}
+
+.christmas-sleigh {
+  /*
+   * Band width; the flight path's vertical middle sits at a quarter of it.
+   * Wider than a phone screen, so the sleigh is not tiny there; the faded
+   * edges then fall outside the screen.
+   */
+  --christmas-sleigh-width: 140vw;
+  /* Where that middle should sit, below the navigation. */
+  --christmas-sleigh-line: 92px;
+  aspect-ratio: 2;
+  left: 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  top: calc(var(--christmas-sleigh-line) - var(--christmas-sleigh-width) / 4);
+  translate: -50% 0;
+  width: var(--christmas-sleigh-width);
+}
+
+.christmas-music {
+  align-items: center;
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  bottom: 16px;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 25%);
+  color: #050609;
+  cursor: pointer;
+  display: flex;
+  height: 40px;
+  justify-content: center;
+  padding: 0;
+  position: fixed;
+  /* Just left of Santa: his right offset + width + 8px. */
+  right: 100px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 40px;
+  z-index: 21;
+}
+
+.christmas-music:hover {
+  transform: translateY(-2px);
+}
+
+.christmas-music:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Tablet (810–1199.98px). */
+@media (min-width: 810px) {
+  .christmas-santa {
+    right: 12px;
+    width: 120px;
+  }
+
+  .christmas-sleigh {
+    --christmas-sleigh-width: min(100vw, 1100px);
+    --christmas-sleigh-line: 110px;
+  }
+
+  .christmas-music {
+    bottom: 24px;
+    height: 44px;
+    right: 140px;
+    width: 44px;
+  }
+}
+
+/* Desktop (≥ 1200px). */
+@media (min-width: 1200px) {
+  .christmas-santa {
+    right: 16px;
+    width: 150px;
+  }
+
+  .christmas-sleigh {
+    --christmas-sleigh-line: 130px;
+  }
+
+  .christmas-music {
+    right: 174px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-music {
+    transition: none;
+  }
+}
+
+@media print {
+  .christmas-santa,
+  .christmas-sleigh,
+  .christmas-music {
+    display: none;
+  }
+}

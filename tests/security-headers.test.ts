@@ -3,7 +3,7 @@
  * @description Unit tests for security-headers.
  * @author ChamathDilshanC
  * @created 2026-11-19
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 
 import { describe, expect, it } from "vitest";
@@ -40,12 +40,22 @@ describe("security response headers", () => {
     const rest = (p: string) => p.split("; ").filter((d) => !/^(script|style)-src/.test(d));
 
     expect(policy).toContain("default-src 'none'");
-    expect(policy).toContain("script-src 'self' 'unsafe-inline'");
+    expect(policy).toContain("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'");
     expect(policy).toContain("script-src-attr 'none'");
-    expect(policy).not.toContain("unsafe-eval");
+    // 'wasm-unsafe-eval' only compiles WebAssembly; JavaScript eval stays blocked.
+    expect(policy).not.toContain("'unsafe-eval'");
     expect(policy).not.toContain("nonce-");
     expect(policy).not.toMatch(/script-src [^;]*https?:/);
-    expect(rest(policy)).toEqual(rest(admin));
+    // The only other difference: the seasonal Lottie CDN may be fetched.
+    expect(policy).toMatch(/connect-src [^;]* https:\/\/lottie\.host(;|$)/);
+    expect(rest(policy.replace(" https://lottie.host", ""))).toEqual(rest(admin));
+  });
+
+  it("keeps the seasonal additions out of the admin policy", () => {
+    const admin = contentSecurityPolicy("n");
+
+    expect(admin).not.toContain("wasm-unsafe-eval");
+    expect(admin).not.toContain("lottie.host");
   });
 
   it("only proxies the admin, so public pages stay prerendered", () => {

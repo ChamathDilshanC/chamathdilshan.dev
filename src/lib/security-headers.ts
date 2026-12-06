@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-11-19
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 const PRODUCTION_API = "https://api.chamathdilshan.com";
 
@@ -22,18 +22,25 @@ function extraApiOrigin(apiUrl: string | undefined): string {
 }
 
 /**
+ * Lottie CDN the public site's seasonal animations stream from
+ * (src/lib/christmas.ts). The admin never needs it.
+ */
+const LOTTIE_CDN = "https://lottie.host";
+
+/**
  * Directives shared by both policies: everything except script and style rules.
  *
  * @param apiUrl - The backend this build talks to.
+ * @param extraConnect - Further origins this policy may fetch from (public site only).
  * @returns The directives, one per entry.
  */
-function sharedDirectives(apiUrl: string | undefined): string[] {
+function sharedDirectives(apiUrl: string | undefined, extraConnect = ""): string[] {
   const api = `${PRODUCTION_API}${extraApiOrigin(apiUrl)}`;
   return [
     // The API origin is here for protected experience documents, which it serves itself.
     `img-src 'self' data: blob: https://res.cloudinary.com https://thesvg.org ${api}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${api} https://api.cloudinary.com https://res.cloudinary.com https://thesvg.org`,
+    `connect-src 'self' ${api} https://api.cloudinary.com https://res.cloudinary.com https://thesvg.org${extraConnect}`,
     "media-src 'self' blob: https://res.cloudinary.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
@@ -73,7 +80,11 @@ export function contentSecurityPolicy(nonce: string, apiUrl: string | undefined 
  * CDN, so no response can carry a per-request nonce; Next.js's inline bootstrap
  * scripts are allowed with 'unsafe-inline' instead. Scripts still load only
  * from this origin, inline event handlers stay blocked, and every other
- * directive matches the admin's policy.
+ * directive matches the admin's policy, with two additions for the December
+ * decorations (src/components/seasonal): 'wasm-unsafe-eval' lets the
+ * self-hosted dotLottie player compile its WebAssembly (it does not allow
+ * eval() or new Function()), and lottie.host is allowed in connect-src for
+ * the animation files.
  *
  * @param apiUrl - The backend this build talks to.
  * @returns The Content-Security-Policy header value.
@@ -82,10 +93,10 @@ export function contentSecurityPolicy(nonce: string, apiUrl: string | undefined 
 export function publicContentSecurityPolicy(apiUrl: string | undefined = process.env.NEXT_PUBLIC_API_URL): string {
   return [
     "default-src 'none'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
-    ...sharedDirectives(apiUrl),
+    ...sharedDirectives(apiUrl, ` ${LOTTIE_CDN}`),
   ].join("; ");
 }
 

@@ -16,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@lottiefiles/dotlottie-react": "0.22.3",
     "@tiptap/core": "^3.35.1",
     "@tiptap/extension-code-block": "^3.35.1",
     "@tiptap/extension-code-block-lowlight": "^3.35.1",
