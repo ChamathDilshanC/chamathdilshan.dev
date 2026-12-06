@@ -21,8 +21,12 @@ import { cleanDocument, richText, sectionsToDocument, youtubeId } from "@/lib/ri
 const H_SECTION = "framer-text framer-styles-preset-djcwi0";
 /** Sub-heading / emphasis preset of the template's article. */
 const H_SUB = "framer-text framer-styles-preset-179ygvw";
-/** Body paragraph preset of the template's article. */
-const P_BODY = "framer-text framer-styles-preset-v1zc9k";
+/**
+ * Body paragraph preset of the template's article, plus `article-text`, which
+ * `runtime.css` uses to set the Thoughts reading type (regular weight, open
+ * leading, graphite gray) without touching the preset's other users.
+ */
+const P_BODY = "framer-text framer-styles-preset-v1zc9k article-text";
 
 /** An article cut into the template's slots. */
 export interface ArticleSlots {
