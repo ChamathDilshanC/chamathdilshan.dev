@@ -116,10 +116,13 @@ export function ChristmasMusic(): React.JSX.Element {
     });
     void autoplay.attempt();
 
-    // Never keep playing from a background tab; resume only if it was playing.
+    // Never keep playing from a background tab. Coming back starts (or
+    // resumes) it: a page opened in a background tab skipped the first try
+    // above, so this is its first chance to play or to wait for a tap.
+    // attempt() does nothing while the visitor has muted the music.
     const onVisibility = () => {
       if (document.hidden) audio.pause();
-      else if (audio.currentTime > 0) void autoplay.attempt();
+      else void autoplay.attempt();
     };
     document.addEventListener("visibilitychange", onVisibility);
 

@@ -29,7 +29,12 @@ export interface AutoplayOptions {
   media: Playable;
   /** Where interactions are heard; `window` in the browser. */
   target: EventTarget;
-  /** Whether sound is wanted right now (the visitor did not mute it, the tab is visible). */
+  /**
+   * Whether sound is wanted right now (the visitor did not mute it, the tab
+   * is visible). While it is `false`, `attempt()` neither plays nor waits for
+   * an interaction: call it again when this may have changed (the tab became
+   * visible, the visitor unmuted).
+   */
   canPlay: () => boolean;
   /** Interactions to leave alone, e.g. on the mute button, which decides for itself. */
   ignore?: (event: Event) => boolean;
