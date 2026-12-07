@@ -7,7 +7,7 @@
  *              produced by the converter.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
 /* "Arrow Right" icon shown by the Work Types arrow (variant "To"). */
@@ -581,6 +581,29 @@ body :is(img, video, svg, a) {
   outline-offset: 3px;
 }
 
+/* Autoplay was blocked: a soft ring pulses until the first tap starts the music. */
+.christmas-music[data-waiting]::after {
+  animation: christmas-music-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+@keyframes christmas-music-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
 /* Tablet (810–1199.98px). */
 @media (min-width: 810px) {
   .christmas-santa {
@@ -620,6 +643,11 @@ body :is(img, video, svg, a) {
 @media (prefers-reduced-motion: reduce) {
   .christmas-music {
     transition: none;
+  }
+
+  .christmas-music[data-waiting]::after {
+    animation: none;
+    opacity: 0.6;
   }
 }
 
