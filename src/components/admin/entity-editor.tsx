@@ -1,12 +1,12 @@
 /**
  * @file entity-editor.tsx
- * @description Create and edit projects, articles and companies from the API
+ * @description Create and edit projects, articles, companies and credentials from the API
  * schemas. New records start hidden; existing ones are edited as drafts and
  * published explicitly.
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 "use client";
 
@@ -25,7 +25,7 @@ import { ADMIN } from "./shell";
 import { Badge, ButtonLink, ErrorBanner, Notice, PageHeader, Spinner } from "./ui";
 import { useContentState } from "./use-content-state";
 
-type Kind = "project" | "post" | "experience";
+type Kind = "project" | "post" | "experience" | "credential";
 
 type Config = {
   api: string;
@@ -101,6 +101,27 @@ const CONFIG: Record<Kind, Config> = {
         description: "Upload one or more view-only service letters, employment letters or certificates. The label becomes the public button text.",
         fields: ["documents"],
       },
+    ],
+  },
+  credential: {
+    api: "/api/admin/credentials",
+    list: `${ADMIN}/credentials`,
+    listLabel: "Credentials",
+    noun: "credential",
+    site: "/credentials",
+    folder: "credentials",
+    badge: ["Visible", "Hidden"],
+    intro: "Shown on /credentials, newest issue first.",
+    groups: [
+      { title: "Credential", fields: ["kind", "title", "issuer", "issuerLogo", "description"] },
+      {
+        title: "Artwork",
+        description: "Upload the badge image (Credly: Download → PNG) or a picture of the certificate. Images from other sites cannot be shown, so upload rather than link.",
+        fields: ["image"],
+      },
+      { title: "Dates", fields: ["issuedOn", "expiresOn"] },
+      { title: "Verification", description: "The public link visitors use to check it, and the ID printed on it.", fields: ["credentialUrl", "credentialId"] },
+      { title: "Skills", fields: ["skills"] },
     ],
   },
 };
@@ -208,7 +229,7 @@ function ExistingEntity({ kind, id, aside }: { kind: Kind; id: number; aside?: R
   const text = (value: Record<string, unknown>, key: string) => (typeof value[key] === "string" ? (value[key] as string) : "");
   const slug = (value: Record<string, unknown>) => text(value, "slug") || text(state.live, "slug");
   /** The public page of a version: records without a slug share one page. */
-  const page = (value: Record<string, unknown>) => (kind === "experience" ? cfg.site : slug(value) ? `${cfg.site}/${slug(value)}` : null);
+  const page = (value: Record<string, unknown>) => (kind === "experience" || kind === "credential" ? cfg.site : slug(value) ? `${cfg.site}/${slug(value)}` : null);
 
   return (
     <DraftEditor

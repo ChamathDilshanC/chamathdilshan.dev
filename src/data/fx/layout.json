@@ -192,6 +192,37 @@
     }
    }
   },
+  "nav-credentials-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 20
+     },
+     "transition": {
+      "delay": 0.35,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   }
+  },
   "framer-1b15l63-container": {
    "default": {
     "styleAppear": {
@@ -387,6 +418,39 @@
    "phone": null
   },
   "framer-1rqze5n-container": {
+   "default": {
+    "styleAppear": {
+     "enter": {
+      "opacity": 0,
+      "rotate": 0,
+      "rotateX": 0,
+      "rotateY": 0,
+      "scale": 1,
+      "skewX": 0,
+      "skewY": 0,
+      "x": 0,
+      "y": 12
+     },
+     "transition": {
+      "delay": 0.4,
+      "duration": 1,
+      "ease": [
+       0,
+       0.72,
+       0.34,
+       0.93
+      ],
+      "type": "tween"
+     },
+     "animateOnce": true,
+     "threshold": 0,
+     "targetOpacity": 1
+    }
+   },
+   "tablet": null,
+   "phone": null
+  },
+  "footer-credentials-container": {
    "default": {
     "styleAppear": {
      "enter": {

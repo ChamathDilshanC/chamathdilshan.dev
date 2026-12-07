@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 import { ADMIN } from "./navigation";
 
@@ -40,6 +40,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { title: "About", path: "/about", sections: ["v2.about", "v2.profile", "v2.chat"], collection: { label: "Experience and skills", href: `${ADMIN}/experience` } },
   { title: "Work", path: "/work", sections: ["v2.page.work"], collection: { label: "Manage projects", href: `${ADMIN}/projects` } },
   { title: "Thoughts", path: "/thoughts", sections: ["v2.page.thoughts"], collection: { label: "Manage articles", href: `${ADMIN}/blog` } },
+  { title: "Credentials", path: "/credentials", sections: ["v2.page.credentials"], collection: { label: "Manage credentials", href: `${ADMIN}/credentials` } },
   { title: "Contact", path: "/contact", sections: ["v2.page.contact", "v2.profile"] },
   { title: "Everywhere", path: "/", sections: ["v2.profile", "v2.navigation", "v2.seo", "v2.chat", "v2.interface"] },
   { title: "Privacy policy", path: "/privacy-policy", sections: ["v2.legal.privacy"] },

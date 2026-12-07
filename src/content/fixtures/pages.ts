@@ -182,6 +182,15 @@ export const pageContent: PageContent = {
     kicker: "The engineering log",
     statement: ["Notes from building", "and shipping software."],
   },
+  credentials: {
+    meta: {
+      title: "Credentials",
+      description: "Certificates and digital badges earned by Chamath Dilshan: cloud, software engineering and AI, each with a link to verify it.",
+    },
+    heading: "Credentials",
+    kicker: "Certificates & badges",
+    statement: ["Proof of the learning", "behind the work."],
+  },
   contact: {
     meta: { title: "Contact", description: "Get in touch with Chamath Dilshan about a project, a role or a question." },
     heading: "Contact me",

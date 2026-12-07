@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 import type { Metadata } from "next";
 import { createElement, type ReactNode } from "react";
@@ -26,7 +26,7 @@ export const siteName = "Chamath Dilshan";
 export const DEFAULT_OG_IMAGE = { url: "/og.png", width: 1200, height: 630 } as const;
 
 /** Every static public route (sitemap, link checks). Admin routes never belong here. */
-export const STATIC_ROUTES = ["/", "/work", "/thoughts", "/contact", "/privacy-policy", "/terms-of-use"] as const;
+export const STATIC_ROUTES = ["/", "/work", "/thoughts", "/credentials", "/contact", "/privacy-policy", "/terms-of-use"] as const;
 
 /**
  * Whether search engines may index this deployment.

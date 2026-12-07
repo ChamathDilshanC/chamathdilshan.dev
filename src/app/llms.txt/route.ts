@@ -5,7 +5,7 @@
  *              the same cache tags as the pages when the admin publishes.
  * @author ChamathDilshanC
  * @created 2026-12-07
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
 import { getRepository } from "@/content/repositories";
@@ -21,14 +21,15 @@ export const dynamic = "force-static";
  */
 export async function GET(): Promise<Response> {
   const repository = getRepository();
-  const [profile, seo, projects, articles, skills] = await Promise.all([
+  const [profile, seo, projects, articles, skills, credentials] = await Promise.all([
     repository.getProfile(),
     repository.getSeoContent(),
     repository.getProjects().catch(() => []),
     repository.getArticles().catch(() => []),
     repository.getSkills().catch(() => []),
+    repository.getCredentials().catch(() => []),
   ]);
-  return new Response(buildLlmsTxt({ profile, seo, projects, articles, skills }), {
+  return new Response(buildLlmsTxt({ profile, seo, projects, articles, skills, credentials }), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

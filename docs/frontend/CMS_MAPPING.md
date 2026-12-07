@@ -85,6 +85,24 @@ the template's three text blocks; "Previous" links to the article published
 before; "More thoughts" lists up to four others. Lists, code, tables and
 embeds use the styles in `src/styles/framer/runtime.css` (`.article-*`).
 
+## Credentials (`/credentials`)
+
+Header: Credentials page (`v2.page.credentials`) `heading`, `kicker`,
+`statement[2]` and `meta` (SEO), rendered with the Thoughts header. Grid:
+Admin → Credentials (`GET /api/credentials`, tag `credentials`), newest issue
+first. Each card: `image` (badge artwork or certificate picture, else the
+issuer logo, else the issuer's initial), `kind` tag, `issuerLogo` + `issuer`,
+`title`, `description`, `issuedOn`, `expiresOn` ("No expiry" when empty;
+turns into a red "Expired …" in the browser once the month has passed),
+`skills`, `credentialId` and a "Verify" link to `credentialUrl`. The
+All / Badges / Certificates filter shows only when both kinds exist.
+
+Images must be uploads (Cloudinary), site paths or theSVG icons: the
+Content-Security-Policy blocks other hosts (e.g. `images.credly.com`), so the
+mapper drops such URLs and the card shows its fallback instead of a broken
+image. The page adds `EducationalOccupationalCredential` JSON-LD and
+`/llms.txt` lists every credential.
+
 ## Contact (`/contact`)
 
 Contact page `heading`, `statement`, `socialsLabel`, `intro` (+ profile

@@ -5,10 +5,11 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 import {
   ActivityIcon,
+  AwardIcon,
   BriefcaseIcon,
   ChartLineIcon,
   FilesIcon,
@@ -59,6 +60,7 @@ export const NAV_GROUPS: Array<{ title: string; items: NavEntry[] }> = [
     title: "Profile",
     items: [
       { href: `${ADMIN}/experience`, label: "Experience", icon: MilestoneIcon },
+      { href: `${ADMIN}/credentials`, label: "Credentials", icon: AwardIcon, keywords: "certificates certifications badges credly linkedin learning aws" },
       { href: `${ADMIN}/skills`, label: "Skills & technologies", icon: LayersIcon },
       { href: `${ADMIN}/sections/v2.home.testimonials`, label: "Testimonials", icon: QuoteIcon, keywords: "quotes recommendations" },
       { href: `${ADMIN}/sections/v2.chat`, label: "AI assistant", icon: MessageCircleIcon, keywords: "chat chatbot visibility" },

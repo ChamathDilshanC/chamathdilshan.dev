@@ -12,13 +12,15 @@
  * @created 2026-12-04
  * @lastModified 2026-12-05
  */
-import type { Article, ArticleRecord, ExperienceEntry, LegalDocument, Project, Skill } from "@/content/contracts";
+import type { Article, ArticleRecord, Credential, ExperienceEntry, LegalDocument, Project, Skill } from "@/content/contracts";
 import { editorialFallback } from "@/content/fixtures/editorial";
 import {
   mapArticle,
+  mapCredential,
   mapExperience,
   mapProject,
   mapSkills,
+  type ApiCredential,
   type ApiExperience,
   type ApiPost,
   type ApiProject,
@@ -203,6 +205,20 @@ export class ApiPortfolioRepository implements PortfolioContentRepository {
             (await this.get<ApiExperience[]>("/api/experience", { tags: [TAG.experience], revalidate: TTL.content }))
           ).map(mapExperience),
         () => this.fallback.getExperience(),
+      ),
+    );
+  }
+
+  getCredentials(): Promise<Credential[]> {
+    return this.once("credentials", () =>
+      this.read(
+        "credentials",
+        async () =>
+          (
+            (await this.draft<ApiCredential[]>("/api/preview/credentials")) ??
+            (await this.get<ApiCredential[]>("/api/credentials", { tags: [TAG.credentials], revalidate: TTL.content }))
+          ).map(mapCredential),
+        () => this.fallback.getCredentials(),
       ),
     );
   }

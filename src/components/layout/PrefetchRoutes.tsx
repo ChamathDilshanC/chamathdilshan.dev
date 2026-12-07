@@ -5,7 +5,7 @@
  *              out of view (the phone menu, the footer).
  * @author ChamathDilshanC
  * @created 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 
 "use client";
@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 /** The pages in the navigation. They are static, so a prefetch fetches them whole. */
-const MAIN_ROUTES = ["/", "/work", "/thoughts", "/contact"] as const;
+const MAIN_ROUTES = ["/", "/work", "/thoughts", "/credentials", "/contact"] as const;
 
 /**
  * Warms the client router cache with every main page.

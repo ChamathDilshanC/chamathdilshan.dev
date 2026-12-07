@@ -4,7 +4,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 import { describe, expect, it } from "vitest";
 
@@ -14,7 +14,7 @@ import { matches } from "../src/lib/admin/search";
 describe("admin navigation", () => {
   it("groups every module with a unique destination", () => {
     expect(NAV_GROUPS.map((group) => group.title)).toEqual(["Overview", "Content", "Profile", "Design", "System"]);
-    expect(ADMIN_NAV).toHaveLength(21);
+    expect(ADMIN_NAV).toHaveLength(22);
     expect(new Set(ADMIN_NAV.map((entry) => entry.href)).size).toBe(ADMIN_NAV.length);
   });
 

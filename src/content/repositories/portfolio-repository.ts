@@ -13,6 +13,7 @@ import type {
   AboutPageContent,
   Article,
   ChatContent,
+  Credential,
   InterfaceText,
   ExperienceEntry,
   HomeContent,
@@ -57,5 +58,7 @@ export interface PortfolioContentRepository {
 
   getExperience(): Promise<ExperienceEntry[]>;
   getSkills(): Promise<Skill[]>;
+  /** Published certificates and badges, newest issue first. */
+  getCredentials(): Promise<Credential[]>;
   getLegalDocument(slug: LegalDocument["slug"]): Promise<LegalDocument>;
 }

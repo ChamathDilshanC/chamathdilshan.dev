@@ -6,7 +6,7 @@
  *              request — nothing here is a security boundary.
  * @author ChamathDilshanC
  * @created 2026-11-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 
 import { API_URL } from "@/lib/api";
@@ -108,7 +108,7 @@ export type ContentState = {
   draftActor: string;
 };
 
-export type ContentKind = "project" | "post" | "experience" | "skill";
+export type ContentKind = "project" | "post" | "experience" | "skill" | "credential";
 
 export type ContentDraftSummary = { kind: ContentKind; id: number; updatedAt: string };
 
@@ -219,6 +219,24 @@ export type ExperienceOut = {
   [key: string]: unknown;
 };
 
+export type CredentialOut = {
+  id: number;
+  kind: "certificate" | "badge";
+  title: string;
+  issuer: string;
+  issuerLogo: string | null;
+  image: string | null;
+  issuedOn: string;
+  expiresOn: string | null;
+  credentialId: string;
+  credentialUrl: string | null;
+  skills: string[];
+  description: string;
+  published: boolean;
+  updatedAt: string;
+  [key: string]: unknown;
+};
+
 export type AuditEntry = { id: number; at: string; actor: string; action: string; target: string; ip: string };
 
 export type Overview = {
@@ -230,6 +248,8 @@ export type Overview = {
   media: number;
   mediaBytes: number;
   experience: number;
+  credentials: number;
+  credentialsPublished: number;
   drafts: number;
   mediaConfigured: boolean;
   recent: AuditEntry[];

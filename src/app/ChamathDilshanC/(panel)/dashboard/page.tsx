@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-09-07
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 "use client";
 
@@ -58,10 +58,11 @@ export default function OverviewPage() {
       {overview.isLoading ? <Spinner /> : null}
 
       {data ? (
-        <div className="grid grid-cols-2 gap-3 l:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 l:grid-cols-3">
           <Stat label="Projects" value={data.projects} detail={`${data.projectsPublished} published`} href={`${ADMIN}/projects`} />
           <Stat label="Articles" value={data.posts} detail={`${data.postsPublished} published`} href={`${ADMIN}/blog`} />
           <Stat label="Experience" value={data.experience} detail={`${data.skills} skills`} href={`${ADMIN}/experience`} />
+          <Stat label="Credentials" value={data.credentials} detail={`${data.credentialsPublished} visible`} href={`${ADMIN}/credentials`} />
           <Stat label="Media files" value={data.media} detail={formatBytes(data.mediaBytes)} href={`${ADMIN}/media`} />
           <Stat label="Unpublished drafts" value={data.drafts} detail="Edits waiting to be published" href={`${ADMIN}/sections`} />
         </div>

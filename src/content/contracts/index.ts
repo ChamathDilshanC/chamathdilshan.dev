@@ -228,6 +228,27 @@ export interface ExperienceEntry {
   roles: ExperienceRole[];
 }
 
+/** A certificate of completion or a digital badge, with where to verify it. */
+export interface Credential {
+  id: number;
+  kind: "certificate" | "badge";
+  title: string;
+  issuer: string;
+  /** Issuer brand mark (theSVG or an uploaded image), if any. */
+  issuerLogo: string | null;
+  /** Badge artwork or a picture of the certificate, if any. */
+  image: string | null;
+  /** "YYYY-MM". */
+  issuedOn: string;
+  /** "YYYY-MM", or null when it does not expire. */
+  expiresOn: string | null;
+  credentialId: string;
+  /** The issuer's verification page (Credly, LinkedIn Learning, …). */
+  credentialUrl: string | null;
+  skills: string[];
+  description: string;
+}
+
 export interface Skill {
   name: string;
   category: string;
@@ -468,6 +489,8 @@ export interface SeoContent {
 export interface PageContent {
   work: WorkPageContent;
   thoughts: ThoughtsPageContent;
+  /** Same shape as the thoughts page header. */
+  credentials: ThoughtsPageContent;
   contact: ContactPageContent;
 }
 

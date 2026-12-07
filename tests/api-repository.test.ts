@@ -5,7 +5,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-08
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -38,8 +38,8 @@ describe("section mapping", () => {
     expect(fromSections(published(), editorialFallback)).toEqual(editorialFallback);
   });
 
-  it("covers the 27 editorial sections", () => {
-    expect(Object.keys(published()).filter((key) => key.startsWith("v2."))).toHaveLength(27);
+  it("covers the 28 editorial sections", () => {
+    expect(Object.keys(published()).filter((key) => key.startsWith("v2."))).toHaveLength(28);
   });
 
   it("keeps the fallback for sections the API does not serve", () => {

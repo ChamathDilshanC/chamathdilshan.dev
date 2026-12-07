@@ -5,7 +5,7 @@
  *              robots.txt rules for AI crawlers and llms.txt.
  * @author ChamathDilshanC
  * @created 2026-12-07
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 import { describe, expect, it } from "vitest";
 
@@ -90,6 +90,25 @@ describe("llms.txt", () => {
     expect(text).toContain(`(${siteUrl}/work/alpha)`);
     expect(text).toContain(`(${siteUrl}/thoughts/hello)`);
     expect(text).not.toContain("## Skills");
+    expect(text).not.toContain("## Credentials");
+    expect(text).toContain(`(${siteUrl}/credentials)`);
+  });
+
+  it("lists credentials, linking to the issuer's verification page when there is one", () => {
+    const base = {
+      kind: "badge" as const, issuer: "Amazon Web Services", issuerLogo: null, image: null, expiresOn: null,
+      credentialId: "", skills: [], description: "",
+    };
+    const text = buildLlmsTxt({
+      profile, seo: seoContent, projects: [], articles: [], skills: [],
+      credentials: [
+        { ...base, id: 1, title: "AWS Certified Cloud Practitioner", issuedOn: "2026-03", credentialUrl: "https://www.credly.com/badges/x" },
+        { ...base, id: 2, title: "Learning Docker", issuer: "LinkedIn Learning", issuedOn: "2025-08", credentialUrl: null },
+      ],
+    });
+    expect(text).toContain("## Credentials");
+    expect(text).toContain("- [AWS Certified Cloud Practitioner](https://www.credly.com/badges/x): Amazon Web Services. Issued Mar 2026");
+    expect(text).toContain("- Learning Docker: LinkedIn Learning. Issued Aug 2025");
   });
 
   it("never doubles a full stop the CMS text already ends with", () => {

@@ -6,10 +6,11 @@
  *              proposal (https://llmstxt.org).
  * @author ChamathDilshanC
  * @created 2026-12-07
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
-import type { Article, Profile, Project, SeoContent, Skill } from "@/content/contracts";
+import type { Article, Credential, Profile, Project, SeoContent, Skill } from "@/content/contracts";
+import { formatMonth } from "@/lib/credentials";
 import { absoluteUrl } from "@/lib/seo";
 
 /** Everything llms.txt is built from (all CMS data). */
@@ -19,6 +20,8 @@ export interface LlmsInput {
   projects: readonly Project[];
   articles: readonly Article[];
   skills: readonly Skill[];
+  /** Published certificates and badges; optional so older callers keep working. */
+  credentials?: readonly Credential[];
 }
 
 /** Collapses whitespace and newlines so every entry stays on one line. */
@@ -48,7 +51,7 @@ function linkLine(label: string, url: string, note?: string): string {
  * @returns The markdown document, ending with a newline.
  * @example buildLlmsTxt({ profile, seo, projects, articles, skills }).startsWith("# Chamath Dilshan") // true
  */
-export function buildLlmsTxt({ profile, seo, projects, articles, skills }: LlmsInput): string {
+export function buildLlmsTxt({ profile, seo, projects, articles, skills, credentials = [] }: LlmsInput): string {
   const summary = oneLine(profile.summary) || oneLine(seo.defaultDescription);
   const facts = [
     `- Name: ${oneLine(profile.name)}`,
@@ -67,6 +70,7 @@ export function buildLlmsTxt({ profile, seo, projects, articles, skills }: LlmsI
     linkLine("Home and about", absoluteUrl("/"), seo.home.description),
     linkLine("Work", absoluteUrl("/work"), "Every published project, with a case study each"),
     linkLine("Thoughts", absoluteUrl("/thoughts"), "Articles"),
+    linkLine("Credentials", absoluteUrl("/credentials"), "Certificates and digital badges, each with a verification link"),
     linkLine("Contact", absoluteUrl("/contact"), "Contact form"),
   ];
 
@@ -76,6 +80,12 @@ export function buildLlmsTxt({ profile, seo, projects, articles, skills }: LlmsI
 
   const writing = articles.map((a) => linkLine(a.title, absoluteUrl(`/thoughts/${a.slug}`), sentences([a.publishedAt, a.excerpt])));
 
+  const earned = credentials.map((c) =>
+    c.credentialUrl
+      ? linkLine(c.title, c.credentialUrl, sentences([c.issuer, `Issued ${formatMonth(c.issuedOn)}`]))
+      : `- ${oneLine(c.title)}: ${sentences([c.issuer, `Issued ${formatMonth(c.issuedOn)}`])}`,
+  );
+
   const skillNames = [...new Set(skills.map((s) => oneLine(s.name)).filter(Boolean))];
 
   const sections: Array<[string, string[]]> = [
@@ -84,6 +94,7 @@ export function buildLlmsTxt({ profile, seo, projects, articles, skills }: LlmsI
     ["Pages", pages],
     ["Projects", work],
     ["Articles", writing],
+    ["Credentials", earned],
     ["Skills", skillNames.length ? [skillNames.join(", ")] : []],
   ];
 

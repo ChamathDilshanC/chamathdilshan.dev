@@ -183,6 +183,7 @@ export function toSections(content: EditorialContent): Sections {
     "v2.about": { ...content.about, videos: content.about.videos.map(toVideo) },
     "v2.page.work": content.pages.work,
     "v2.page.thoughts": content.pages.thoughts,
+    "v2.page.credentials": content.pages.credentials,
     "v2.page.contact": content.pages.contact,
   };
 
@@ -275,6 +276,7 @@ export function fromSections(sections: Sections, fallback: EditorialContent): Ed
     pages: {
       work: read("v2.page.work", fallback.pages.work),
       thoughts: read("v2.page.thoughts", fallback.pages.thoughts),
+      credentials: read("v2.page.credentials", fallback.pages.credentials),
       contact: read("v2.page.contact", fallback.pages.contact, (data) => ({
         ...fallback.pages.contact,
         // Topics were added after the first contact copy; older rows lack them.

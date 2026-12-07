@@ -4,7 +4,7 @@
  *              copyright and the owner's "Built by" credit.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 
 import Link from "next/link";
@@ -371,6 +371,45 @@ export async function FooterMarkup(): Promise<React.JSX.Element> {
                       <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","transform":"none"}}>
                         <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
                           THOUGHTS
+                        </p>
+                      </div>
+                    </Link>
+                  </div>
+                </div>
+                <div className="ssr-variant hidden-fqooh hidden-acnwf">
+                  <div className="framer-1rqze5n-container" style={{"willChange":"transform","opacity":"0","transform":"translateY(12px)"}} data-fx="footer-credentials-container">
+                    <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1mlbc0u framer-1gd0ypu" data-framer-name="Desktop" data-highlight="true" href="/credentials" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                      <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40))"}} />
+                      <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","opacity":"0","transform":"none"}}>
+                        <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                          CREDENTIALS
+                        </p>
+                      </div>
+                      <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","transform":"none"}}>
+                        <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                          CREDENTIALS
+                        </p>
+                      </div>
+                      <div className="framer-1nkydln" data-framer-name="Hover" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","transform":"none"}}>
+                        <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                          CREDENTIALS
+                        </p>
+                      </div>
+                    </Link>
+                  </div>
+                </div>
+                <div className="ssr-variant hidden-1agdyil">
+                  <div className="framer-1rqze5n-container" style={{"opacity":"1","transform":"none"}} data-fx="footer-credentials-container">
+                    <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1uhrxjp framer-1gd0ypu" data-framer-name="Phone" data-highlight="true" href="/credentials" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                      <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"var(--token-ad741aa5-5ed6-441a-b861-c3983771b2de, rgb(129, 255, 40))"}} />
+                      <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","opacity":"0","transform":"none"}}>
+                        <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                          CREDENTIALS
+                        </p>
+                      </div>
+                      <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-96476ea9-52df-4d47-9e97-81bae250ef70, rgb(5, 6, 9))","transform":"none"}}>
+                        <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                          CREDENTIALS
                         </p>
                       </div>
                     </Link>

@@ -1,9 +1,9 @@
 /**
  * @file NavigationMarkup.tsx
- * @description Fixed top navigation (logo + Work / About / Thoughts / Contact) for all breakpoints.
+ * @description Fixed top navigation (logo + Work / About / Thoughts / Credentials / Contact) for all breakpoints.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { getRepository } from "@/content/repositories";
 import { toImage } from "@/content/site";
 import { optimizedImage } from "@/lib/media";
 /**
- * Fixed top navigation (logo + Work / About / Thoughts / Contact) for all breakpoints.
+ * Fixed top navigation (logo + Work / About / Thoughts / Credentials / Contact) for all breakpoints.
  *
  * The markup is a faithful port of the original layout; class names are
  * stable hashes that map onto `src/styles/framer/framer.css`. Animated
@@ -99,6 +99,26 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
                   </div>
                 </Link>
               </div>
+              <div className="framer-ypwipg-container" data-framer-name="Credentials">
+                <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1mlbc0u framer-1gd0ypu" data-framer-name="Desktop" data-highlight="true" href="/credentials" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                  <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
+                  <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","opacity":"0","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                  <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                  <div className="framer-1nkydln" data-framer-name="Hover" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                </Link>
+              </div>
               <div className="framer-ddvtjc-container" data-framer-name="Contact">
                 <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1mlbc0u framer-1gd0ypu" data-framer-name="Desktop" data-highlight="true" href="/contact" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
                   <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
@@ -177,6 +197,21 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
                   <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
                     <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
                       Thoughts
+                    </p>
+                  </div>
+                </Link>
+              </div>
+              <div className="framer-1aid4s1-container" data-framer-name="Credentials" style={{"willChange":"transform","opacity":"0","transform":"translateY(20px)"}} data-fx="nav-credentials-container">
+                <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-nhbwpa framer-1gd0ypu" data-framer-name="Phone Menu Large" data-highlight="true" href="/credentials" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                  <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
+                  <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","opacity":"0","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                  <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
                     </p>
                   </div>
                 </Link>
@@ -318,6 +353,21 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
                   </div>
                 </Link>
               </div>
+              <div className="framer-1aid4s1-container" data-framer-name="Credentials" style={{"opacity":"1","transform":"none"}} data-fx="nav-credentials-container">
+                <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-nhbwpa framer-1gd0ypu" data-framer-name="Phone Menu Large" data-highlight="true" href="/credentials" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                  <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
+                  <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","opacity":"0","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                  <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                </Link>
+              </div>
               <div className="framer-1u610mo-container" data-framer-name="Contact" style={{"opacity":"1","transform":"none"}} data-fx="framer-1u610mo-container">
                 <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-nhbwpa framer-1gd0ypu" data-framer-name="Phone Menu Large" data-highlight="true" href="/contact" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
                   <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
@@ -452,6 +502,21 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
                   </div>
                 </Link>
               </div>
+              <div className="framer-ypwipg-container" data-framer-name="Credentials">
+                <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1uhrxjp framer-1gd0ypu" data-framer-name="Phone" data-highlight="true" href="/credentials" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                  <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
+                  <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","opacity":"0","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                  <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-8zm55f" data-styles-preset="hZJKF9Fkw" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                </Link>
+              </div>
               <div className="framer-ddvtjc-container" data-framer-name="Contact">
                 <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-1uhrxjp framer-1gd0ypu" data-framer-name="Phone" data-highlight="true" href="/contact" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
                   <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
@@ -525,6 +590,21 @@ export async function NavigationMarkup(): Promise<React.JSX.Element> {
                   <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
                     <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
                       Thoughts
+                    </p>
+                  </div>
+                </Link>
+              </div>
+              <div className="framer-1aid4s1-container" data-framer-name="Credentials" style={{"willChange":"transform","opacity":"0","transform":"translateY(20px)"}} data-fx="nav-credentials-container">
+                <Link className="framer-dKOTV framer-pFnP9 framer-UcQop framer-G6qzp framer-03fD6 framer-1mlbc0u framer-v-nhbwpa framer-1gd0ypu" data-framer-name="Phone Menu Large" data-highlight="true" href="/credentials" tabIndex={0} data-fx-hover-variant="framer-dKOTV">
+                  <div className="framer-164s1ik" data-framer-name="BG" style={{"backgroundColor":"rgba(255, 255, 255, 0)"}} />
+                  <div className="framer-1jld5fx" data-framer-name="Placeholder" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","opacity":"0","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
+                    </p>
+                  </div>
+                  <div className="framer-oypfqe" data-framer-name="Visible" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--variable-reference-qaRHoh67b-xYbbvd2jV)","--framer-paragraph-spacing":"0px","--variable-reference-qaRHoh67b-xYbbvd2jV":"var(--token-290a161f-30a7-4338-8207-195b2ce73d55, rgb(255, 255, 255))","transform":"none"}}>
+                    <p className="framer-text framer-styles-preset-1qkcjqe" data-styles-preset="SFghY6Z7U" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--variable-reference-qaRHoh67b-xYbbvd2jV))"}}>
+                      Credentials
                     </p>
                   </div>
                 </Link>

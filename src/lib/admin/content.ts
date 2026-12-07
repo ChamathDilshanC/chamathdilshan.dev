@@ -1,11 +1,11 @@
 /**
  * @file content.ts
  * @description Addresses and shared behaviour of versioned collection items:
- * projects, articles, companies and skills.
+ * projects, articles, companies, skills and credentials.
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 import type { ContentDraftSummary, ContentKind, ContentState } from "./api";
 
@@ -18,6 +18,7 @@ export const VISIBILITY_FIELDS: Record<ContentKind, readonly string[]> = {
   post: ["published"],
   experience: ["published"],
   skill: [],
+  credential: ["published"],
 };
 
 /**

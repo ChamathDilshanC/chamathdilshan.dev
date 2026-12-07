@@ -8,10 +8,10 @@
  *              project, an article, a list or the contact page.
  * @author ChamathDilshanC
  * @created 2026-12-07
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
-import type { Article, ExperienceEntry, Profile, Project, SeoContent, Skill } from "@/content/contracts";
+import type { Article, Credential, ExperienceEntry, Profile, Project, SeoContent, Skill } from "@/content/contracts";
 import { absoluteUrl, siteUrl } from "@/lib/seo";
 
 /** A JSON-LD node. */
@@ -175,6 +175,58 @@ export function collectionNode(input: {
     mainEntity: {
       "@type": "ItemList",
       itemListElement: input.items.map((item, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(item.path), name: item.name })),
+    },
+  });
+}
+
+/**
+ * The credentials page: a collection whose items are the owner's
+ * certificates and badges as `EducationalOccupationalCredential`s, each tied
+ * to the Person (`about`) and to the issuer (`recognizedBy`).
+ *
+ * @param input.path - The page's path.
+ * @param input.name - Page title.
+ * @param input.description - Page description.
+ * @param input.credentials - Published credentials, in page order.
+ * @returns The page node.
+ * @example credentialsPageNode({ path: "/credentials", name: "Credentials", description: "", credentials: [] })["@type"] // "CollectionPage"
+ */
+export function credentialsPageNode(input: {
+  path: string;
+  name: string;
+  description: string;
+  credentials: readonly Credential[];
+}): JsonLdNode {
+  const url = absoluteUrl(input.path);
+  return compact({
+    "@type": "CollectionPage",
+    "@id": `${url}#page`,
+    url,
+    name: input.name,
+    description: input.description,
+    inLanguage: "en",
+    isPartOf: { "@id": LD_ID.website },
+    about: { "@id": LD_ID.person },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: input.credentials.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: compact({
+          "@type": "EducationalOccupationalCredential",
+          name: c.title,
+          credentialCategory: c.kind,
+          description: c.description,
+          url: c.credentialUrl,
+          image: absoluteMedia(c.image),
+          dateCreated: c.issuedOn,
+          expires: c.expiresOn,
+          identifier: c.credentialId,
+          keywords: c.skills.join(", "),
+          recognizedBy: { "@type": "Organization", name: c.issuer },
+          about: { "@id": LD_ID.person },
+        }),
+      })),
     },
   });
 }

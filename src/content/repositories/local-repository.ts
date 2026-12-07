@@ -8,8 +8,9 @@
  * @created 2026-12-03
  * @lastModified 2026-12-05
  */
-import type { Article, ArticleRecord, ExperienceEntry, Project, Skill } from "@/content/contracts";
+import type { Article, ArticleRecord, Credential, ExperienceEntry, Project, Skill } from "@/content/contracts";
 import articleRecords from "@/content/fixtures/articles.json";
+import credentialRecords from "@/content/fixtures/credentials.json";
 import experienceRecords from "@/content/fixtures/experience.json";
 import { home } from "@/content/fixtures/home";
 import { interfaceText } from "@/content/fixtures/interface";
@@ -128,6 +129,10 @@ export class LocalPortfolioRepository implements PortfolioContentRepository {
 
   async getSkills() {
     return clone(skillRecords as Skill[]);
+  }
+
+  async getCredentials() {
+    return clone(credentialRecords as Credential[]);
   }
 
   async getLegalDocument(slug: keyof typeof legalDocuments) {

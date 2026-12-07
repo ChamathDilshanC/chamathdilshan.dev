@@ -5,7 +5,7 @@
  *              legal documents.
  * @author ChamathDilshanC
  * @created 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 
 import type { Metadata } from "next";
@@ -13,7 +13,7 @@ import { getRepository } from "@/content/repositories";
 import { pageMetadata } from "@/lib/seo";
 
 /** Public routes with fixed metadata. */
-export type StaticRoute = "/" | "/work" | "/thoughts" | "/contact" | "/privacy-policy" | "/terms-of-use";
+export type StaticRoute = "/" | "/work" | "/thoughts" | "/credentials" | "/contact" | "/privacy-policy" | "/terms-of-use";
 
 /**
  * Builds the metadata of a fixed public route from the CMS.
@@ -35,6 +35,6 @@ export async function routeMetadata(route: StaticRoute): Promise<Metadata> {
     return pageMetadata({ title: doc.title, description: doc.intro, path: route, image, siteName: seo.siteName });
   }
   const pages = await repository.getPageContent();
-  const meta = pages[route.slice(1) as "work" | "thoughts" | "contact"].meta;
+  const meta = pages[route.slice(1) as "work" | "thoughts" | "credentials" | "contact"].meta;
   return pageMetadata({ ...meta, path: route, image, siteName: seo.siteName });
 }

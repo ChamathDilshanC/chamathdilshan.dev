@@ -15,6 +15,7 @@
 import { cleanDocument, richText } from "@/lib/richtext";
 import { parseIconUrl } from "@/lib/thesvg";
 import type {
+  Credential,
   ArticleRecord,
   ArticleSection,
   ExperienceEntry,
@@ -87,6 +88,21 @@ export interface ApiExperience {
   companyUrl: string | null;
   location: string;
   roles: Array<{ title: string; employmentType: string; start: string; end: string | null; summary?: string; highlights?: string[]; skills?: string[] }>;
+}
+
+export interface ApiCredential {
+  id: number;
+  kind: string;
+  title: string;
+  issuer: string;
+  issuerLogo?: string | null;
+  image?: string | null;
+  issuedOn: string;
+  expiresOn?: string | null;
+  credentialId?: string;
+  credentialUrl?: string | null;
+  skills?: string[];
+  description?: string;
 }
 
 export interface ApiSkill {
@@ -272,6 +288,44 @@ export function mapExperience(source: ApiExperience): ExperienceEntry {
       ...(highlights?.length ? { highlights } : {}),
       ...(skills?.length ? { skills } : {}),
     })),
+  };
+}
+
+/**
+ * Whether the public site may show an image from this URL: a site path, a
+ * Cloudinary upload or a theSVG icon. Other hosts are refused by the
+ * Content-Security-Policy (`img-src`), so they would only draw a broken image.
+ */
+export function displayableImage(url: string | null | undefined): url is string {
+  if (!url) return false;
+  if (url.startsWith("/") && !url.startsWith("//")) return true;
+  return url.startsWith("https://res.cloudinary.com/") || parseIconUrl(url) !== null;
+}
+
+/**
+ * Maps one API credential. Images the site cannot display become null, so
+ * the card shows its placeholder instead of a broken image; unknown kinds are
+ * read as certificates.
+ *
+ * @param source - A credential as the API serves it.
+ * @returns The credential the page renders.
+ * @example
+ * mapCredential({ id: 1, kind: "badge", title: "AWS Certified Cloud Practitioner", issuer: "Amazon Web Services", issuedOn: "2026-03" });
+ */
+export function mapCredential(source: ApiCredential): Credential {
+  return {
+    id: source.id,
+    kind: source.kind === "badge" ? "badge" : "certificate",
+    title: source.title,
+    issuer: source.issuer,
+    issuerLogo: displayableImage(source.issuerLogo) ? source.issuerLogo : null,
+    image: displayableImage(source.image) ? source.image : null,
+    issuedOn: source.issuedOn,
+    expiresOn: source.expiresOn ?? null,
+    credentialId: source.credentialId?.trim() ?? "",
+    credentialUrl: source.credentialUrl ?? null,
+    skills: source.skills ?? [],
+    description: source.description?.trim() ?? "",
   };
 }
 
