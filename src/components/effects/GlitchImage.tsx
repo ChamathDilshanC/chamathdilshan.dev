@@ -2,12 +2,12 @@
  * @file GlitchImage.tsx
  * @description Portrait with a procedural digital-glitch effect: RGB
  *              channel split, sliced/shifted bands with hue switching,
- *              occasional colour-inversion flashes and scan lines. The glitch
+ *              occasional complementary-colour flashes and scan lines. The glitch
  *              runs in bursts separated by random pauses and fades out while
  *              the image is hovered or focused.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
 "use client";
@@ -80,6 +80,15 @@ interface GlitchFrame {
   scan: { y: number; opacity: number } | null;
 }
 
+/**
+ * Filter for the "colour inversion" flash and inverted tear lines. A plain
+ * `invert(1)` turns the near-black portrait background white, so a full-frame
+ * flash read as the whole image blinking white. Rotating the hue by 180deg
+ * swaps every colour for its complement (the same colour flip as inversion)
+ * while keeping darks dark.
+ */
+const INVERT_FILTER = "hue-rotate(180deg) saturate(2)";
+
 /** Frame shown while not glitching. */
 const EMPTY_FRAME: GlitchFrame = { slices: [], rgb: { r: 0, g: 0, b: 0 }, skew: "", scan: null };
 
@@ -125,7 +134,7 @@ function randomFrame(cfg: FrameConfig): GlitchFrame {
     }
   }
   if (colorInversion.enabled && Math.random() < power / 300) {
-    slices.push({ id: "flash", top: 0, left: 0, width: 100, height: 100, moveX: 0, moveY: 0, filter: "invert(1)", zIndex: 30 });
+    slices.push({ id: "flash", top: 0, left: 0, width: 100, height: 100, moveX: 0, moveY: 0, filter: INVERT_FILTER, zIndex: 30 });
   }
   if (datamoshing.enabled) {
     const n = Math.floor((power / 100) * 6) + 2;
@@ -155,7 +164,7 @@ function randomFrame(cfg: FrameConfig): GlitchFrame {
         height: Math.random() * 5 + 0.5,
         moveX: (Math.random() - 0.5) * tearing.displacement,
         moveY: 0,
-        filter: colorInversion.enabled && Math.random() > 0.8 ? "invert(1)" : undefined,
+        filter: colorInversion.enabled && Math.random() > 0.8 ? INVERT_FILTER : undefined,
       });
     }
   }
