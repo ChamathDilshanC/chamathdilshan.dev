@@ -10,6 +10,7 @@ import { GrainEffect } from "@/components/effects/GrainEffect";
 import { Media } from "@/components/media/Media";
 import { Chars } from "@/components/framer/Words";
 import { getHomeData, toImage } from "@/content/site";
+import { preloadLayoutImage } from "@/lib/preload-image";
 
 /**
  * Hero section — tablet layout (810px – 1199.98px).
@@ -23,6 +24,8 @@ import { getHomeData, toImage } from "@/content/site";
  */
 export async function HeroTablet(): Promise<React.JSX.Element> {
   const { profile, home } = await getHomeData();
+  // The portrait is the largest paint: fetch it with the stylesheets, on tablet screens only.
+  preloadLayoutImage(toImage(profile.portraits.hero).src, "tablet");
   return (
     <section className="framer-1ib275q" data-framer-name="Hero">
       <div className="framer-17e6i3a" data-framer-name="SEO H1 (hidden)" data-framer-component-type="RichTextContainer" style={{"transform":"none"}}>

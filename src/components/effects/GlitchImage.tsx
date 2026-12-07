@@ -291,10 +291,16 @@ export function GlitchImage({
         >
           {chromaticAberration.enabled && (
             <>
+              {/*
+               * Lazy like the base layer (same URL, so one download). An eager
+               * copy made React hoist a high-priority preload of this
+               * below-the-fold portrait into <head>, where it competed with
+               * the hero image on every first load.
+               */}
               {/* eslint-disable-next-line @next/next/no-img-element -- channel-split copy */}
-              <img src={src} alt="" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.r}px, ${rgb.g}px) ${skew}` }} />
+              <img src={src} alt="" loading="lazy" decoding="async" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.r}px, ${rgb.g}px) ${skew}` }} />
               {/* eslint-disable-next-line @next/next/no-img-element -- channel-split copy */}
-              <img src={src} alt="" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.b}px, ${rgb.r}px) ${skew}` }} />
+              <img src={src} alt="" loading="lazy" decoding="async" style={{ ...LAYER, zIndex: 2, opacity: 0.3, transform: `translate(${rgb.b}px, ${rgb.r}px) ${skew}` }} />
             </>
           )}
           {slices.map((s) => (

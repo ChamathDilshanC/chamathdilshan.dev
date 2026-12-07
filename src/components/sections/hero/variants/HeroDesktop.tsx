@@ -10,6 +10,7 @@ import { GrainEffect } from "@/components/effects/GrainEffect";
 import { Media } from "@/components/media/Media";
 import { Chars } from "@/components/framer/Words";
 import { getHomeData, toImage } from "@/content/site";
+import { preloadLayoutImage } from "@/lib/preload-image";
 
 /**
  * Hero section — desktop layout (>= 1200px).
@@ -23,6 +24,8 @@ import { getHomeData, toImage } from "@/content/site";
  */
 export async function HeroDesktop(): Promise<React.JSX.Element> {
   const { profile, home } = await getHomeData();
+  // The portrait is the largest paint: fetch it with the stylesheets, on desktop screens only.
+  preloadLayoutImage(toImage(profile.portraits.hero).src, "desktop");
   return (
     <section className="framer-1ib275q" data-framer-name="Hero">
       <div className="framer-17e6i3a" data-framer-name="SEO H1 (hidden)" data-framer-component-type="RichTextContainer" style={{"transform":"none"}}>

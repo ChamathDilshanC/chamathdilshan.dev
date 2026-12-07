@@ -9,6 +9,7 @@
 import { GrainEffect } from "@/components/effects/GrainEffect";
 import { Media } from "@/components/media/Media";
 import { getHomeData, toImage } from "@/content/site";
+import { preloadLayoutImage } from "@/lib/preload-image";
 import { Chars } from "@/components/framer/Words";
 
 /**
@@ -23,6 +24,8 @@ import { Chars } from "@/components/framer/Words";
  */
 export async function HeroPhone(): Promise<React.JSX.Element> {
   const { profile, home } = await getHomeData();
+  // The portrait is the largest paint: fetch it with the stylesheets, on phone screens only.
+  preloadLayoutImage(toImage(profile.portraits.hero).src, "phone");
   return (
     <section className="framer-1ib275q" data-framer-name="Hero">
       <div className="framer-17e6i3a" data-framer-name="SEO H1 (hidden)" data-framer-component-type="RichTextContainer" style={{"transform":"none"}}>
