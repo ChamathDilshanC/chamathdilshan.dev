@@ -6,7 +6,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 import { cookies, draftMode } from "next/headers";
 
@@ -14,6 +14,12 @@ export const PREVIEW_COOKIE = "pf_preview";
 export const PREVIEW_HEADER = "X-Preview-Token";
 /** Matches the API's token lifetime. */
 export const PREVIEW_MAX_AGE = 1800;
+/**
+ * The cookie Next.js uses to switch draft mode on (`__prerender_bypass`).
+ * While a browser holds it, public pages skip the CDN cache and render per
+ * request, so it must not outlive the preview pass.
+ */
+export const DRAFT_MODE_COOKIE = "__prerender_bypass";
 
 /**
  * The current visitor's preview pass.

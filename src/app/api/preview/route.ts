@@ -6,12 +6,12 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-07
  */
 import { cookies, draftMode } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { API_URL } from "@/lib/api";
-import { PREVIEW_COOKIE, PREVIEW_HEADER, PREVIEW_MAX_AGE, safePath } from "@/lib/preview";
+import { DRAFT_MODE_COOKIE, PREVIEW_COOKIE, PREVIEW_HEADER, PREVIEW_MAX_AGE, safePath } from "@/lib/preview";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,15 @@ export async function POST(request: NextRequest) {
   if (!check?.ok) return refuse(401, "invalid_token");
 
   (await draftMode()).enable();
-  (await cookies()).set(PREVIEW_COOKIE, token, {
+  const jar = await cookies();
+  // Next.js sets its draft-mode cookie without an expiry: a session cookie,
+  // which browsers that restore tabs keep for days. Long after the pass
+  // below expired, every public page then skipped the CDN and rendered on
+  // the server (1–4 s instead of ~0.1 s) for the owner. Give it the pass's
+  // lifetime, keeping every attribute Next.js chose.
+  const bypass = jar.get(DRAFT_MODE_COOKIE);
+  if (bypass) jar.set({ ...bypass, maxAge: PREVIEW_MAX_AGE });
+  jar.set(PREVIEW_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
