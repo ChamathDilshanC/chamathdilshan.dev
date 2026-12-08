@@ -118,7 +118,7 @@ describe("credentials grid", () => {
     expect(out).not.toContain("cred-skills");
   });
 
-  it("lists included certificates in a closed list, with a viewer or a verify link", () => {
+  it("lists included certificates in a closed dialog, with a viewer or a verify link", () => {
     const out = html([
       credential({
         issuedOn: "2026-12",
@@ -129,13 +129,16 @@ describe("credentials grid", () => {
         ],
       }),
     ]);
-    expect(out).toContain('<details class="cred-includes">');
-    expect(out).not.toContain("<details class=\"cred-includes\" open");
+    // The card shows a button; the list sits in a closed dialog (still in the HTML).
+    expect(out).toContain('class="cred-includes-open"');
+    expect(out).toContain('aria-haspopup="dialog"');
+    expect(out).toMatch(/<dialog[^>]*class="cred-includes-dialog"/);
+    expect(out).not.toMatch(/<dialog[^>]*\sopen/);
     expect(out).toContain("3 certificates included");
     expect(out.match(/class="cred-include"/g)).toHaveLength(3);
     expect(out).toContain('aria-label="View: Amazon Q Developer: Command Line Interface (CLI)"');
-    // The viewer dialog (and the picture) only render once opened.
-    expect(out).not.toContain("<dialog");
+    // No certificate picture downloads until one is viewed.
+    expect(out).not.toContain("q-cli.png");
     expect(out).toContain('href="https://skillbuilder.aws/x"');
     // A month is shown only when it differs from the credential's own.
     expect(out.match(/Completed <time/g)).toHaveLength(1);

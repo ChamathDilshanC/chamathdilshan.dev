@@ -92,7 +92,7 @@ function CredentialCard({ credential: c, index }: { credential: Credential; inde
             ))}
           </ul>
         )}
-        <CredentialIncludes items={c.includes} issuedOn={c.issuedOn} />
+        <CredentialIncludes items={c.includes} title={c.title} issuedOn={c.issuedOn} />
         {(c.credentialId || c.credentialUrl) && (
           <div className="cred-foot">
             {c.credentialId && (
