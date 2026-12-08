@@ -15,9 +15,9 @@ import { optimizedImage } from "@/lib/media";
 
 /**
  * A button that shows a certificate in a native modal `<dialog>`: focus moves
- * into it and back, Escape and a click on the backdrop close it. The dialog
- * (and its image) is only rendered once opened, so a list of certificates
- * downloads nothing until the visitor asks. Client-only.
+ * into it and back to the button, Escape and a click on the backdrop close
+ * it. The dialog (and its image) is only rendered once opened, so a list of
+ * certificates downloads nothing until the visitor asks. Client-only.
  *
  * State: whether the dialog is open.
  *
@@ -29,6 +29,7 @@ import { optimizedImage } from "@/lib/media";
  */
 export function CertificateViewer({ src, title }: { src: string; title: string }): React.JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function CertificateViewer({ src, title }: { src: string; title: string }
 
   return (
     <>
-      <button type="button" className="cred-include-view" onClick={() => setOpen(true)} aria-label={`${CREDENTIAL_LABELS.view}: ${title}`}>
+      <button ref={button} type="button" className="cred-include-view" onClick={() => setOpen(true)} aria-label={`${CREDENTIAL_LABELS.view}: ${title}`}>
         {CREDENTIAL_LABELS.view}
       </button>
       {open && (
@@ -47,7 +48,11 @@ export function CertificateViewer({ src, title }: { src: string; title: string }
           aria-label={title}
           // Keeps the smooth-scroll library from scrolling the page underneath.
           data-lenis-prevent=""
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            // The dialog unmounts on close: hand focus back to the button.
+            button.current?.focus({ preventScroll: true });
+          }}
           // A click on the backdrop lands on the dialog itself, not its content.
           onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
         >
