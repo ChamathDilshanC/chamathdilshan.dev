@@ -232,6 +232,7 @@ export type CredentialOut = {
   credentialUrl: string | null;
   skills: string[];
   description: string;
+  includes: Array<{ title: string; completedOn: string | null; image: string | null; url: string | null }>;
   published: boolean;
   updatedAt: string;
   [key: string]: unknown;

@@ -11,6 +11,7 @@ import type { Credential } from "@/content/contracts";
 import { countKinds, CREDENTIAL_LABELS, formatMonth } from "@/lib/credentials";
 import { optimizedImage } from "@/lib/media";
 import { CredentialFilter } from "./CredentialFilter";
+import { CredentialIncludes } from "./CredentialIncludes";
 import { ExpiryLabel } from "./ExpiryLabel";
 
 /**
@@ -41,8 +42,8 @@ export function CredentialsGrid({ credentials }: { credentials: Credential[] }):
 }
 
 /**
- * One certificate or badge: artwork, issuer, title, dates, skills, ID and
- * the link to verify it at the issuer.
+ * One certificate or badge: artwork, issuer, title, dates, skills, the
+ * certificates it includes, ID and the link to verify it at the issuer.
  *
  * @param props.credential - The credential shown.
  * @param props.index - Position in the grid; staggers the entrance.
@@ -91,6 +92,7 @@ function CredentialCard({ credential: c, index }: { credential: Credential; inde
             ))}
           </ul>
         )}
+        <CredentialIncludes items={c.includes} issuedOn={c.issuedOn} />
         {(c.credentialId || c.credentialUrl) && (
           <div className="cred-foot">
             {c.credentialId && (

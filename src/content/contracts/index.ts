@@ -9,7 +9,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-08
  */
 
 /* --------------------------------------------------------------------------
@@ -247,6 +247,19 @@ export interface Credential {
   credentialUrl: string | null;
   skills: string[];
   description: string;
+  /** Certificates earned on the way to this one, in order (e.g. a badge's courses). */
+  includes: CredentialInclude[];
+}
+
+/** One certificate included in a credential, listed inside its card. */
+export interface CredentialInclude {
+  title: string;
+  /** "YYYY-MM", or null when not given. */
+  completedOn: string | null;
+  /** Picture of the certificate (a Cloudinary upload), if any. */
+  image: string | null;
+  /** The issuer's verification page, if any. */
+  url: string | null;
 }
 
 export interface Skill {

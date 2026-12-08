@@ -97,7 +97,7 @@ describe("llms.txt", () => {
   it("lists credentials, linking to the issuer's verification page when there is one", () => {
     const base = {
       kind: "badge" as const, issuer: "Amazon Web Services", issuerLogo: null, image: null, expiresOn: null,
-      credentialId: "", skills: [], description: "",
+      credentialId: "", skills: [], description: "", includes: [],
     };
     const text = buildLlmsTxt({
       profile, seo: seoContent, projects: [], articles: [], skills: [],
@@ -109,6 +109,23 @@ describe("llms.txt", () => {
     expect(text).toContain("## Credentials");
     expect(text).toContain("- [AWS Certified Cloud Practitioner](https://www.credly.com/badges/x): Amazon Web Services. Issued Mar 2026");
     expect(text).toContain("- Learning Docker: LinkedIn Learning. Issued Aug 2025");
+  });
+
+  it("names the certificates a credential includes", () => {
+    const text = buildLlmsTxt({
+      profile, seo: seoContent, projects: [], articles: [], skills: [],
+      credentials: [
+        {
+          id: 1, kind: "badge", title: "AWS Knowledge: Amazon Q Developer Fundamentals", issuer: "Amazon Web Services Training and Certification",
+          issuerLogo: null, image: null, issuedOn: "2026-12", expiresOn: null, credentialId: "", credentialUrl: null, skills: [], description: "",
+          includes: [
+            { title: "Setup Amazon Q Developer", completedOn: "2026-12", image: null, url: null },
+            { title: "GitLab Duo with Amazon Q", completedOn: "2026-12", image: null, url: null },
+          ],
+        },
+      ],
+    });
+    expect(text).toContain("Issued Dec 2026. Includes: Setup Amazon Q Developer; GitLab Duo with Amazon Q");
   });
 
   it("never doubles a full stop the CMS text already ends with", () => {

@@ -10,7 +10,7 @@
  *
  * @author ChamathDilshanC
  * @created 2026-12-03
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-08
  */
 import { cleanDocument, richText } from "@/lib/richtext";
 import { parseIconUrl } from "@/lib/thesvg";
@@ -103,6 +103,7 @@ export interface ApiCredential {
   credentialUrl?: string | null;
   skills?: string[];
   description?: string;
+  includes?: Array<{ title: string; completedOn?: string | null; image?: string | null; url?: string | null }>;
 }
 
 export interface ApiSkill {
@@ -305,7 +306,8 @@ export function displayableImage(url: string | null | undefined): url is string 
 /**
  * Maps one API credential. Images the site cannot display become null, so
  * the card shows its placeholder instead of a broken image; unknown kinds are
- * read as certificates.
+ * read as certificates. Included certificates keep their order; their
+ * pictures follow the same image rule.
  *
  * @param source - A credential as the API serves it.
  * @returns The credential the page renders.
@@ -326,6 +328,14 @@ export function mapCredential(source: ApiCredential): Credential {
     credentialUrl: source.credentialUrl ?? null,
     skills: source.skills ?? [],
     description: source.description?.trim() ?? "",
+    includes: (source.includes ?? [])
+      .filter((item) => item.title?.trim())
+      .map((item) => ({
+        title: item.title.trim(),
+        completedOn: item.completedOn ?? null,
+        image: displayableImage(item.image) ? item.image : null,
+        url: item.url ?? null,
+      })),
   };
 }
 

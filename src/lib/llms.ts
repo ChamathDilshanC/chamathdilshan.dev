@@ -80,11 +80,12 @@ export function buildLlmsTxt({ profile, seo, projects, articles, skills, credent
 
   const writing = articles.map((a) => linkLine(a.title, absoluteUrl(`/thoughts/${a.slug}`), sentences([a.publishedAt, a.excerpt])));
 
-  const earned = credentials.map((c) =>
-    c.credentialUrl
-      ? linkLine(c.title, c.credentialUrl, sentences([c.issuer, `Issued ${formatMonth(c.issuedOn)}`]))
-      : `- ${oneLine(c.title)}: ${sentences([c.issuer, `Issued ${formatMonth(c.issuedOn)}`])}`,
-  );
+  const earned = credentials.map((c) => {
+    // A badge's courses tell an AI reader what the badge actually covered.
+    const includes = c.includes?.length ? `Includes: ${c.includes.map((i) => oneLine(i.title)).join("; ")}` : "";
+    const facts = sentences([c.issuer, `Issued ${formatMonth(c.issuedOn)}`, includes]);
+    return c.credentialUrl ? linkLine(c.title, c.credentialUrl, facts) : `- ${oneLine(c.title)}: ${facts}`;
+  });
 
   const skillNames = [...new Set(skills.map((s) => oneLine(s.name)).filter(Boolean))];
 

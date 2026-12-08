@@ -122,6 +122,11 @@ const CONFIG: Record<Kind, Config> = {
       { title: "Dates", fields: ["issuedOn", "expiresOn"] },
       { title: "Verification", description: "The public link visitors use to check it, and the ID printed on it.", fields: ["credentialUrl", "credentialId"] },
       { title: "Skills", fields: ["skills"] },
+      {
+        title: "Included certificates",
+        description: "Certificates earned on the way to this one, such as the courses behind an AWS badge. They are listed inside its card, in this order; upload a picture of each certificate so visitors can open it.",
+        fields: ["includes"],
+      },
     ],
   },
 };

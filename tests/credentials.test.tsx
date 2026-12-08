@@ -3,7 +3,8 @@
  * @description The /credentials page: month and expiry helpers, the API
  *              mapper (images the CSP would block are dropped), the card grid
  *              (filter only with both kinds, verify links, empty state), the
- *              JSON-LD credential list and the llms.txt entries.
+ *              certificates included in a credential, the JSON-LD credential
+ *              list and the llms.txt entries.
  * @author ChamathDilshanC
  * @created 2026-12-08
  * @lastModified 2026-12-08
@@ -30,8 +31,11 @@ const credential = (overrides: Partial<Credential> = {}): Credential => ({
   credentialUrl: "https://www.credly.com/badges/example",
   skills: ["AWS", "Cloud"],
   description: "",
+  includes: [],
   ...overrides,
 });
+
+const CERT = "https://res.cloudinary.com/demo/image/upload/v1/site/q-cli.png";
 
 describe("credential helpers", () => {
   it("formats months with fixed English names", () => {
@@ -70,7 +74,23 @@ describe("mapCredential", () => {
       credentialUrl: null,
       skills: [],
       description: "",
+      includes: [],
     });
+  });
+
+  it("keeps included certificates in order, dropping blank titles and blocked pictures", () => {
+    const mapped = mapCredential({
+      id: 5, kind: "badge", title: "T", issuer: "I", issuedOn: "2026-12",
+      includes: [
+        { title: " Setup Amazon Q Developer ", completedOn: "2026-12", image: CERT },
+        { title: "  " },
+        { title: "Prompt Engineering", image: "https://images.credly.com/x.png", url: "https://skillbuilder.aws/x" },
+      ],
+    });
+    expect(mapped.includes).toEqual([
+      { title: "Setup Amazon Q Developer", completedOn: "2026-12", image: CERT, url: null },
+      { title: "Prompt Engineering", completedOn: null, image: null, url: "https://skillbuilder.aws/x" },
+    ]);
   });
 });
 
@@ -96,6 +116,35 @@ describe("credentials grid", () => {
     expect(out).toContain("cred-media-fallback");
     expect(out).not.toContain("cred-foot");
     expect(out).not.toContain("cred-skills");
+  });
+
+  it("lists included certificates in a closed list, with a viewer or a verify link", () => {
+    const out = html([
+      credential({
+        issuedOn: "2026-12",
+        includes: [
+          { title: "Amazon Q Developer: Command Line Interface (CLI)", completedOn: "2026-12", image: CERT, url: null },
+          { title: "Setup Amazon Q Developer", completedOn: "2026-11", image: null, url: "https://skillbuilder.aws/x" },
+          { title: "Customization in Amazon Q Developer", completedOn: null, image: null, url: null },
+        ],
+      }),
+    ]);
+    expect(out).toContain('<details class="cred-includes">');
+    expect(out).not.toContain("<details class=\"cred-includes\" open");
+    expect(out).toContain("3 certificates included");
+    expect(out.match(/class="cred-include"/g)).toHaveLength(3);
+    expect(out).toContain('aria-label="View: Amazon Q Developer: Command Line Interface (CLI)"');
+    // The viewer dialog (and the picture) only render once opened.
+    expect(out).not.toContain("<dialog");
+    expect(out).toContain('href="https://skillbuilder.aws/x"');
+    // A month is shown only when it differs from the credential's own.
+    expect(out.match(/Completed <time/g)).toHaveLength(1);
+    expect(out).toContain('dateTime="2026-11"');
+  });
+
+  it("shows no list without included certificates", () => {
+    expect(html([credential()])).not.toContain("cred-includes");
+    expect(html([credential({ includes: [{ title: "One", completedOn: null, image: null, url: null }] })])).toContain("1 certificate included");
   });
 
   it("shows a note while there are no credentials", () => {

@@ -21,6 +21,10 @@ export const CREDENTIAL_LABELS = {
   noExpiry: "No expiry",
   id: "ID",
   verify: "Verify",
+  view: "View",
+  close: "Close",
+  completed: "Completed",
+  includes: (count: number) => `${count} ${count === 1 ? "certificate" : "certificates"} included`,
   filter: "Show",
   empty: "Certificates and badges will appear here soon.",
 } as const;
