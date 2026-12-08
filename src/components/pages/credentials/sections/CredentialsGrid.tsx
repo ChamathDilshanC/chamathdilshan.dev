@@ -50,11 +50,19 @@ export function CredentialsGrid({ credentials }: { credentials: Credential[] }):
  */
 function CredentialCard({ credential: c, index }: { credential: Credential; index: number }): React.JSX.Element {
   const kind = CREDENTIAL_LABELS.kind[c.kind];
+  const image = c.image ? optimizedImage(c.image, 640) : null;
   return (
     <li className="cred-card" data-kind={c.kind} style={{ "--cred-i": Math.min(index, 8) } as React.CSSProperties}>
       <div className="cred-media" data-kind={c.kind}>
-        {c.image ? (
-          <img src={optimizedImage(c.image, 640)} alt={`${c.title} ${kind.toLowerCase()}`} loading="lazy" decoding="async" />
+        {image && c.kind === "badge" && (
+          // The badge glows in its own colours: a blurred copy behind it
+          // (credentials.css). Same URL as the badge, so one download.
+          <span className="cred-glow" aria-hidden="true">
+            <img src={image} alt="" loading="lazy" decoding="async" />
+          </span>
+        )}
+        {image ? (
+          <img src={image} alt={`${c.title} ${kind.toLowerCase()}`} loading="lazy" decoding="async" />
         ) : (
           <span className="cred-media-fallback" aria-hidden="true">
             {c.issuerLogo ? <img src={c.issuerLogo} alt="" loading="lazy" decoding="async" /> : c.issuer.charAt(0)}
