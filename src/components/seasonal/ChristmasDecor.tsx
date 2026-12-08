@@ -5,7 +5,7 @@
  *              screen, and the music button. Loaded lazily by ChristmasSeason.
  * @author ChamathDilshanC
  * @created 2026-12-07
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
 "use client";
@@ -14,7 +14,7 @@ import { type DotLottieWorker, DotLottieWorkerReact, setWasmUrl } from "@lottief
 import { useEffect, useState } from "react";
 import { ChristmasMusic } from "@/components/seasonal/ChristmasMusic";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { CHRISTMAS_ASSETS } from "@/lib/christmas";
+import { CHRISTMAS_ASSETS, LOTTIE_WORKER_ID } from "@/lib/christmas";
 
 // Serve the renderer from this origin instead of the library's default CDN.
 // Absolute, because the player runs in a worker started from a blob: URL,
@@ -22,11 +22,11 @@ import { CHRISTMAS_ASSETS } from "@/lib/christmas";
 setWasmUrl(new URL(CHRISTMAS_ASSETS.wasm, window.location.origin).href);
 
 /**
- * Both animations share one worker: decoding the .lottie files, running the
+ * Every animation shares one worker: decoding the .lottie files, running the
  * wasm renderer and rasterising every frame happen off the main thread, so
  * scrolling and the page's own effects never wait for them.
  */
-const WORKER_ID = "christmas";
+const WORKER_ID = LOTTIE_WORKER_ID;
 
 /**
  * Canvas resolution cap. Santa is drawn from 2160×2160 artwork into a box

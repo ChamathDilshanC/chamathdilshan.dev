@@ -3,11 +3,12 @@
  * @description The public site's `<html>` document: global styles
  *              (self-hosted fonts, shared component CSS, breakpoint helpers)
  *              and the persistent chrome (smooth scrolling, navigation,
- *              footer, and the December decorations). Used by the `(site)` root layout and by the global
- *              404 page, which renders outside every layout.
+ *              footer, toasts and the December decorations). Used by the
+ *              `(site)` root layout and by the global 404 page, which renders
+ *              outside every layout.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
 import { preconnect, preload } from "react-dom";
@@ -16,6 +17,7 @@ import { Footer } from "@/components/layout/footer/Footer";
 import { Navigation } from "@/components/layout/navigation/Navigation";
 import { NoDrag } from "@/components/layout/NoDrag";
 import { PrefetchRoutes } from "@/components/layout/PrefetchRoutes";
+import { SiteToasts } from "@/components/layout/SiteToasts";
 import { SmoothScrollContainer } from "@/components/layout/SmoothScrollContainer";
 import { ChristmasSeason } from "@/components/seasonal/ChristmasSeason";
 import "@/styles/framer/fonts.css";
@@ -66,6 +68,8 @@ export function SiteDocument({ children }: Readonly<{ children: React.ReactNode 
         <ActiveLinks />
         <PrefetchRoutes />
         <NoDrag />
+        {/* Loads goey-toast only when a toast is due; asks for the cookie choice. */}
+        <SiteToasts />
         {/* Renders nothing outside December; decides on the client. */}
         <ChristmasSeason />
       </body>

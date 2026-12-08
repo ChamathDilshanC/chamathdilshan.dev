@@ -3,12 +3,15 @@
  * @description Browser side of the first-party, cookieless statistics. Events
  * go to the portfolio's own API; no third party is involved. Nothing is sent
  * for visitors who ask not to be tracked, for automated browsers, or for the
- * owner's own browser (marked by the admin panel).
+ * owner's own browser (marked by the admin panel), and nothing at all until
+ * the visitor accepts statistics in the cookie toast.
  *
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
+
+import { type ConsentChoice, readConsent } from "@/lib/consent";
 
 /** Set by the admin panel so the owner's own visits are not counted. */
 export const OWNER_FLAG = "pf_owner";
@@ -28,11 +31,18 @@ interface Privacy {
 /**
  * @param nav - The browser's navigator.
  * @param owner - Value of the owner flag in local storage.
+ * @param consent - The visitor's cookie-toast choice; only "accepted" allows counting.
  * @returns Whether this visit may be counted.
- * @example mayTrack({ doNotTrack: "1" }, null) // false
+ * @example mayTrack({ doNotTrack: "1" }, null, "accepted") // false
  */
-export function mayTrack(nav: Privacy, owner: string | null): boolean {
-  return nav.doNotTrack !== "1" && nav.globalPrivacyControl !== true && nav.webdriver !== true && owner !== "1";
+export function mayTrack(nav: Privacy, owner: string | null, consent: ConsentChoice | null): boolean {
+  return (
+    consent === "accepted" &&
+    nav.doNotTrack !== "1" &&
+    nav.globalPrivacyControl !== true &&
+    nav.webdriver !== true &&
+    owner !== "1"
+  );
 }
 
 /**
@@ -76,7 +86,7 @@ function sessionId(): string {
  */
 export function track(endpoint: string, event: AnalyticsEvent): void {
   try {
-    if (!mayTrack(navigator as Navigator & Privacy, window.localStorage.getItem(OWNER_FLAG))) return;
+    if (!mayTrack(navigator as Navigator & Privacy, window.localStorage.getItem(OWNER_FLAG), readConsent())) return;
     void fetch(endpoint, {
       method: "POST",
       mode: "cors",

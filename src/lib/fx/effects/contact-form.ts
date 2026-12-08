@@ -6,14 +6,15 @@
  *              Success / Error button variants, the hover / pressed states
  *              and submission straight to the backend's `/api/contact`
  *              (CORS + trusted origin + per-visitor rate limit), which emails
- *              the owner.
+ *              the owner. The outcome is also announced in a toast.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 
 import { animate } from "motion";
-import { sendContactMessage, type ContactPayload } from "@/lib/contact";
+import { ContactError, sendContactMessage, type ContactPayload } from "@/lib/contact";
+import { siteToast } from "@/lib/site-toast";
 import type { Breakpoint, Cleanup } from "../types";
 import { flip, switchVariant } from "./variants";
 
@@ -190,8 +191,13 @@ function attach(form: HTMLFormElement, bp: Breakpoint): Cleanup {
       if (payload) await sendContactMessage(`${api}/api/contact`, payload);
       state = "success";
       form.reset();
-    } catch {
+      void siteToast().then((toast) =>
+        toast.success("Message sent", { description: "Thanks for writing. I'll reply by email soon." }),
+      );
+    } catch (error) {
       state = "error";
+      const reason = error instanceof ContactError ? error.message : "Please check your connection and try again.";
+      void siteToast().then((toast) => toast.error("Message not sent", { description: reason }));
     }
     sync();
   };

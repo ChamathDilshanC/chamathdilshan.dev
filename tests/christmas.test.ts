@@ -5,7 +5,7 @@
  *              (snowflakes only) and dotLottie wasm (matching the player).
  * @author ChamathDilshanC
  * @created 2026-12-07
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-08
  */
 
 import { readFileSync } from "node:fs";
@@ -38,7 +38,7 @@ describe("isChristmasSeason", () => {
 describe("seasonal assets", () => {
   it("streams the Lottie files only from an origin the public CSP allows", () => {
     const connect = publicContentSecurityPolicy().split("; ").find((d) => d.startsWith("connect-src ")) ?? "";
-    for (const url of [CHRISTMAS_ASSETS.santa, CHRISTMAS_ASSETS.sleigh]) {
+    for (const url of [CHRISTMAS_ASSETS.santa, CHRISTMAS_ASSETS.sleigh, CHRISTMAS_ASSETS.greeting]) {
       expect(connect.split(" ")).toContain(new URL(url).origin);
     }
     expect(contentSecurityPolicy("n")).not.toContain(new URL(CHRISTMAS_ASSETS.santa).origin);

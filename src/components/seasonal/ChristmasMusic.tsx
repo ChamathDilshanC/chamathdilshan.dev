@@ -12,6 +12,7 @@
 
 import { Music, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { type Greeting, type MusicState, showChristmasGreeting } from "@/components/seasonal/ChristmasGreeting";
 import { autoplayWithFallback } from "@/lib/autoplay";
 import { CHRISTMAS_ASSETS, MUSIC_STORAGE_KEY, MUSIC_VOLUME } from "@/lib/christmas";
 
@@ -65,8 +66,10 @@ function savesData(): boolean {
  * setting, and no page can override that. When the browser refuses, the
  * music is downloaded in the background and starts on the visitor's first
  * click, tap or key press anywhere on the page (see `autoplayWithFallback`),
- * while the button pulses to show that music is waiting. It pauses while the
- * tab is hidden and resumes when the visitor comes back.
+ * while the button pulses to show that music is waiting. A "Merry
+ * Christmas" toast (ChristmasGreeting) greets the visitor once per browser
+ * session and, while sound is blocked, invites the click that starts it. The
+ * music pauses while the tab is hidden and resumes when the visitor comes back.
  *
  * One `Audio` element per mount (the component lives in the persistent site
  * chrome, so client-side navigation keeps it), released on unmount. A saved
@@ -83,6 +86,7 @@ export function ChristmasMusic(): React.JSX.Element {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const autoplayRef = useRef<ReturnType<typeof autoplayWithFallback> | null>(null);
   const wantedRef = useRef(true);
+  const greetingRef = useRef<Greeting | null>(null);
   const [playing, setPlaying] = useState(false);
   const [waiting, setWaiting] = useState(false);
 
@@ -101,6 +105,8 @@ export function ChristmasMusic(): React.JSX.Element {
     const onPlay = () => {
       setPlaying(true);
       setWaiting(false);
+      greetingRef.current?.started();
+      greetingRef.current = null;
     };
     const onPause = () => setPlaying(false);
     audio.addEventListener("play", onPlay);
@@ -110,9 +116,19 @@ export function ChristmasMusic(): React.JSX.Element {
       media: audio,
       target: window,
       canPlay: () => wantedRef.current && !document.hidden,
-      // The mute button decides for itself; a tap on it must not start the
-      // music it is about to mute.
-      ignore: (event) => event.target instanceof Node && Boolean(buttonRef.current?.contains(event.target)),
+      ignore: (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return false;
+        // The mute button decides for itself; a tap on it must not start the
+        // music it is about to mute.
+        if (buttonRef.current?.contains(target)) return true;
+        // Closing a toast is not a wish for music, and other toasts (cookie
+        // consent, the contact form's) are about something else. A tap on
+        // the greeting toast itself does start it.
+        if (target.closest(".gooey-closeButton")) return true;
+        const toast = target.closest("[data-sonner-toast]");
+        return Boolean(toast && !toast.querySelector(".christmas-greeting"));
+      },
       onBlocked: () => {
         setWaiting(true);
         // Download now, so the first tap starts the sound at once.
@@ -120,8 +136,29 @@ export function ChristmasMusic(): React.JSX.Element {
       },
     });
     autoplayRef.current = autoplay;
-    // First try as soon as the player exists (the page has loaded).
-    void autoplay.attempt();
+
+    // The greeting's "Play music": a genuine click, so the browser allows
+    // sound. For a visitor who had muted the music, it is their unmute.
+    const playFromGreeting = () => {
+      if (!wantedRef.current) {
+        wantedRef.current = true;
+        rememberChoice(true);
+      }
+      void autoplay.attempt();
+    };
+
+    // First try as soon as the player exists (the page has loaded), then
+    // greet the visitor with a toast that fits the outcome.
+    let unmounted = false;
+    void autoplay.attempt().then(async (started) => {
+      const state: MusicState = !wantedRef.current ? "muted" : started ? "playing" : "blocked";
+      const greeting = await showChristmasGreeting(state, playFromGreeting);
+      // Started while the toast was loading: no need to invite a click.
+      if (!unmounted && greeting) {
+        if (audio.paused) greetingRef.current = greeting;
+        else if (state === "blocked") greeting.started();
+      }
+    });
 
     // Never keep playing from a background tab. Coming back starts (or
     // resumes) it: a page opened in a background tab skipped the first try
@@ -134,6 +171,8 @@ export function ChristmasMusic(): React.JSX.Element {
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+      unmounted = true;
+      greetingRef.current = null;
       autoplay.dispose();
       autoplayRef.current = null;
       document.removeEventListener("visibilitychange", onVisibility);
