@@ -2,7 +2,8 @@
  * @file ChristmasGreeting.tsx
  * @description The season's "Merry Christmas" toast, centred at the top of
  *              the page with an animation. While the browser blocks sound,
- *              clicking it starts the Christmas music.
+ *              clicking it starts the Christmas music; it then shows on
+ *              every page load, refreshes included.
  * @author ChamathDilshanC
  * @created 2026-12-08
  * @lastModified 2026-12-08
@@ -75,7 +76,10 @@ export interface Greeting {
 }
 
 /**
- * Shows the greeting toast once per browser session.
+ * Shows the greeting toast. While the browser blocks sound it shows on every
+ * page load, refreshes included: its "Play music" button is then the only
+ * way to hear the music. Otherwise (music playing, or muted by the visitor)
+ * it shows once per browser session, so it does not nag.
  *
  * @param state - Where the music stands; picks the text and the button.
  * @param onPlay - Starts the music (unmuting it if the visitor had muted
@@ -87,7 +91,9 @@ export interface Greeting {
  * greeting?.started();
  */
 export async function showChristmasGreeting(state: MusicState, onPlay: () => void): Promise<Greeting | null> {
-  if (shownThisSession()) {
+  // Always mark the session, so a later page with the music on stays quiet.
+  const shown = shownThisSession();
+  if (shown && state !== "blocked") {
     markGreetingSettled();
     return null;
   }
