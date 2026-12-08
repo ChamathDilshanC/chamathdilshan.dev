@@ -68,6 +68,10 @@ function savesData(): boolean {
  * while the button pulses to show that music is waiting. It pauses while the
  * tab is hidden and resumes when the visitor comes back.
  *
+ * One `Audio` element per mount (the component lives in the persistent site
+ * chrome, so client-side navigation keeps it), released on unmount. A saved
+ * "off" is never overridden: nothing plays until the visitor unmutes.
+ *
  * State: whether the audio is playing (icon and label) and whether it is
  * waiting for an interaction (pulse); the visitor's wish is a ref, read by
  * the listeners.
@@ -77,6 +81,7 @@ function savesData(): boolean {
 export function ChristmasMusic(): React.JSX.Element {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const autoplayRef = useRef<ReturnType<typeof autoplayWithFallback> | null>(null);
   const wantedRef = useRef(true);
   const [playing, setPlaying] = useState(false);
   const [waiting, setWaiting] = useState(false);
@@ -114,6 +119,8 @@ export function ChristmasMusic(): React.JSX.Element {
         if (!savesData()) audio.preload = "auto";
       },
     });
+    autoplayRef.current = autoplay;
+    // First try as soon as the player exists (the page has loaded).
     void autoplay.attempt();
 
     // Never keep playing from a background tab. Coming back starts (or
@@ -128,6 +135,7 @@ export function ChristmasMusic(): React.JSX.Element {
 
     return () => {
       autoplay.dispose();
+      autoplayRef.current = null;
       document.removeEventListener("visibilitychange", onVisibility);
       audio.removeEventListener("play", onPlay);
       audio.removeEventListener("pause", onPause);
@@ -144,7 +152,9 @@ export function ChristmasMusic(): React.JSX.Element {
     wantedRef.current = audio.paused;
     rememberChoice(wantedRef.current);
     setWaiting(false);
-    if (wantedRef.current) audio.play().catch(() => {});
+    // The click is a genuine interaction, so this play is allowed; the same
+    // path as autoplay, so a second play() is never started.
+    if (wantedRef.current) void autoplayRef.current?.attempt();
     else audio.pause();
   };
 

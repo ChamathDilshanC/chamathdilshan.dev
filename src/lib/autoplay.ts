@@ -20,6 +20,8 @@ export const ACTIVATION_EVENTS = ["pointerdown", "pointerup", "touchend", "keydo
 
 /** The part of an `HTMLMediaElement` this module drives. */
 export interface Playable {
+  /** `false` from the moment `play()` is accepted, so it is never called twice. */
+  readonly paused: boolean;
   play(): Promise<void>;
 }
 
@@ -50,7 +52,10 @@ export interface AutoplayOptions {
  * sound has really started: an interaction that does not grant permission
  * (the press of a tap, before the finger lifts) leaves them in place for the
  * next one. They listen in the capture phase, so an element that stops an
- * event from bubbling cannot swallow the visitor's first tap.
+ * event from bubbling cannot swallow the visitor's first tap, and they only
+ * react to genuine input (`isTrusted`): a script's synthetic event never
+ * grants permission. A click fires several of these events in a row; once
+ * the first one starts the sound, the others see it playing and leave it.
  *
  * No page can play sound before any interaction when the browser forbids it
  * (Chrome allows it for sites a visitor often plays media on, Safari and
@@ -86,6 +91,11 @@ export function autoplayWithFallback(options: AutoplayOptions): { attempt: () =>
 
   const attempt = async (): Promise<boolean> => {
     if (disposed || !canPlay()) return false;
+    // Already playing, or a play() was accepted and is loading: one sound only.
+    if (!media.paused) {
+      disarm();
+      return true;
+    }
     try {
       await media.play();
     } catch (error) {
@@ -101,7 +111,7 @@ export function autoplayWithFallback(options: AutoplayOptions): { attempt: () =>
   };
 
   function onInteraction(event: Event) {
-    if (ignore?.(event)) return;
+    if (!event.isTrusted || ignore?.(event)) return;
     // play() must be called synchronously inside the event for Safari.
     void attempt();
   }
