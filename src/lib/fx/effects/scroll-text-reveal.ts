@@ -5,10 +5,12 @@
  *              paragraph is split into `div.word > div.char`; characters
  *              start at opacity 0.1 and light up one after another while the
  *              block scrolls from "top 90%" to "bottom 50%" of the viewport,
- *              scrubbed directly by the scroll position.
+ *              scrubbed directly by the scroll position. Positions are those
+ *              of the page's normal flow, as ScrollTrigger measures them, so
+ *              a sticky (pinned) section does not freeze the reveal.
  * @author ChamathDilshanC
  * @created 2026-12-04
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-08
  */
 
 import { cancelFrame, frame } from "motion";
@@ -32,6 +34,57 @@ const DIM = 0.1;
  * @returns {number} Eased progress.
  */
 const power1Out = (t: number): number => 1 - (1 - t) * (1 - t);
+
+/** Where the reveal starts and ends, in scroll positions (px). */
+interface Range {
+  start: number;
+  end: number;
+}
+
+/**
+ * Nearest ancestor (or the element itself) with `position: sticky`.
+ *
+ * @param {HTMLElement} el - Element to start from.
+ * @returns {HTMLElement | null} The sticky box, or `null`.
+ */
+function stickyAncestor(el: HTMLElement): HTMLElement | null {
+  for (let node: HTMLElement | null = el; node && node !== document.body; node = node.parentElement) {
+    if (getComputedStyle(node).position === "sticky") return node;
+  }
+  return null;
+}
+
+/**
+ * Scroll range of the reveal, measured in the page's normal flow.
+ *
+ * `offsetTop` of a stuck sticky box reports where it is pinned, which moves
+ * with every scrolled pixel: measured that way, the element seems to travel
+ * along with the scroll and the reveal freezes part-way (the case-study
+ * introduction sits in a sticky section). The sticky box is therefore made
+ * `position: relative` for the measurement, which puts it back in its flow
+ * position (sticky and relative boxes share that place and their containing
+ * block), and restored at once, before anything is painted.
+ *
+ * The reveal ends when the bottom of the text reaches the middle of the
+ * viewport (`bottom 50%`), or, inside a sticky section, earlier if the page
+ * below starts to slide over the pinned section first: a long introduction
+ * would otherwise light its last lines up under the next section.
+ *
+ * @param {HTMLElement} el - The text container.
+ * @param {HTMLElement | null} sticky - Its sticky ancestor, if any.
+ * @returns {Range} Start and end scroll positions.
+ */
+function measure(el: HTMLElement, sticky: HTMLElement | null): Range {
+  const vh = window.innerHeight;
+  const inline = sticky?.style.position ?? "";
+  if (sticky) sticky.style.position = "relative";
+  const top = documentTop(el);
+  const covered = sticky ? documentTop(sticky) + sticky.offsetHeight - vh : Infinity;
+  if (sticky) sticky.style.position = inline;
+  const start = top - vh * 0.9; // "top 90%"
+  const end = Math.min(top + el.offsetHeight - vh * 0.5, covered); // "bottom 50%"
+  return { start, end: Math.max(end, start + 1) };
+}
 
 /**
  * Splits the text of `p` into word and character `div`s, the way SplitType
@@ -97,6 +150,11 @@ function attach(el: HTMLElement): Cleanup {
   const shown = chars.map(() => DIM);
   let progress = 0;
   let written = -1;
+  const sticky = stickyAncestor(el);
+  // Measured again only when the layout may have changed (resize, images or
+  // fonts changing the page height), never on plain scroll frames.
+  let range: Range | null = null;
+  let layoutKey = "";
 
   // Writes run in the render step, after every scroll effect has measured in
   // the read step, so these style changes never force the next effect's
@@ -116,11 +174,12 @@ function attach(el: HTMLElement): Cleanup {
   };
 
   const stop = onScrollFrame((scrollY) => {
-    const vh = window.innerHeight;
-    const top = documentTop(el);
-    const start = top - vh * 0.9; // "top 90%"
-    const end = top + el.offsetHeight - vh * 0.5; // "bottom 50%"
-    progress = Math.min(1, Math.max(0, (scrollY - start) / Math.max(1, end - start)));
+    const key = `${window.innerWidth}x${window.innerHeight}:${document.documentElement.scrollHeight}`;
+    if (!range || key !== layoutKey) {
+      range = measure(el, sticky);
+      layoutKey = key;
+    }
+    progress = Math.min(1, Math.max(0, (scrollY - range.start) / (range.end - range.start)));
     if (progress !== written) frame.render(write);
   });
 
