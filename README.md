@@ -227,13 +227,17 @@ with a mute button (`src/components/seasonal`, mounted in `SiteDocument`).
   page's `load` event and an idle moment, then loads as one lazy chunk. Santa
   and the sleigh render in a shared Web Worker (off the main thread), and are
   skipped with Data Saver on or on 2G-class connections.
-- **Assets:** the two animations stream from `lottie.host` (allowed in the
-  public CSP's `connect-src`). The dotLottie wasm, the snow script (vendored
-  with its full-screen glow removed) and the music are self-hosted in
-  `public/seasonal`. The public CSP also carries `'wasm-unsafe-eval'` so the
-  player can compile its wasm; the admin policy has neither addition. After
-  bumping `@lottiefiles/dotlottie-react`, copy the new
-  `dotlottie-player.wasm` into `public/seasonal` (a test fails until you do).
+- **Assets:** everything is self-hosted in `public/seasonal`: the three
+  dotLottie animations (`santa.lottie`, `santa-sleigh.lottie` and the
+  greeting toast's `christmas-greeting.lottie`), the dotLottie wasm, the
+  snow script (vendored with its full-screen glow removed) and the music.
+  Don't link animations
+  from `lottie.host` again: in December 2026 those links started answering
+  403 and Santa and the sleigh vanished without an error. A test fails if an
+  animation file is missing. The public CSP carries `'wasm-unsafe-eval'` so
+  the player can compile its wasm; the admin policy doesn't. After bumping
+  `@lottiefiles/dotlottie-react`, copy the new `dotlottie-player.wasm` into
+  `public/seasonal` (a test fails until you do).
 - **Music:** it tries to play as soon as the decorations load. Browsers decide
   whether sound may start before the visitor interacts; when they refuse, it
   starts on the first click, tap or key press. It pauses in background tabs,

@@ -2,12 +2,12 @@
  * @file christmas.ts
  * @description The Christmas season window (1–31 December, every year, in the
  *              visitor's local time), the assets the seasonal decorations
- *              use (three Lottie animations on the LottieFiles CDN, the
- *              self-hosted dotLottie player, snow script and music) and the
- *              signal that the season's greeting toast has been dealt with.
+ *              use (three Lottie animations, the dotLottie player, snow
+ *              script and music, all self-hosted) and the signal that the
+ *              season's greeting toast has been dealt with.
  * @author ChamathDilshanC
  * @created 2026-12-07
- * @lastModified 2026-12-08
+ * @lastModified 2026-12-24
  */
 
 /** `Date#getMonth()` value of December (months count from 0). */
@@ -28,17 +28,19 @@ export function isChristmasSeason(date: Date = new Date()): boolean {
 }
 
 /**
- * Seasonal assets. The Lottie files stream from lottie.host, which
- * `publicContentSecurityPolicy` allows in `connect-src`; everything else is
- * served from this origin so no third-party code runs on the page.
+ * Seasonal assets, all served from this origin (`public/seasonal`), so no
+ * third-party code runs on the page and no third party can take an asset
+ * away. The animations used to stream from lottie.host; in December 2026
+ * those links started answering 403 and Santa and the sleigh vanished
+ * without an error.
  */
 export const CHRISTMAS_ASSETS = {
-  /** "Santa Claus" (dotLottie, 2160×2160). */
-  santa: "https://lottie.host/b14cc14e-f060-4d52-b646-bdd79a4ad644/b3U2FXHH6L.lottie",
-  /** "Santa sleigh" with reindeer (dotLottie, 960×480). */
-  sleigh: "https://lottie.host/34e3a71e-e781-4d8a-8b7f-6275bbda8719/GrGGHRQVkO.lottie",
-  /** The "Merry Christmas" greeting toast's animation (dotLottie, 32 KB). */
-  greeting: "https://lottie.host/802623b1-9b9a-4854-9d7e-a3680026b4c9/oyInTDAnRg.lottie",
+  /** "Santa Claus" (dotLottie, square artwork; drawn into a box at most 150px wide). */
+  santa: "/seasonal/santa.lottie",
+  /** "Santa sleigh" with reindeer (dotLottie, 2:1; see `SLEIGH_FLIGHT` in ChristmasDecor). */
+  sleigh: "/seasonal/santa-sleigh.lottie",
+  /** The "Merry Christmas" greeting toast's animation: a Christmas tree (dotLottie, vector, 32 KB). */
+  greeting: "/seasonal/christmas-greeting.lottie",
   /**
    * The dotLottie renderer. Copied from `@lottiefiles/dotlottie-web` (pinned in
    * package.json); tests/christmas.test.ts fails if the two drift apart.

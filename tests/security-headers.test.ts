@@ -3,7 +3,7 @@
  * @description Unit tests for security-headers.
  * @author ChamathDilshanC
  * @created 2026-11-19
- * @lastModified 2026-12-07
+ * @lastModified 2026-12-24
  */
 
 import { describe, expect, it } from "vitest";
@@ -46,12 +46,12 @@ describe("security response headers", () => {
     expect(policy).not.toContain("'unsafe-eval'");
     expect(policy).not.toContain("nonce-");
     expect(policy).not.toMatch(/script-src [^;]*https?:/);
-    // The only other difference: the seasonal Lottie CDN may be fetched.
-    expect(policy).toMatch(/connect-src [^;]* https:\/\/lottie\.host(;|$)/);
-    expect(rest(policy.replace(" https://lottie.host", ""))).toEqual(rest(admin));
+    // Every other directive matches the admin's: the seasonal animations are self-hosted.
+    expect(policy).not.toContain("lottie.host");
+    expect(rest(policy)).toEqual(rest(admin));
   });
 
-  it("keeps the seasonal additions out of the admin policy", () => {
+  it("keeps the seasonal addition out of the admin policy", () => {
     const admin = contentSecurityPolicy("n");
 
     expect(admin).not.toContain("wasm-unsafe-eval");
